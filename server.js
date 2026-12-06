@@ -106,12 +106,15 @@ async function serveStatic(req, res, pathname) {
   try {
     const buf = await readFile(file);
     const ext = extname(file);
-    res.writeHead(200, { 'content-type': MIME[ext] || 'application/octet-stream', 'cache-control': ext === '.webp' || ext === '.woff2' ? 'public, max-age=86400' : 'no-cache', 'x-content-type-options': 'nosniff' });
+    res.writeHead(200, { 'content-type': MIME[ext] || 'application/octet-stream', 'cache-control': ext === '.woff2' ? 'public, max-age=86400' : ext === '.webp' ? 'private, max-age=86400' : 'no-cache', 'x-content-type-options': 'nosniff' });
     res.end(ext === '.html' ? buf.toString().replace(/(\/(?:app\.js|style\.css))"/g, `$1?v=${BUILD}"`) : buf);
   } catch { res.writeHead(404); res.end('Not found'); }
 }
 
 const server = http.createServer(async (req, res) => {
+  res.setHeader('content-security-policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+  res.setHeader('x-frame-options', 'DENY');
+  res.setHeader('referrer-policy', 'no-referrer');
   if (TRUST_PROXY) { // force HTTPS: the proxy tells us how the visitor connected
     if (req.headers['x-forwarded-proto'] === 'http') { res.writeHead(301, { location: `https://${req.headers.host}${req.url}` }); return res.end(); }
     res.setHeader('strict-transport-security', 'max-age=31536000');
