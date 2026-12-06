@@ -273,12 +273,22 @@ ok('no picture is shown while still loading', await ev(`[...document.querySelect
   const pw = (await (await api('/api/qr', {}, ck)).json()).password;
   ok('QR data is the password', pw === 'testpw'); }
 await ev(`window.scrollTo(0, 0); document.querySelector('#qrBtn').click(); 1`); await sleep(700);
-ok('QR dialog shows a code', await ev(`!!document.querySelector('#qr:not([hidden]) #qrCode svg path')`));
+ok('QR dialog shows the code as a PNG picture (so right-click copy works)', await ev(`(() => { const i = document.querySelector('#qr:not([hidden]) #qrCode img'); return !!i && i.src.startsWith('data:image/png') && i.naturalWidth > 200; })()`));
 { const r = JSON.parse(await ev(`(() => { const b = document.querySelector('#qrCode').getBoundingClientRect(); return JSON.stringify({ x: b.x, y: b.y, width: b.width, height: b.height }); })()`));
   const shot = await send('Page.captureScreenshot', { format: 'png', clip: { ...r, scale: 3 } });
   writeFileSync(TMP + '/qr.png', Buffer.from(shot.result.data, 'base64'));
   let decoded = ''; try { decoded = execSync(`zbarimg -q --raw ${TMP}/qr.png`).toString().trim(); } catch { decoded = 'unreadable'; }
   ok('the QR code can be scanned and holds the login link', decoded === `${B}/#pw=testpw`, decoded); }
+// copy button puts the same code on the clipboard as a PNG that still scans
+await send('Browser.grantPermissions', { origin: B, permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] });
+{ const bb = JSON.parse(await ev(`(() => { const b = document.querySelector('#qrCopy').getBoundingClientRect(); return JSON.stringify({ x: b.x + b.width / 2, y: b.y + b.height / 2 }); })()`));
+  for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: bb.x, y: bb.y, button: 'left', clickCount: 1 });
+  await sleep(600);
+  ok('Copy button confirms', await ev(`document.querySelector('#qrCopy').textContent === 'Copied'`));
+  const b64 = await ev(`navigator.clipboard.read().then(async items => { const blob = await items[0].getType('image/png'); const buf = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (const b of buf) s += String.fromCharCode(b); return btoa(s); })`);
+  writeFileSync(TMP + '/clip.png', Buffer.from(b64 || '', 'base64'));
+  let clip = ''; try { clip = execSync(`zbarimg -q --raw ${TMP}/clip.png`).toString().trim(); } catch { clip = 'unreadable'; }
+  ok('the clipboard holds a PNG of the code that scans', clip === `${B}/#pw=testpw`, clip); }
 await ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); 1`); await sleep(200);
 ok('Escape closes the QR dialog', await ev(`document.querySelector('#qr').hidden`));
 

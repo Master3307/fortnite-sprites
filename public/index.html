@@ -56,7 +56,10 @@
     <h2 id="qrTitle" data-i="qrTitle"></h2>
     <div id="qrCode" class="qr-code"></div>
     <p class="qr-note" data-i="qrNote"></p>
-    <button id="qrClose" class="solid" type="button" data-i="close"></button>
+    <div class="qr-actions">
+      <button id="qrCopy" class="solid" type="button" data-i="copy" disabled></button>
+      <button id="qrClose" class="solid" type="button" data-i="close"></button>
+    </div>
   </div>
 </div>
 <button id="jump" class="jump" type="button" tabindex="-1"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"/></svg><span class="lbl" data-i="toTop"></span></button>

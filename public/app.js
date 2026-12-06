@@ -3,7 +3,7 @@ const COLORS = ['var(--p0)', 'var(--p1)', 'var(--p2)'];
 
 const I18N = {
   de: {
-    appTitle: 'Infinite Sprite Tracker', login: 'Anmelden', pw: 'Passwort', logout: 'Abmelden', qr: 'QR-Login', qrTitle: 'Mit QR-Code anmelden', qrNote: 'Mit dem Handy scannen, schon bist du drin. Enthält das Passwort, nur an die Gruppe weitergeben.', close: 'Schließen',
+    appTitle: 'Infinite Sprite Tracker', login: 'Anmelden', pw: 'Passwort', logout: 'Abmelden', qr: 'QR-Login', qrTitle: 'Mit QR-Code anmelden', qrNote: 'Mit dem Handy scannen, schon bist du drin. Enthält das Passwort, nur an die Gruppe weitergeben.', close: 'Schließen', copy: 'Bild kopieren', copied: 'Kopiert', copyFail: 'Kopieren hat nicht geklappt. Rechtsklick auf den Code geht auch.',
     live: 'Live', offline: 'Getrennt',
     list: 'Liste', grid: 'Raster', search: 'Suchen …', all: 'Alle', new: 'Neu', returning: 'Zurückgekehrt',
     fAll: 'Alles', fAny: 'Fehlt irgendwo', fNone: 'Fehlt allen', fDone: 'Komplett', fMiss: 'Fehlt bei',
@@ -12,7 +12,7 @@ const I18N = {
     v: { normal: 'Normal', infinite: 'Unendlich (Infinite)', outoftime: 'Out of Time', gold: 'Gold', gummi: 'Gummi', galaxy: 'Galaxy', holo: 'Holo', gem: 'Gem', cube: 'Cube', quack: 'Quack (Ente)' },
   },
   en: {
-    appTitle: 'Infinite Sprite Tracker', login: 'Sign in', pw: 'Password', logout: 'Sign out', qr: 'QR login', qrTitle: 'Log in with a QR code', qrNote: 'Scan it with your phone and you are in. It contains the password, so only share it with the group.', close: 'Close',
+    appTitle: 'Infinite Sprite Tracker', login: 'Sign in', pw: 'Password', logout: 'Sign out', qr: 'QR login', qrTitle: 'Log in with a QR code', qrNote: 'Scan it with your phone and you are in. It contains the password, so only share it with the group.', close: 'Close', copy: 'Copy image', copied: 'Copied', copyFail: 'Copy failed. Right-click the code works too.',
     live: 'Live', offline: 'Disconnected',
     list: 'List', grid: 'Grid', search: 'Search …', all: 'All', new: 'New', returning: 'Returning',
     fAll: 'All', fAny: 'Missing somewhere', fNone: 'Missing for all', fDone: 'Complete', fMiss: 'Missing for',
@@ -57,25 +57,39 @@ $('#loginForm').addEventListener('submit', async e => {
 $('#logout').addEventListener('click', async () => { await fetch('/api/logout', { method: 'POST' }); showLogin(); });
 
 // ---------- QR login ----------
-// Yellow panel, navy modules: normal polarity, so every phone scanner reads it.
-function qrSvg(text) {
+// Yellow panel, navy modules: normal polarity, so every phone scanner reads it. Drawn as a PNG picture,
+// so the browser's right-click "Copy image" works as well as the Copy button.
+let qrCanvas = null;
+function qrPng(text) {
   const q = qrcode(0, 'M'); q.addData(text); q.make();
-  const n = q.getModuleCount(), m = 3; let d = '';
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`;
-  return `<svg viewBox="0 0 ${n + 2 * m} ${n + 2 * m}" shape-rendering="crispEdges" role="img" aria-label="${t('qr')}"><rect width="100%" height="100%" fill="#ffe500"/><path d="${d}" fill="#0a1238"/></svg>`;
+  const n = q.getModuleCount(), m = 3, k = 12, size = (n + 2 * m) * k;
+  const cv = document.createElement('canvas'); cv.width = cv.height = size;
+  const g = cv.getContext('2d'); g.fillStyle = '#ffe500'; g.fillRect(0, 0, size, size); g.fillStyle = '#0a1238';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect((c + m) * k, (r + m) * k, k, k);
+  return cv;
 }
 async function openQr() {
-  $('#qr').hidden = false; $('#qrClose').focus();
+  $('#qr').hidden = false; $('#qrClose').focus(); qrCanvas = null; $('#qrCopy').disabled = true;
   $('#qrCode').innerHTML = '<span class="spin lg"></span>';
   try {
     const r = await fetch('/api/qr', { method: 'POST' });
     if (!r.ok) throw new Error(r.status);
-    $('#qrCode').innerHTML = qrSvg(`${location.origin}/#pw=${encodeURIComponent((await r.json()).password)}`);
+    qrCanvas = qrPng(`${location.origin}/#pw=${encodeURIComponent((await r.json()).password)}`);
+    const img = new Image(); img.src = qrCanvas.toDataURL('image/png'); img.alt = t('qr');
+    $('#qrCode').replaceChildren(img); $('#qrCopy').disabled = false;
   } catch { $('#qrCode').textContent = t('saveFail'); }
+}
+async function copyQr() {
+  if (!qrCanvas) return;
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': new Promise(res => qrCanvas.toBlob(res, 'image/png')) })]);
+    $('#qrCopy').textContent = t('copied'); setTimeout(() => { $('#qrCopy').textContent = t('copy'); }, 1800);
+  } catch { toast(t('copyFail')); }
 }
 const closeQr = () => { $('#qr').hidden = true; $('#qrCode').innerHTML = ''; $('#qrBtn').focus(); };
 $('#qrBtn').addEventListener('click', openQr);
 $('#qrClose').addEventListener('click', closeQr);
+$('#qrCopy').addEventListener('click', copyQr);
 $('#qr').addEventListener('click', e => { if (e.target === $('#qr')) closeQr(); });
 // opened from the QR code: the password is in the part after #, which never reaches the server; log in with it and clear the address bar
 async function qrSignIn() {
