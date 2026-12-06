@@ -30,7 +30,7 @@ ws.addEventListener('message', ev => {
   if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
   if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
   if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push(m.params.args.map(a => a.value ?? a.description).join(' '));
-  if (m.method === 'Network.responseReceived' && m.params.response.status >= 400 && !/\/api\/data|favicon|\/api\/login/.test(m.params.response.url)) failedReq.push(`${m.params.response.status} ${m.params.response.url}`);
+  if (m.method === 'Network.responseReceived' && m.params.response.status >= 400 && !/\/api\/data|favicon|\/api\/login/.test(m.params.response.url) && !(m.params.response.status === 409 && /\/api\/people/.test(m.params.response.url))) failedReq.push(`${m.params.response.status} ${m.params.response.url}`);
 });
 const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async expr => { const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true }); if (r.result.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails)); return r.result.result.value; };
@@ -450,6 +450,100 @@ ok('info shown: id, rarity, how', true);
   let s3 = await start(); const d3 = await get(s3.cookie); s3.p.kill();
   ok('back in the line-up: the player has all their ticks again', d3.state.have['fin:normal|Ann'] === true && d3.state.have['air:gold|Ben'] === true && !JSON.stringify(d3.state.have).includes('Cy'));
   ok('a dated backup exists after starts and saves', rd(dir).some(f => /^state\.json\.\d{4}-\d\d-\d\d$/.test(f))); }
+
+// ---- people management: add, edit, rename, remove to the trash, restore (API and browser)
+{ const { mkdirSync, readFileSync: rf, readdirSync: rd } = await import('node:fs'); const dir = join(TMP, 'mgmt'); mkdirSync(dir);
+  writeFileSync(join(dir, 'people.json'), JSON.stringify({ players: ['Ann', 'Ben'], tags: { Ann: ['x'] } }));
+  const srv = spawn('node', ['server.js'], { cwd: APP, env: { ...process.env, SPRITES_PASSWORD: 'mg', SPRITES_VISITOR_PASSWORD: 'vv', PORT: '3993', DATA_DIR: dir }, stdio: 'ignore' }); process.on('exit', () => srv.kill());
+  await sleep(1200); const M = 'http://127.0.0.1:3993';
+  const login = async pw => (await fetch(M + '/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: pw }) })).headers.get('set-cookie').split(';')[0];
+  const mc = await login('mg'), vc = await login('vv');
+  const people = (c, body) => fetch(M + '/api/people', { method: 'POST', headers: { cookie: c, 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(async r => ({ status: r.status, ...(await r.json()) }));
+  const data = () => fetch(M + '/api/data', { headers: { cookie: mc } }).then(r => r.json());
+  const tickM = (key, player) => fetch(M + '/api/have', { method: 'POST', headers: { cookie: mc, 'content-type': 'application/json' }, body: JSON.stringify({ key, player, value: true }) });
+  const disk = () => JSON.parse(rf(join(dir, 'people.json'), 'utf8')), stateDisk = () => JSON.parse(rf(join(dir, 'state.json'), 'utf8')).have;
+
+  let r = await people(mc, { action: 'add', name: 'Cy', color: '#112233', tags: ['a', 'a very long label ' + 'z'.repeat(80)] });
+  let d = await data();
+  ok('API add: person, colour and labels (any length) appear', r.ok && d.catalog.players.join() === 'Ann,Ben,Cy' && d.catalog.colors.Cy === '#112233' && d.catalog.tags.Cy[1].length > 90);
+  ok('API add: saved to people.json', disk().players.join() === 'Ann,Ben,Cy' && disk().colors.Cy === '#112233');
+  ok('API add: duplicate refused, also in another case', (await people(mc, { action: 'add', name: 'cy' })).status === 409);
+  ok('API add: bad name, bad colour, bad labels refused', (await people(mc, { action: 'add', name: 'a|b' })).error === 'bad_name' && (await people(mc, { action: 'add', name: 'Dd', color: 'red' })).error === 'bad_color' && (await people(mc, { action: 'add', name: 'Dd', tags: [''] })).error === 'bad_tags');
+  ok('API: a refused request changes nothing', (await data()).catalog.players.join() === 'Ann,Ben,Cy');
+  r = await people(mc, { action: 'edit', name: 'Cy', color: null, tags: [] }); d = await data();
+  ok('API edit: auto colour is generated, labels cleared', r.ok && /^#[0-9a-f]{6}$/.test(d.catalog.colors.Cy) && d.catalog.colors.Cy !== '#112233' && !d.catalog.tags.Cy && disk().colors.Cy === undefined);
+  r = await people(mc, { action: 'edit', name: 'Cy', color: '#112233', tags: ['ok', 7] });
+  ok('API edit: invalid labels leave the colour untouched too', r.error === 'bad_tags' && (await data()).catalog.colors.Cy !== '#112233');
+
+  await tickM('fin:normal', 'Ann'); await tickM('air:gold', 'Ann'); await tickM('fin:normal', 'Ben');
+  r = await people(mc, { action: 'edit', name: 'Ann', newName: 'Anna' }); d = await data();
+  ok('API rename: all progress moves to the new name', r.ok && d.state.have['fin:normal|Anna'] && d.state.have['air:gold|Anna'] && !JSON.stringify(d.state.have).includes('|Ann"') && d.catalog.players[0] === 'Anna' && d.catalog.tags.Anna[0] === 'x');
+  ok('API rename: nothing lost on disk, and a copy of the ticks from before was kept', stateDisk()['fin:normal|Anna'] === true && Object.keys(stateDisk()).length === 3 && rd(dir).some(f => f.startsWith('state.json.before-rename-')));
+  ok('API rename: onto a taken name is refused and changes nothing', (await people(mc, { action: 'edit', name: 'Anna', newName: 'BEN' })).status === 409 && (await data()).catalog.players[0] === 'Anna');
+  ok('API rename: changing only the case works', (await people(mc, { action: 'edit', name: 'Ben', newName: 'BEN' })).ok && (await data()).state.have['fin:normal|BEN'] === true);
+
+  ok('API remove: needs confirmation', (await people(mc, { action: 'remove', name: 'Anna' })).error === 'confirm_required' && (await data()).catalog.players.includes('Anna'));
+  r = await people(mc, { action: 'remove', name: 'Anna', confirm: true }); d = await data();
+  ok('API remove: person goes to the trash with colour and labels, gone from the line-up', r.ok && !d.catalog.players.includes('Anna') && d.trash.length === 1 && d.trash[0].name === 'Anna' && d.trash[0].tags[0] === 'x' && /^#/.test(d.trash[0].color) && d.trash[0].removedAt);
+  ok('API remove: their ticks are still on disk, just not sent', stateDisk()['fin:normal|Anna'] === true && stateDisk()['air:gold|Anna'] === true && !JSON.stringify(d.state.have).includes('Anna'));
+  ok('API: the trash cannot be emptied', (await people(mc, { action: 'purge', name: 'Anna' })).status === 400 && (await people(mc, { action: 'clear' })).status === 400 && (await data()).trash.length === 1);
+  ok('API: a trashed name cannot be reused for a new person or a rename', (await people(mc, { action: 'add', name: 'anna' })).error === 'in_trash' && (await people(mc, { action: 'edit', name: 'Cy', newName: 'Anna' })).status === 409);
+  ok('API: visitors cannot change people and get no trash', (await people(vc, { action: 'add', name: 'Zed' })).status === 403 && (await fetch(M + '/api/data', { headers: { cookie: vc } }).then(r => r.json())).trash === undefined);
+  r = await people(mc, { action: 'restore', name: 'Anna' }); d = await data();
+  ok('API restore: back in the line-up with colour, labels and every tick', r.ok && d.catalog.players.includes('Anna') && d.trash.length === 0 && d.catalog.tags.Anna[0] === 'x' && d.state.have['fin:normal|Anna'] && d.state.have['air:gold|Anna']);
+  ok('API: backups of people.json exist', rd(dir).includes('people.json.bak') && rd(dir).some(f => /^people\.json\.\d{4}-\d\d-\d\d$/.test(f)));
+  await people(mc, { action: 'remove', name: 'Cy', confirm: true }); await people(mc, { action: 'remove', name: 'BEN', confirm: true });
+  ok('API remove: the last person cannot be removed', (await people(mc, { action: 'remove', name: 'Anna', confirm: true })).error === 'last_player');
+  await people(mc, { action: 'restore', name: 'BEN' }); // two people for the page part, Cy stays in the trash
+
+  // the same through the page
+  await send('Emulation.setDeviceMetricsOverride', { width: 1100, height: 800, deviceScaleFactor: 1, mobile: false });
+  await send('Page.navigate', { url: M + '/' }); await sleep(1500);
+  await ev(`localStorage.setItem('lang', 'en'); document.querySelector('#pw').value = 'mg'; document.querySelector('#loginForm').requestSubmit(); 1`);
+  await waitFor(`document.querySelectorAll('.cols .pl').length === 2`);
+  await ev(`document.querySelector('#pplBtn').click(); 1`); await sleep(200);
+  ok('menu: members see Add person, Trash with a count, and an edit button per person', await ev(`!document.querySelector('#pplAdd').hidden && document.querySelector('#pplTrash').textContent.includes('(1)') && document.querySelectorAll('#pplList .pe-edit').length === 2`));
+  await ev(`document.querySelector('#pplAdd').click(); 1`); await sleep(200);
+  ok('editor opens with a palette of swatches plus Auto and a custom colour', await ev(`!document.querySelector('#pe').hidden && document.querySelectorAll('#peSwatches .sw').length === 17 && document.querySelector('#peSwatches .auto').getAttribute('aria-checked') === 'true' && !!document.querySelector('#peColorIn') && !!document.querySelector('#peHex') && document.activeElement.id === 'peName'`));
+  await ev(`{ const n = document.querySelector('#peName'); n.value = 'Dee'; n.dispatchEvent(new Event('input')); document.querySelector('#peSwatches [data-c="#ff5fd2"]').click(); const g = document.querySelector('#peTagIn'); g.value = 'First'; g.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); } 1`); await sleep(200);
+  ok('picking a swatch selects it, fills the hex field, previews name and label; Enter adds a label chip', await ev(`document.querySelector('#peSwatches [data-c="#ff5fd2"]').getAttribute('aria-checked') === 'true' && document.querySelector('#peHex').value === '#ff5fd2' && document.querySelectorAll('#peChips .chip').length === 1 && document.querySelector('#pePrev').textContent.includes('First') && document.querySelector('#pePrev b').textContent === 'Dee'`));
+  await ev(`{ const h = document.querySelector('#peHex'); h.value = '#12ab9f'; h.dispatchEvent(new Event('input')); } 1`); await sleep(150);
+  ok('a custom hex colour is accepted and no swatch stays selected', await ev(`document.querySelector('#peColorIn').value === '#12ab9f' && ![...document.querySelectorAll('#peSwatches .sw')].some(b => b.getAttribute('aria-checked') === 'true')`));
+  await ev(`{ const t2 = document.querySelector('#peTagIn'); t2.value = 'Second label'; document.querySelector('#peForm').requestSubmit(); } 1`); await sleep(800);
+  d = await data();
+  ok('saving adds the person with the custom colour and both labels (text left in the box is not lost)', d.catalog.players.includes('Dee') && d.catalog.colors.Dee === '#12ab9f' && d.catalog.tags.Dee.join() === 'First,Second label');
+  ok('the new column shows up in the page', await ev(`document.querySelectorAll('.cols .pl').length === 3 && [...document.querySelectorAll('.cols .pl b')].some(b => b.textContent === 'Dee')`));
+  await ev(`{ document.querySelector('#pplAdd').click(); const n = document.querySelector('#peName'); n.value = 'dee'; document.querySelector('#peForm').requestSubmit(); } 1`); await sleep(500);
+  ok('a taken name shows an error and keeps the editor open', await ev(`!document.querySelector('#peErr').hidden && !document.querySelector('#pe').hidden`));
+  await ev(`document.querySelector('#peCancel').click(); 1`); await sleep(150);
+  await tickM('fin:normal', 'Dee');
+  await ev(`document.querySelector('#pplList .pe-edit[data-edit="Dee"]').click(); 1`); await sleep(200);
+  ok('editing opens with the current name, colour and labels', await ev(`document.querySelector('#peName').value === 'Dee' && document.querySelector('#peHex').value === '#12ab9f' && document.querySelectorAll('#peChips .chip').length === 2 && !document.querySelector('#peRemove').hidden`));
+  await ev(`{ const n = document.querySelector('#peName'); n.value = 'Dee Two'; n.dispatchEvent(new Event('input')); document.querySelector('#peChips [data-rm="0"]').click(); document.querySelector('#peForm').requestSubmit(); } 1`); await sleep(800);
+  d = await data();
+  ok('renaming in the page keeps all progress and the edited labels', d.catalog.players.includes('Dee Two') && !d.catalog.players.includes('Dee') && d.state.have['fin:normal|Dee Two'] === true && d.catalog.tags['Dee Two'].join() === 'Second label' && await ev(`[...document.querySelectorAll('.cols .pl b')].some(b => b.textContent === 'Dee Two')`));
+  await ev(`document.querySelector('#pplList .pe-edit[data-edit="Dee Two"]').click(); 1`); await sleep(200);
+  await ev(`document.querySelector('#peRemove').click(); 1`); await sleep(200);
+  ok('removing asks first and says the ticks stay saved', await ev(`!document.querySelector('#peSure').hidden && document.querySelector('#peSureText').textContent.includes('Dee Two') && document.activeElement.id === 'peSureNo'`));
+  await kd('Escape'); ok('Escape in the question goes back, not out', await ev(`document.querySelector('#peSure').hidden && !document.querySelector('#pe').hidden`));
+  await ev(`document.querySelector('#peRemove').click(); document.querySelector('#peSureYes').click(); 1`); await sleep(800);
+  d = await data();
+  ok('confirming moves the person to the trash; the column disappears', !d.catalog.players.includes('Dee Two') && d.trash.some(x => x.name === 'Dee Two') && await ev(`document.querySelectorAll('.cols .pl').length === 2 && document.querySelector('#pplTrash').textContent.includes('(2)')`));
+  await ev(`document.querySelector('#pplTrash').click(); 1`); await sleep(250);
+  ok('trash lists removed people with labels and a Restore button; no way to delete', await ev(`!document.querySelector('#tr').hidden && document.querySelectorAll('#trList .tr-row').length === 2 && document.querySelectorAll('#trList [data-restore]').length === 2 && !document.querySelector('#tr [data-purge], #tr [data-delete], #tr [data-clear]')`));
+  await ev(`{ const q = document.querySelector('#trQ'); q.value = 'two'; q.dispatchEvent(new Event('input')); } 1`); await sleep(150);
+  ok('trash search finds by name', await ev(`document.querySelectorAll('#trList .tr-row').length === 1 && document.querySelector('#trList .tr-row').textContent.includes('Dee Two')`));
+  await ev(`{ const q = document.querySelector('#trQ'); q.value = 'second'; q.dispatchEvent(new Event('input')); } 1`); await sleep(150);
+  ok('trash search finds by label', await ev(`document.querySelectorAll('#trList .tr-row').length === 1`));
+  await ev(`{ const q = document.querySelector('#trQ'); q.value = ''; q.dispatchEvent(new Event('input')); const s = document.querySelector('#trTag'); s.value = 'Second label'; s.dispatchEvent(new Event('change')); } 1`); await sleep(150);
+  ok('trash filter by label', await ev(`document.querySelectorAll('#trList .tr-row').length === 1 && document.querySelector('#trList .tr-row').textContent.includes('Dee Two')`));
+  await ev(`{ const s = document.querySelector('#trTag'); s.value = '__none__'; s.dispatchEvent(new Event('change')); } 1`); await sleep(150);
+  ok('trash filter: without labels', await ev(`document.querySelectorAll('#trList .tr-row').length === 1 && document.querySelector('#trList .tr-row').textContent.includes('Cy')`));
+  await ev(`{ const s = document.querySelector('#trTag'); s.value = ''; s.dispatchEvent(new Event('change')); document.querySelector('#trList [data-restore="Dee Two"]').click(); } 1`); await sleep(800);
+  ok('restoring brings back the column and the progress', await ev(`[...document.querySelectorAll('.cols .pl b')].some(b => b.textContent === 'Dee Two') && document.querySelectorAll('#trList .tr-row').length === 1`) && (await data()).state.have['fin:normal|Dee Two'] === true);
+  await kd('Escape'); ok('Escape closes the trash first, the menu stays', await ev(`document.querySelector('#tr').hidden && !document.querySelector('#ppl').hidden`));
+  await kd('Escape');
+  await send('Emulation.clearDeviceMetricsOverride'); srv.kill(); }
 
 // ---- 100 players: a second server, same browser
 { const dir = join(TMP, 'many'); (await import('node:fs')).mkdirSync(dir);

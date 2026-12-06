@@ -80,9 +80,38 @@
     <p class="qr-note" data-i="pplNote"></p>
     <div id="pplList" class="ppl-list"></div>
     <div class="qr-actions">
+      <button id="pplAdd" class="solid" type="button" data-i="pplAdd" hidden></button>
+      <button id="pplTrash" class="solid" type="button" hidden></button>
       <button id="pplAll" class="solid" type="button" data-i="pplAll"></button>
       <button id="pplClose" class="solid" type="button" data-i="close"></button>
     </div>
+  </div>
+</div>
+<div id="pe" class="qr" hidden role="dialog" aria-modal="true" aria-labelledby="peTitle">
+  <form class="qr-card pe-card" id="peForm" autocomplete="off">
+    <h2 id="peTitle"></h2>
+    <label class="pe-f"><span data-i="peName"></span><input id="peName" maxlength="30" required><small id="peNote" class="pe-note" data-i="peNameNote" hidden></small></label>
+    <div class="pe-f"><span id="peColorL" data-i="peColor"></span>
+      <div id="peSwatches" class="swatches" role="radiogroup" aria-labelledby="peColorL"></div>
+      <div class="pe-custom"><label class="pe-pick"><span data-i="peCustom"></span><input id="peColorIn" type="color" value="#ffe600"></label><input id="peHex" class="pe-hex" maxlength="7" placeholder="#rrggbb" spellcheck="false" aria-label="Hex"></div>
+    </div>
+    <div class="pe-f"><span data-i="peTags"></span>
+      <div id="peChips" class="pe-chips"></div>
+      <div class="pe-add"><input id="peTagIn" aria-label="Label"><button id="peTagAdd" class="solid" type="button" data-i="peTagAdd"></button></div>
+    </div>
+    <div id="pePrev" class="pe-prev"></div>
+    <p id="peErr" class="err" role="alert" hidden></p>
+    <div class="qr-actions"><button class="solid" id="peSave" data-i="peSave"></button><button id="peCancel" class="solid" type="button" data-i="peCancel"></button><button id="peRemove" class="solid danger" type="button" data-i="peRemove" hidden></button></div>
+    <div id="peSure" class="pe-sure" hidden role="alertdialog" aria-labelledby="peSureText"><p id="peSureText"></p><div class="qr-actions"><button id="peSureYes" class="solid danger" type="button" data-i="peSureYes"></button><button id="peSureNo" class="solid" type="button" data-i="peBack"></button></div></div>
+  </form>
+</div>
+<div id="tr" class="qr" hidden role="dialog" aria-modal="true" aria-labelledby="trTitle">
+  <div class="qr-card tr-card">
+    <h2 id="trTitle" data-i="trTitle"></h2>
+    <p class="qr-note" data-i="trNote"></p>
+    <div class="tr-find"><input id="trQ" type="search" aria-label="Search"><select id="trTag" aria-label="Filter"></select></div>
+    <div id="trList" class="ppl-list"></div>
+    <div class="qr-actions"><button id="trClose" class="solid" type="button" data-i="close"></button></div>
   </div>
 </div>
 <button id="jump" class="jump" type="button" tabindex="-1"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"/></svg><span class="lbl" data-i="toTop"></span></button>

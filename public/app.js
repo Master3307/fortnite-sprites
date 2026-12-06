@@ -5,6 +5,9 @@ const I18N = {
   de: {
     appTitle: 'Infinite Sprite Tracker', login: 'Anmelden', pw: 'Passwort', logout: 'Abmelden', skip: 'Zur Liste springen', helpBtn: 'Tasten', helpTitle: 'Tastenkürzel',
     keys: [['/', 'Suchen'], ['Esc', 'Suche verlassen, Fenster schließen'], ['v', 'Liste / Raster'], ['1 2 3', 'Alle / Neu / Zurück'], ['l', 'Sprache'], ['p', 'Personen'], ['q', 'QR-Login'], ['t', 'Nach oben'], ['← → ↑ ↓', 'Zwischen den Kästchen springen'], ['Leertaste', 'Kästchen abhaken'], ['?', 'Diese Hilfe']],
+    pplAdd: 'Person hinzufügen', trashBtn: 'Papierkorb', peAddT: 'Person hinzufügen', peEditT: 'Person bearbeiten', peName: 'Name', peNameNote: 'Beim Umbenennen bleibt der ganze Fortschritt erhalten.', peColor: 'Farbe', peAuto: 'Auto', peCustom: 'Eigene Farbe', peTags: 'Labels', peTagAdd: 'Hinzufügen', peSave: 'Speichern', peCancel: 'Abbrechen', peRemove: 'In den Papierkorb', peSureYes: 'Ja, in den Papierkorb', peBack: 'Zurück', peSure: n => `${n} in den Papierkorb verschieben? Alle Haken bleiben gespeichert, die Person lässt sich jederzeit zurückholen.`, peRm: 'Label entfernen', peEdit: 'Bearbeiten',
+    err_bad_name: 'Name: 1 bis 30 Buchstaben, Ziffern, Leerzeichen oder _ . - ( ) & \'', err_exists: 'Dieser Name ist schon vergeben (oder hat gespeicherten Fortschritt).', err_in_trash: 'Dieser Name liegt im Papierkorb. Hol ihn von dort zurück.', err_full: 'Mehr als 100 Personen gehen nicht.', err_last_player: 'Die letzte Person kann nicht entfernt werden.', err_bad_color: 'Ungültige Farbe, so: #00e5ff', err_bad_tags: 'Ungültige Labels.', err_generic: 'Das hat nicht geklappt.',
+    trTitle: 'Papierkorb', trNote: 'Entfernte Personen bleiben mit all ihren Daten gespeichert. Der Papierkorb lässt sich nicht leeren.', trSearch: 'Suchen …', trAll: 'Alle Labels', trNone: 'Ohne Labels', trEmpty: 'Der Papierkorb ist leer.', trNoHit: 'Nichts gefunden.', trRestore: 'Zurückholen', trOn: 'entfernt am',
     pplTitle: 'Personen', pplNote: 'Nur in diesem Browser ausblenden. Ihre Daten bleiben gespeichert.', pplAll: 'Alle zeigen', ppl: 'Personen', viewOnly: 'Nur ansehen', qrMember: 'Mitglieder', qrVisitor: 'Besucher', qrNoteVisitor: 'Nur ansehen: Besucher können nichts ändern und sehen keine Labels.', qr: 'QR-Login', qrTitle: 'Mit QR-Code anmelden', qrNote: 'Mit dem Handy scannen, schon bist du drin. Enthält das Passwort, nur an die Gruppe weitergeben.', close: 'Schließen', copy: 'Bild kopieren', copied: 'Kopiert', copyFail: 'Kopieren hat nicht geklappt. Rechtsklick auf den Code geht auch.',
     live: 'Live', offline: 'Getrennt',
     list: 'Liste', grid: 'Raster', search: 'Suchen … ( / )', all: 'Alle', new: 'Neu', returning: 'Zurückgekehrt',
@@ -16,6 +19,9 @@ const I18N = {
   en: {
     appTitle: 'Infinite Sprite Tracker', login: 'Sign in', pw: 'Password', logout: 'Sign out', skip: 'Skip to the list', helpBtn: 'Keys', helpTitle: 'Keyboard shortcuts',
     keys: [['/', 'Search'], ['Esc', 'Leave search, close a window'], ['v', 'List / grid'], ['1 2 3', 'All / New / Returning'], ['l', 'Language'], ['p', 'People'], ['q', 'QR login'], ['t', 'To top'], ['← → ↑ ↓', 'Move between boxes'], ['Space', 'Tick a box'], ['?', 'This help']],
+    pplAdd: 'Add person', trashBtn: 'Trash', peAddT: 'Add person', peEditT: 'Edit person', peName: 'Name', peNameNote: 'Renaming keeps all progress.', peColor: 'Colour', peAuto: 'Auto', peCustom: 'Custom colour', peTags: 'Labels', peTagAdd: 'Add', peSave: 'Save', peCancel: 'Cancel', peRemove: 'Move to trash', peSureYes: 'Yes, move to trash', peBack: 'Back', peSure: n => `Move ${n} to the trash? All their ticks stay saved, and you can bring them back any time.`, peRm: 'Remove label', peEdit: 'Edit',
+    err_bad_name: 'Name: 1 to 30 letters, digits, spaces or _ . - ( ) & \'', err_exists: 'That name is taken (or has saved progress).', err_in_trash: 'That name is in the trash. Restore it from there.', err_full: 'No more than 100 people.', err_last_player: 'The last person cannot be removed.', err_bad_color: 'Invalid colour, like #00e5ff', err_bad_tags: 'Invalid labels.', err_generic: 'That did not work.',
+    trTitle: 'Trash', trNote: 'Removed people keep all their data. The trash cannot be emptied.', trSearch: 'Search …', trAll: 'All labels', trNone: 'No labels', trEmpty: 'The trash is empty.', trNoHit: 'Nothing found.', trRestore: 'Restore', trOn: 'removed on',
     pplTitle: 'People', pplNote: 'Hidden in this browser only. Their data stays saved.', pplAll: 'Show all', ppl: 'People', viewOnly: 'View only', qrMember: 'Members', qrVisitor: 'Visitors', qrNoteVisitor: 'View only: visitors cannot change anything and see no labels.', qr: 'QR login', qrTitle: 'Log in with a QR code', qrNote: 'Scan it with your phone and you are in. It contains the password, so only share it with the group.', close: 'Close', copy: 'Copy image', copied: 'Copied', copyFail: 'Copy failed. Right-click the code works too.',
     live: 'Live', offline: 'Disconnected',
     list: 'List', grid: 'Grid', search: 'Search … ( / )', all: 'All', new: 'New', returning: 'Returning',
@@ -109,9 +115,10 @@ const closeQr = () => { $('#qr').hidden = true; $('#qrCode').innerHTML = ''; $('
 $('#qrBtn').addEventListener('click', openQr);
 function renderPpl() {
   if (!D) return; // before the first load
-  const shown = new Set(shownPlayers());
-  $('#pplList').innerHTML = allPlayers().map(p => `<button type="button" class="pp" style="--c:${colorOf(p)}" data-p="${esc(p)}" aria-pressed="${shown.has(p)}" ${shown.has(p) && shown.size === 1 ? 'disabled' : ''}><i></i>${esc(p)}</button>`).join('');
+  const shown = new Set(shownPlayers()), mem = D.role === 'member';
+  $('#pplList').innerHTML = allPlayers().map(p => `<div class="pr"><button type="button" class="pp" style="--c:${colorOf(p)}" data-p="${esc(p)}" aria-pressed="${shown.has(p)}" ${shown.has(p) && shown.size === 1 ? 'disabled' : ''}><i></i>${esc(p)}</button>${mem ? `<button type="button" class="pe-edit" data-edit="${esc(p)}" aria-label="${t('peEdit')}: ${esc(p)}" title="${t('peEdit')}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 14l.8-3.4L11 2.4a1.4 1.4 0 0 1 2 0l.6.6a1.4 1.4 0 0 1 0 2L5.4 13.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>` : ''}</div>`).join('');
   $('#pplBtn').querySelector('.lbl').textContent = shown.size < allPlayers().length ? `${t('ppl')} ${shown.size}/${allPlayers().length}` : t('ppl');
+  $('#pplAdd').hidden = !mem; $('#pplTrash').hidden = !mem; $('#pplTrash').textContent = `${t('trashBtn')} (${(D.trash || []).length})`;
 }
 function setHidden(next) {
   hidden = next; localStorage.setItem('hidden', JSON.stringify([...hidden]));
@@ -122,6 +129,93 @@ const closePpl = () => { $('#ppl').hidden = true; $('#pplBtn').focus(); };
 $('#pplBtn').addEventListener('click', () => { renderPpl(); $('#ppl').hidden = false; $('#pplClose').focus(); });
 $('#pplClose').addEventListener('click', closePpl);
 $('#ppl').addEventListener('click', e => { if (e.target === $('#ppl')) return closePpl(); const b = e.target.closest('.pp'); if (b) setHidden(new Set(hidden.has(b.dataset.p) ? [...hidden].filter(x => x !== b.dataset.p) : [...hidden, b.dataset.p])); });
+
+// ---------- people management (members): add, edit, rename, remove to the trash, restore ----------
+const PALETTE = ['#a98be3', '#6cc07f', '#e8953d', '#00e5ff', '#ffe600', '#ff5fd2', '#ff5a5f', '#4da3ff', '#b6f24a', '#2de2b0', '#c24dff', '#ffb800', '#ff8a6b', '#8fd8ff', '#9ff5c8', '#cdb8ff']; // the site's own colours first
+const HEXRE = /^#[0-9a-f]{6}$/i;
+let pe = null, peOpener = null; // pe: { mode: 'add' | 'edit', name, color: null (auto) | '#rrggbb', tags: [] }
+const postPeople = async body => { try { const r = await fetch('/api/people', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); return r.ok ? null : ((await r.json().catch(() => ({}))).error || 'generic'); } catch { return 'generic'; } };
+async function reloadPeople() {
+  try { const r = await fetch('/api/data'); if (!r.ok) return; const j = await r.json(); D.catalog = j.catalog; D.trash = j.trash || []; D.state = j.state; } catch { return; }
+  if (filter.startsWith('m:') && !shownPlayers().includes(filter.slice(2))) filter = 'all';
+  render(); renderPpl(); if (!$('#tr').hidden) renderTrash(true);
+}
+function renderPe(skip) {
+  $('#peSwatches').innerHTML = `<button type="button" role="radio" class="sw auto" data-c="" aria-checked="${pe.color === null}"><span>${t('peAuto')}</span></button>` +
+    PALETTE.map(c => `<button type="button" role="radio" class="sw" data-c="${c}" style="--c:${c}" aria-checked="${pe.color === c}" aria-label="${c}"></button>`).join('');
+  if (pe.color) $('#peColorIn').value = pe.color;
+  if (skip !== 'hex') $('#peHex').value = pe.color || '';
+  $('#peChips').innerHTML = pe.tags.map((x, i) => `<span class="chip"><em>${esc(x)}</em><button type="button" data-rm="${i}" aria-label="${t('peRm')}: ${esc(x)}">×</button></span>`).join('');
+  const name = $('#peName').value.trim();
+  $('#pePrev').style.setProperty('--c', pe.color || 'var(--dim)');
+  $('#pePrev').innerHTML = `<b>${esc(name || '…')}</b>${pe.tags.length ? `<div class="tags">${pe.tags.map(x => `<em>${esc(x)}</em>`).join('')}</div>` : ''}`;
+}
+function openPe(mode, name = '') {
+  peOpener = document.activeElement;
+  const tags = mode === 'edit' ? [...(D.catalog.tags?.[name] || [])] : [];
+  pe = { mode, name, color: mode === 'edit' ? colorOf(name) : null, tags };
+  $('#peTitle').textContent = t(mode === 'add' ? 'peAddT' : 'peEditT');
+  $('#peName').value = name; $('#peTagIn').value = ''; $('#peErr').hidden = true;
+  $('#peNote').hidden = mode !== 'edit'; $('#peRemove').hidden = mode !== 'edit'; $('#peSure').hidden = true; $('#peForm').classList.remove('sure');
+  renderPe(); $('#pe').hidden = false; $('#peName').focus();
+}
+function closePe() { $('#pe').hidden = true; (peOpener?.isConnected ? peOpener : $('#pplClose')).focus(); }
+function peAddTag() { const v = $('#peTagIn').value.trim(); if (!v) return; pe.tags.push(v); $('#peTagIn').value = ''; renderPe(); }
+const peError = code => { const el = $('#peErr'); el.textContent = t('err_' + code) || t('err_generic'); el.hidden = false; };
+$('#peSwatches').addEventListener('click', e => { const b = e.target.closest('.sw'); if (!b) return; pe.color = b.dataset.c || null; renderPe(); $(`#peSwatches [data-c="${b.dataset.c}"]`)?.focus(); });
+$('#peColorIn').addEventListener('input', e => { pe.color = e.target.value; renderPe(); });
+$('#peHex').addEventListener('input', e => { const v = e.target.value.trim(), w = v.startsWith('#') ? v : '#' + v; e.target.classList.toggle('bad', !!v && !HEXRE.test(w)); if (!v) pe.color = null; else if (HEXRE.test(w)) pe.color = w.toLowerCase(); renderPe('hex'); });
+$('#peName').addEventListener('input', () => renderPe());
+$('#peTagAdd').addEventListener('click', () => { peAddTag(); $('#peTagIn').focus(); });
+$('#peTagIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); peAddTag(); } });
+$('#peChips').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; pe.tags.splice(+b.dataset.rm, 1); renderPe(); $('#peTagIn').focus(); });
+$('#peCancel').addEventListener('click', closePe);
+$('#pe').addEventListener('click', e => { if (e.target === $('#pe')) closePe(); });
+$('#peForm').addEventListener('submit', async e => {
+  e.preventDefault(); peAddTag();
+  const name = $('#peName').value.trim(), hexText = $('#peHex').value.trim();
+  if (hexText && !HEXRE.test(hexText.startsWith('#') ? hexText : '#' + hexText)) return peError('bad_color');
+  const body = pe.mode === 'add' ? { action: 'add', name, tags: pe.tags, ...(pe.color ? { color: pe.color } : {}) }
+    : { action: 'edit', name: pe.name, ...(name !== pe.name ? { newName: name } : {}), color: pe.color, tags: pe.tags };
+  const err = await postPeople(body); if (err) return peError(err);
+  if (pe.mode === 'edit' && name !== pe.name && hidden.has(pe.name)) { hidden.delete(pe.name); hidden.add(name); localStorage.setItem('hidden', JSON.stringify([...hidden])); }
+  closePe(); await reloadPeople();
+});
+$('#peRemove').addEventListener('click', () => { $('#peSureText').textContent = t('peSure')(pe.name); $('#peSure').hidden = false; $('#peForm').classList.add('sure'); $('#peSureNo').focus(); });
+const peBack = () => { $('#peSure').hidden = true; $('#peForm').classList.remove('sure'); $('#peRemove').focus(); };
+$('#peSureNo').addEventListener('click', peBack);
+$('#peSureYes').addEventListener('click', async () => {
+  const err = await postPeople({ action: 'remove', name: pe.name, confirm: true });
+  if (err) { peBack(); return peError(err); }
+  closePe(); await reloadPeople();
+});
+$('#pplAdd').addEventListener('click', () => openPe('add'));
+$('#pplList').addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (b) openPe('edit', b.dataset.edit); });
+
+// trash: searchable and filterable, never emptied
+function renderTrash(keepTag) {
+  $('#trQ').placeholder = t('trSearch');
+  const all = D.trash || [], tagSel = $('#trTag'), cur = keepTag ? tagSel.value : '';
+  const tags = [...new Set(all.flatMap(x => x.tags || []))].sort((a, b) => a.localeCompare(b));
+  tagSel.innerHTML = `<option value="">${t('trAll')}</option><option value="__none__">${t('trNone')}</option>` + tags.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  tagSel.value = [...tagSel.options].some(o => o.value === cur) ? cur : '';
+  const q = norm($('#trQ').value.trim()), f = tagSel.value;
+  const list = all.filter(x => (!q || norm(x.name).includes(q) || (x.tags || []).some(g => norm(g).includes(q))) && (!f || (f === '__none__' ? !(x.tags || []).length : (x.tags || []).includes(f))))
+    .sort((a, b) => String(b.removedAt).localeCompare(String(a.removedAt)));
+  $('#trList').innerHTML = list.length ? list.map(x => `<div class="pr tr-row" style="--c:${HEXRE.test(x.color) ? x.color : 'var(--dim)'}"><div class="tr-who"><b><i></i>${esc(x.name)}</b>${x.tags?.length ? `<div class="tags">${x.tags.map(g => `<em>${esc(g)}</em>`).join('')}</div>` : ''}<small>${t('trOn')} ${new Date(x.removedAt).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB')}</small></div><button type="button" class="solid" data-restore="${esc(x.name)}">${t('trRestore')}</button></div>`).join('')
+    : `<p class="qr-note">${t(all.length ? 'trNoHit' : 'trEmpty')}</p>`;
+}
+const closeTr = () => { $('#tr').hidden = true; $('#pplTrash').focus(); };
+$('#pplTrash').addEventListener('click', () => { $('#trQ').value = ''; renderTrash(false); $('#tr').hidden = false; $('#trQ').focus(); });
+$('#trQ').addEventListener('input', () => renderTrash(true));
+$('#trTag').addEventListener('change', () => renderTrash(true));
+$('#trClose').addEventListener('click', closeTr);
+$('#tr').addEventListener('click', async e => {
+  if (e.target === $('#tr')) return closeTr();
+  const b = e.target.closest('[data-restore]'); if (!b) return;
+  const err = await postPeople({ action: 'restore', name: b.dataset.restore }); if (err) return toast(t('err_' + err) || t('err_generic'));
+  await reloadPeople();
+});
 const closeHelp = () => { $('#help').hidden = true; $('#helpBtn').focus(); };
 const openHelp = () => { $('#helpList').innerHTML = t('keys').map(([k, d]) => `<dt>${k.split(' ').map(x => `<kbd>${esc(x)}</kbd>`).join('')}</dt><dd>${esc(d)}</dd>`).join(''); $('#help').hidden = false; $('#helpClose').focus(); };
 $('#helpBtn').addEventListener('click', openHelp);
@@ -147,6 +241,7 @@ function connect() {
   es.onerror = () => { online = false; renderLive(); };
   es.onmessage = m => {
     const e = JSON.parse(m.data);
+    if (e.type === 'people') return reloadPeople();
     if (e.type === 'have') { const k = `${e.key}|${e.player}`; if (has(e.key, e.player) === e.value) return; /* echo of our own change */ if (e.value) D.state.have[k] = true; else delete D.state.have[k]; refresh(e.key, e.player); }
   };
 }
@@ -382,7 +477,8 @@ $('#filter').addEventListener('click', e => {
   if (e.target.closest('.dd-btn')) { ddOpen = !ddOpen; renderDropdown(); (ddOpen ? $('#filter .dd-list .on') : $('#filter .dd-btn'))?.focus(); }
 });
 document.addEventListener('click', e => { if (ddOpen && !e.composedPath().includes($('#filter'))) { ddOpen = false; renderDropdown(); } });
-const dialogOpen = () => ['#qr', '#ppl', '#help'].some(s => !$(s).hidden);
+const DIALOGS = ['#pe', '#tr', '#help', '#ppl', '#qr']; // topmost first
+const dialogOpen = () => DIALOGS.some(s => !$(s).hidden);
 // Shortcuts (not while typing, in a menu, or with Ctrl/Alt/Meta): / search, v list/grid, 1-3 tabs, l language, p people, q QR, t to top
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.altKey || e.metaKey || $('#app').hidden || dialogOpen()) return;
@@ -397,7 +493,11 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'q' && !$('#qrBtn').hidden) go('#qrBtn');
   else if (e.key === 't') scrollTo({ top: 0, behavior: 'smooth' });
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#help').hidden) closeHelp(); else if (e.key === 'Escape' && !$('#ppl').hidden) closePpl(); else if (e.key === 'Escape' && !$('#qr').hidden) closeQr(); else if (e.key === 'Escape' && ddOpen) { ddOpen = false; renderDropdown(); $('#filter .dd-btn').focus(); } });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!$('#pe').hidden) return $('#peSure').hidden ? closePe() : peBack();
+  if (!$('#tr').hidden) closeTr(); else if (!$('#help').hidden) closeHelp(); else if (!$('#ppl').hidden) closePpl(); else if (!$('#qr').hidden) closeQr(); else if (ddOpen) { ddOpen = false; renderDropdown(); $('#filter .dd-btn').focus(); }
+});
 $('#q').addEventListener('input', e => { query = e.target.value; renderBoard(); });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-lang]'); if (!b) return;
@@ -422,7 +522,7 @@ qrSignIn().then(start);
 const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.altKey || e.metaKey) return;
-  const dlg = ['#qr', '#ppl', '#help'].map($).find(d => !d.hidden);
+  const dlg = DIALOGS.map($).find(d => !d.hidden);
   if (dlg && e.key === 'Tab') { // Tab stays inside an open window
     const f = [...dlg.querySelectorAll(FOCUSABLE)].filter(x => x.offsetParent !== null);
     if (!f.length) return;
@@ -443,6 +543,9 @@ document.addEventListener('keydown', e => {
   } else if (a.closest?.('#groups, #views')) { // left/right switch between tabs and between list/grid
     const sib = a.parentElement.querySelectorAll('button'), to = sib[[...sib].indexOf(a) + (e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0)];
     if (to) { to.click(); (a.parentElement.querySelector('.on') || to).focus(); e.preventDefault(); }
+  } else if (a.closest?.('#peSwatches') && e.key !== 'ArrowUp' && e.key !== 'ArrowDown') { // colour swatches: left/right pick the neighbour
+    const sw = [...a.parentElement.children], to = sw[sw.indexOf(a) + arrow];
+    if (to) { to.click(); e.preventDefault(); }
   } else if (a.closest?.('.dd-list')) { // up/down move through the filter options
     const o = [...a.parentElement.querySelectorAll('button')], to = o[o.indexOf(a) + arrow];
     if (to) { to.focus(); e.preventDefault(); }

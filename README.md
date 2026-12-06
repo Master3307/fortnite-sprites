@@ -47,3 +47,7 @@ The **QR login** button (top right) shows one permanent QR code for the group. W
 ## Keyboard shortcuts
 
 `/` search, `Esc` leave search, `v` list/grid, `1` `2` `3` tabs, `l` language, `p` people menu (hide players in this browser), `q` QR login, `t` back to top, `?` help. Arrow keys move between the boxes, tabs and filter options, Space ticks a box, and Tab stays inside an open window. A skip link jumps past the header. They are off while typing or while a menu is open.
+
+## People menu
+
+Members open **People** in the header: hide people in this browser, or (with the pencil, **Add person** and **Trash**) add, edit and rename people, pick colours and labels, and move people to the trash. Changes are saved to the active people file (`data/people.json`, or `data/people-temp.json` while that exists) with a `.bak` and a dated copy. Renaming moves all ticks to the new name (a `state.json.before-rename-*` copy is kept first). Removed people go to the trash with their colour and labels; their ticks are never deleted, the trash cannot be emptied, and **Restore** brings everything back. Visitors cannot change people.

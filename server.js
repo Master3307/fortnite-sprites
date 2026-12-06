@@ -44,30 +44,37 @@ const MAX_PLAYERS = 100, NAME_OK = /^[\p{L}\p{N} _.\-()&']{1,30}$/u, HEX = /^#[0
   if (new Set(people.players).size !== people.players.length) bad.push('player names must be unique');
   if (bad.length) { console.error(`Cannot use people.json: ${bad.join('; ')}`); process.exit(1); }
 }
+people.colors ||= {}; people.tags ||= {};
+people.trash = (Array.isArray(people.trash) ? people.trash : []).filter(x => x && typeof x.name === 'string'); // removed people: kept with their colour and labels, never deleted
 // Colours: "colors" in people.json (#rrggbb per player). Anyone without a valid one gets a colour generated from their name,
 // so it is stable across restarts and order changes. Two names that land on the same colour are nudged apart.
 function hslHex(hue, s = 0.72, l = 0.62) {
   const f = n => { const k = (n + hue / 30) % 12, a = s * Math.min(l, 1 - l); return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
   return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join('');
 }
-const colors = {}, usedColors = new Set();
-for (const p of people.players) {
-  const c = people.colors?.[p];
-  if (c === undefined) continue;
-  if (HEX.test(c)) { colors[p] = c.toLowerCase(); usedColors.add(colors[p]); } else console.error(`people.json: colour for ${p} must look like #00e5ff, generating one from the name`);
+const SPRITES = JSON.parse(readFileSync(join(ROOT, 'sprites.json'), 'utf8'));
+let catalog, PLAYERS;
+function buildCatalog() { // everything the page needs about the line-up; run at start and after every change in the people menu
+  const colors = {}, used = new Set();
+  for (const p of people.players) {
+    const c = people.colors[p];
+    if (c === undefined) continue;
+    if (HEX.test(c)) { colors[p] = c.toLowerCase(); used.add(colors[p]); } else console.error(`people.json: colour for ${p} must look like #00e5ff, generating one from the name`);
+  }
+  for (const p of people.players) {
+    if (colors[p]) continue;
+    let h = 2166136261; for (const ch of p) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0; // FNV-1a hash of the name
+    let hue = h % 360, hex;
+    while (used.has(hex = hslHex(hue))) hue = (hue + 11) % 360;
+    colors[p] = hex; used.add(hex);
+  }
+  // Labels: any number of chips per player, any length, never shortened (empty ones are dropped)
+  const tags = Object.fromEntries(Object.entries(people.tags).filter(([p]) => people.players.includes(p))
+    .map(([p, l]) => [p, (Array.isArray(l) ? l : []).map(x => String(x).trim()).filter(Boolean)]));
+  catalog = { ...SPRITES, players: [...people.players], tags, colors };
+  PLAYERS = new Set(people.players);
 }
-for (const p of people.players) {
-  if (colors[p]) continue;
-  let h = 2166136261; for (const ch of p) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0; // FNV-1a hash of the name
-  let hue = h % 360, hex;
-  while (usedColors.has(hex = hslHex(hue))) hue = (hue + 11) % 360;
-  colors[p] = hex; usedColors.add(hex);
-}
-// Labels: any number of chips per player, any length, never shortened (empty ones are dropped)
-const tags = Object.fromEntries(Object.entries(people.tags || {}).filter(([p]) => people.players.includes(p))
-  .map(([p, l]) => [p, (Array.isArray(l) ? l : []).map(x => String(x).trim()).filter(Boolean)]));
-const catalog = { ...JSON.parse(readFileSync(join(ROOT, 'sprites.json'), 'utf8')), players: people.players, tags, colors };
-const PLAYERS = new Set(catalog.players);
+buildCatalog();
 const KEYS = new Set(catalog.sprites.flatMap(s => s.variants.map(v => `${s.id}:${v}`)));
 
 // ---- session secret (stable across restarts) ----
@@ -101,6 +108,78 @@ const fails = new Map();
 const ipOf = req => (TRUST_PROXY && (req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for']?.split(',').pop().trim())) || req.socket.remoteAddress;
 function limited(ip) { const f = (fails.get(ip) || []).filter(t => Date.now() - t < 600000); fails.set(ip, f); return f.length >= 8; }
 setInterval(() => { for (const [ip, f] of fails) if (!f.some(t => Date.now() - t < 600000)) fails.delete(ip); }, 600000).unref(); // forget IPs with no recent failures
+
+// ---- people menu: add, edit, remove (to the trash), restore. Ticks live in state.json under the player's name and are never touched here.
+function savePeople() { // same care as the state file: temp file, flush, keep the previous copy, one dated copy per day
+  const tmp = peopleFile + '.tmp', fd = openSync(tmp, 'w');
+  try { writeSync(fd, JSON.stringify({ players: people.players, colors: people.colors, tags: people.tags, trash: people.trash }, null, 1) + '\n'); fsyncSync(fd); } finally { closeSync(fd); }
+  if (existsSync(peopleFile)) {
+    copyFileSync(peopleFile, peopleFile + '.bak');
+    const day = `${peopleFile}.${new Date().toISOString().slice(0, 10)}`;
+    if (!existsSync(day)) copyFileSync(peopleFile, day);
+  }
+  renameSync(tmp, peopleFile);
+}
+const cleanTags = t => Array.isArray(t) && t.length <= 50 && t.every(x => typeof x === 'string' && x.trim() && x.trim().length <= 500) ? t.map(x => x.trim()) : null; // refused, never shortened
+function changePeople(b) { // returns {} or { error, code }
+  const fail = (error, code = 400) => ({ error, code });
+  const name = typeof b.name === 'string' ? b.name.trim() : '';
+  const snap = structuredClone(people), low = x => x.toLowerCase();
+  let moved = null;
+  const inTrash = people.trash.findIndex(x => x.name === name);
+  if (b.action === 'add') {
+    if (!NAME_OK.test(name)) return fail('bad_name');
+    if (people.players.length >= MAX_PLAYERS) return fail('full');
+    if (people.trash.some(x => low(x.name) === low(name))) return fail('in_trash', 409);
+    if (people.players.some(x => low(x) === low(name))) return fail('exists', 409);
+    if (b.color != null && !HEX.test(b.color)) return fail('bad_color');
+    const tags = b.tags === undefined ? [] : cleanTags(b.tags); if (!tags) return fail('bad_tags');
+    people.players.push(name);
+    if (b.color) people.colors[name] = b.color.toLowerCase();
+    if (tags.length) people.tags[name] = tags;
+  } else if (b.action === 'edit') {
+    if (!people.players.includes(name)) return fail('not_found', 404);
+    // validate everything first, then change: a refused request must leave nothing half-done
+    if ('color' in b && b.color != null && !HEX.test(b.color)) return fail('bad_color');
+    const tags = 'tags' in b ? cleanTags(b.tags) : undefined; if (tags === null) return fail('bad_tags');
+    const to = typeof b.newName === 'string' && b.newName.trim() ? b.newName.trim() : name;
+    if (to !== name) { // rename: the ticks move to the new name, and the new name may not belong to anyone else or to anyone's saved ticks
+      if (!NAME_OK.test(to)) return fail('bad_name');
+      const other = x => x !== name && low(x) === low(to);
+      if (people.players.some(other) || people.trash.some(x => low(x.name) === low(to)) || Object.keys(state.have).some(k => other(playerOf(k)))) return fail('exists', 409);
+      people.players = people.players.map(x => x === name ? to : x);
+      for (const m of [people.colors, people.tags]) if (name in m) { m[to] = m[name]; delete m[name]; }
+      moved = { from: name, to };
+    }
+    if ('color' in b) { if (b.color == null) delete people.colors[to]; else people.colors[to] = b.color.toLowerCase(); }
+    if (tags) { if (tags.length) people.tags[to] = tags; else delete people.tags[to]; }
+  } else if (b.action === 'remove') {
+    if (b.confirm !== true) return fail('confirm_required');
+    if (!people.players.includes(name)) return fail('not_found', 404);
+    if (people.players.length === 1) return fail('last_player');
+    people.trash.push({ name, color: catalog.colors[name], tags: people.tags[name] || [], removedAt: new Date().toISOString() });
+    people.players = people.players.filter(x => x !== name); delete people.colors[name]; delete people.tags[name];
+  } else if (b.action === 'restore') {
+    if (inTrash < 0) return fail('not_found', 404);
+    if (people.players.length >= MAX_PLAYERS) return fail('full');
+    const [e] = people.trash.splice(inTrash, 1);
+    people.players.push(e.name); if (HEX.test(e.color)) people.colors[e.name] = e.color; if (e.tags?.length) people.tags[e.name] = e.tags;
+  } else return fail('bad_request');
+  const haveSnap = moved ? { ...state.have } : null;
+  try {
+    if (moved) { // a copy of the ticks as they are right now, then the keys (they end in |<player>): move them with the name (state first, so a failure leaves the old name fully intact)
+      if (existsSync(stateFile)) copyFileSync(stateFile, `${stateFile}.before-rename-${Date.now()}`);
+      for (const k of Object.keys(state.have)) if (playerOf(k) === moved.from) { state.have[k.slice(0, k.lastIndexOf('|') + 1) + moved.to] = true; delete state.have[k]; }
+      state.rev++; persist();
+    }
+    savePeople();
+  } catch (e) {
+    console.error('saving people failed:', e.message); people = snap;
+    if (moved) { state.have = haveSnap; state.rev++; try { persist(); } catch (e2) { console.error('could not undo the rename in state.json:', e2.message); } }
+    buildCatalog(); return fail('save_failed', 500);
+  }
+  buildCatalog(); return {};
+}
 
 // ---- state ----
 const stateFile = join(DATA, 'state.json');
@@ -161,7 +240,7 @@ const json = (res, code, body, headers = {}) => { res.writeHead(code, { 'content
 function readBody(req) {
   return new Promise((ok, no) => {
     let n = 0; const chunks = [];
-    req.on('data', c => { n += c.length; if (n > 10000) { no(new Error('too large')); req.destroy(); } else chunks.push(c); });
+    req.on('data', c => { n += c.length; if (n > 64000) { no(new Error('too large')); req.destroy(); } else chunks.push(c); });
     req.on('end', () => { try { ok(JSON.parse(Buffer.concat(chunks).toString() || '{}')); } catch (e) { no(e); } });
     req.on('error', no);
   });
@@ -214,7 +293,15 @@ const server = http.createServer(async (req, res) => {
       if (p === '/api/qr' && req.method === 'POST') return role === 'member' ? json(res, 200, { password: PASSWORD, visitor: VISITOR_PASSWORD || null }) : json(res, 403, { error: 'members_only' });
 
       // visitors get no labels; the server never sends them
-      if (p === '/api/data' && req.method === 'GET') return json(res, 200, { role, catalog: role === 'member' ? catalog : { ...catalog, tags: {} }, icons: iconList(), state: shownState() });
+      if (p === '/api/data' && req.method === 'GET') return json(res, 200, { role, catalog: role === 'member' ? catalog : { ...catalog, tags: {} }, ...(role === 'member' ? { trash: people.trash } : {}), icons: iconList(), state: shownState() });
+
+      if (p === '/api/people' && req.method === 'POST') {
+        if (role !== 'member') return json(res, 403, { error: 'read_only' });
+        const r = changePeople(await readBody(req));
+        if (r.error) return json(res, r.code, { error: r.error });
+        broadcast({ type: 'people' });
+        return json(res, 200, { ok: true });
+      }
 
       if (p === '/api/events' && req.method === 'GET') {
         res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive', 'x-accel-buffering': 'no' });
