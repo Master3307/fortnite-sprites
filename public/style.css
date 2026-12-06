@@ -210,3 +210,17 @@ input[type=password], input[type=search], select { border-width: 2px; background
 
 .bar { position: sticky; top: 0; z-index: 3; background: var(--bg); padding-top: 10px; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #ff5a5a; color: #fff; font-weight: 700; padding: 10px 18px; z-index: 10; max-width: calc(100vw - 32px); }
+
+@media (max-width: 560px) {
+  :root { --col: 68px; }
+  .pl b { font-size: 11px; letter-spacing: 0; overflow: visible; text-overflow: clip; }
+  .bar { gap: 6px; padding-top: 6px; }
+  .tabs { gap: 6px; }
+  .tabs button { padding: 6px 12px; font-size: 12px; margin-bottom: 0; }
+  .find { padding-bottom: 6px; gap: 6px; }
+  .find .views { margin-right: 0; gap: 10px; font-size: 13px; }
+  .find input[type=search], .find select { min-height: 34px; padding: 4px 8px; font-size: 14px; }
+  .find input[type=search] { flex: 1.2; }
+  .find select { flex: 1; max-width: none; }
+  .top { padding: 18px 0 12px; }
+}
