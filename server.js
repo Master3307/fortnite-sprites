@@ -28,10 +28,13 @@ if (VISITOR_PASSWORD && VISITOR_PASSWORD === PASSWORD) {
 }
 
 mkdirSync(DATA, { recursive: true });
-// Who plays and their label chips live in data/people.json (server only, gitignored): see data/people.example.json
+// Who plays, their colours and label chips live in data/people.json (server only, gitignored): see data/people.example.json.
+// If data/people-temp.json exists it wins, so you can try another line-up (delete it and restart to go back).
+const peopleFile = existsSync(join(DATA, 'people-temp.json')) ? join(DATA, 'people-temp.json') : join(DATA, 'people.json');
 let people;
-try { people = JSON.parse(readFileSync(join(DATA, 'people.json'), 'utf8')); if (!Array.isArray(people.players) || !people.players.length) throw new Error('"players" must be a non-empty list'); }
-catch (e) { console.error(`Cannot use ${join(DATA, 'people.json')}: ${e.message}\nCopy data/people.example.json there and fill it in.`); process.exit(1); }
+try { people = JSON.parse(readFileSync(peopleFile, 'utf8')); if (!Array.isArray(people.players) || !people.players.length) throw new Error('"players" must be a non-empty list'); }
+catch (e) { console.error(`Cannot use ${peopleFile}: ${e.message}\nCopy data/people.example.json to data/people.json and fill it in.`); process.exit(1); }
+if (peopleFile.endsWith('people-temp.json')) console.log('Using data/people-temp.json instead of people.json');
 // Players: 1 to 100 unique names. Names end up in state keys and page selectors, so only plain characters are allowed.
 const MAX_PLAYERS = 100, NAME_OK = /^[\p{L}\p{N} _.\-()&']{1,30}$/u, HEX = /^#[0-9a-f]{6}$/i;
 {
@@ -60,9 +63,9 @@ for (const p of people.players) {
   while (usedColors.has(hex = hslHex(hue))) hue = (hue + 11) % 360;
   colors[p] = hex; usedColors.add(hex);
 }
-// Labels: up to 5 short chips per player
+// Labels: any number of chips per player, any length, never shortened (empty ones are dropped)
 const tags = Object.fromEntries(Object.entries(people.tags || {}).filter(([p]) => people.players.includes(p))
-  .map(([p, l]) => [p, (Array.isArray(l) ? l : []).map(x => String(x).trim().slice(0, 24)).filter(Boolean).slice(0, 5)]));
+  .map(([p, l]) => [p, (Array.isArray(l) ? l : []).map(x => String(x).trim()).filter(Boolean)]));
 const catalog = { ...JSON.parse(readFileSync(join(ROOT, 'sprites.json'), 'utf8')), players: people.players, tags, colors };
 const PLAYERS = new Set(catalog.players);
 const KEYS = new Set(catalog.sprites.flatMap(s => s.variants.map(v => `${s.id}:${v}`)));
@@ -123,6 +126,16 @@ function dailyBackup() {
     const old = readdirSync(DATA).filter(f => /^state\.json\.\d{4}-\d\d-\d\d$/.test(f)).sort().slice(0, -14);
     for (const f of old) unlinkSync(join(DATA, f));
   } catch (e) { console.error('daily backup failed:', e.message); }
+}
+
+// Saved ticks are never pruned: players missing from the current line-up (people-temp.json, a removed name) keep their data on disk
+// and get it back when they return. Clients only receive ticks of players in the line-up, so absent names are not exposed.
+const playerOf = k => k.slice(k.lastIndexOf('|') + 1);
+const shownState = () => ({ ...state, have: Object.fromEntries(Object.entries(state.have).filter(([k]) => PLAYERS.has(playerOf(k)))) });
+{
+  const away = [...new Set(Object.keys(state.have).map(playerOf).filter(p => !PLAYERS.has(p)))];
+  if (away.length) console.log(`Kept saved ticks of ${away.length} player(s) not in the current line-up: ${away.join(', ')}`);
+  if (existsSync(stateFile)) dailyBackup(); // a dated copy of what is on disk at every start
 }
 
 const clients = new Set();
@@ -201,7 +214,7 @@ const server = http.createServer(async (req, res) => {
       if (p === '/api/qr' && req.method === 'POST') return role === 'member' ? json(res, 200, { password: PASSWORD, visitor: VISITOR_PASSWORD || null }) : json(res, 403, { error: 'members_only' });
 
       // visitors get no labels; the server never sends them
-      if (p === '/api/data' && req.method === 'GET') return json(res, 200, { role, catalog: role === 'member' ? catalog : { ...catalog, tags: {} }, icons: iconList(), state });
+      if (p === '/api/data' && req.method === 'GET') return json(res, 200, { role, catalog: role === 'member' ? catalog : { ...catalog, tags: {} }, icons: iconList(), state: shownState() });
 
       if (p === '/api/events' && req.method === 'GET') {
         res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive', 'x-accel-buffering': 'no' });

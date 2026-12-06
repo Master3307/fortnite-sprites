@@ -374,10 +374,40 @@ ok('info shown: id, rarity, how', true);
   refuse('pipe in a name', { players: ['a|b'] }, 'invalid player name');
   refuse('name too long', { players: ['x'.repeat(31)] }, 'invalid player name'); }
 
+// ---- people-temp.json wins over people.json
+{ const { mkdirSync } = await import('node:fs'); const dir = join(TMP, 'temp'); mkdirSync(dir);
+  writeFileSync(join(dir, 'people.json'), JSON.stringify({ players: ['Real One', 'Real Two'] }));
+  writeFileSync(join(dir, 'people-temp.json'), JSON.stringify({ players: ['Temp A', 'Temp B', 'Temp C'] }));
+  const srv = spawn('node', ['server.js'], { cwd: APP, env: { ...process.env, SPRITES_PASSWORD: 'tmp', PORT: '3995', DATA_DIR: dir }, stdio: 'ignore' }); process.on('exit', () => srv.kill());
+  await sleep(1200);
+  const l = await fetch('http://127.0.0.1:3995/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: 'tmp' }) });
+  const d = await (await fetch('http://127.0.0.1:3995/api/data', { headers: { cookie: l.headers.get('set-cookie').split(';')[0] } })).json();
+  ok('people-temp.json takes priority over people.json', JSON.stringify(d.catalog.players) === JSON.stringify(['Temp A', 'Temp B', 'Temp C']), JSON.stringify(d.catalog.players));
+  srv.kill(); }
+
+// ---- saved ticks of players who are not in the line-up are never lost
+{ const { mkdirSync, readFileSync: rf, rmSync: rm, readdirSync: rd } = await import('node:fs'); const dir = join(TMP, 'keep'); mkdirSync(dir);
+  const start = async () => { const p = spawn('node', ['server.js'], { cwd: APP, env: { ...process.env, SPRITES_PASSWORD: 'keep', PORT: '3994', DATA_DIR: dir }, stdio: 'ignore' }); process.on('exit', () => p.kill()); await sleep(1200);
+    const l = await fetch('http://127.0.0.1:3994/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: 'keep' }) }); return { p, cookie: l.headers.get('set-cookie').split(';')[0] }; };
+  const get = c => fetch('http://127.0.0.1:3994/api/data', { headers: { cookie: c } }).then(r => r.json());
+  const tick = (c, key, player) => fetch('http://127.0.0.1:3994/api/have', { method: 'POST', headers: { cookie: c, 'content-type': 'application/json' }, body: JSON.stringify({ key, player, value: true }) });
+  writeFileSync(join(dir, 'people.json'), JSON.stringify({ players: ['Ann', 'Ben'] }));
+  let s1 = await start(); await tick(s1.cookie, 'fin:normal', 'Ann'); await tick(s1.cookie, 'air:gold', 'Ben'); s1.p.kill(); await sleep(400);
+  writeFileSync(join(dir, 'people-temp.json'), JSON.stringify({ players: ['Ben', 'Cy'] }));   // Ann is not in this line-up
+  let s2 = await start(); let d2 = await get(s2.cookie);
+  ok('absent player: their ticks are not sent to the browser', !JSON.stringify(d2.state.have).includes('Ann') && d2.state.have['air:gold|Ben'] === true);
+  await tick(s2.cookie, 'fin:normal', 'Cy'); s2.p.kill(); await sleep(400);
+  const onDisk = JSON.parse(rf(join(dir, 'state.json'), 'utf8')).have;
+  ok('absent player: their ticks are still on disk', onDisk['fin:normal|Ann'] === true && onDisk['air:gold|Ben'] === true && onDisk['fin:normal|Cy'] === true, JSON.stringify(onDisk));
+  rm(join(dir, 'people-temp.json'));                                                           // back to the original line-up
+  let s3 = await start(); const d3 = await get(s3.cookie); s3.p.kill();
+  ok('back in the line-up: the player has all their ticks again', d3.state.have['fin:normal|Ann'] === true && d3.state.have['air:gold|Ben'] === true && !JSON.stringify(d3.state.have).includes('Cy'));
+  ok('a dated backup exists after starts and saves', rd(dir).some(f => /^state\.json\.\d{4}-\d\d-\d\d$/.test(f))); }
+
 // ---- 100 players: a second server, same browser
 { const dir = join(TMP, 'many'); (await import('node:fs')).mkdirSync(dir);
   const names = Array.from({ length: 100 }, (_, i) => 'Player ' + (i + 1));
-  writeFileSync(join(dir, 'people.json'), JSON.stringify({ players: names, colors: { 'Player 1': '#00e5ff', 'Player 2': 'nonsense' }, tags: { 'Player 1': ['a', 'b', 'c', 'd', 'e', 'f', 'g'] } }));
+  writeFileSync(join(dir, 'people.json'), JSON.stringify({ players: names, colors: { 'Player 1': '#00e5ff', 'Player 2': 'nonsense' }, tags: { 'Player 1': ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'x'.repeat(10) + ' very long label that goes on and on and on ' + 'y'.repeat(60)] } }));
   const many = spawn('node', ['server.js'], { cwd: APP, env: { ...process.env, SPRITES_PASSWORD: 'many', PORT: '3997', DATA_DIR: dir }, stdio: 'ignore' }); process.on('exit', () => many.kill());
   await sleep(1200); const M = 'http://127.0.0.1:3997';
   const lg2 = await fetch(M + '/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: 'many' }) });
@@ -386,12 +416,14 @@ ok('info shown: id, rarity, how', true);
   const cols = Object.values(dd.catalog.colors);
   ok('100 players: every player has a valid colour, all different', cols.length === 100 && cols.every(c => /^#[0-9a-f]{6}$/.test(c)) && new Set(cols).size === 100, String(new Set(cols).size));
   ok('a given colour is kept; an invalid one is replaced by a generated one', dd.catalog.colors['Player 1'] === '#00e5ff' && /^#[0-9a-f]{6}$/.test(dd.catalog.colors['Player 2']) && dd.catalog.colors['Player 2'] !== 'nonsense');
-  ok('labels are capped at 5 per player', dd.catalog.tags['Player 1'].length === 5);
+  ok('labels are never dropped or shortened (8 chips, one over 100 characters)', dd.catalog.tags['Player 1'].length === 8 && dd.catalog.tags['Player 1'][7].length > 100 && dd.catalog.tags['Player 1'][7].endsWith('y'.repeat(60)));
   await send('Page.navigate', { url: M + '/' }); await sleep(1500);
   await ev(`localStorage.setItem('view', 'list'); 1`);
   await ev(`document.querySelector('#pw').value = 'many'; document.querySelector('#loginForm').requestSubmit(); 1`);
   ok('100 players: the page renders, 100 columns, 100 boxes in every row', await waitFor(`document.querySelectorAll('.cols .pl').length === 100 && document.querySelectorAll('.row').length === 61 && document.querySelector('.row').querySelectorAll('.cell').length === 100`, 15000));
   await send('Emulation.setDeviceMetricsOverride', { width: 1100, height: 800, deviceScaleFactor: 1, mobile: false }); await sleep(500);
+  ok('every chip shows its whole text inside its column, however long', await ev(`(() => { const pl = document.querySelectorAll('.cols .pl')[0], chips = [...pl.querySelectorAll('.tags em')]; return chips.length === 8 && chips[7].textContent.length > 100 && chips.every(c => c.scrollWidth <= c.clientWidth + 1 && c.scrollHeight <= c.clientHeight + 1 && c.offsetWidth <= pl.clientWidth); })()`));
+  ok('a header made very tall by long labels is not pinned in list view', await ev(`document.querySelector('#ledger').classList.contains('tall') && getComputedStyle(document.querySelector('.cols')).position === 'static'`));
   ok('list view: the page scrolls sideways', await ev(`document.documentElement.scrollWidth > document.documentElement.clientWidth * 2`));
   await ev(`window.scrollTo(1500, 600); 1`); await sleep(500);
   ok('list view, scrolled sideways: title bar, search bar and variant names stay in view', await ev(`(() => { const inView = s => { const r = document.querySelector(s).getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; }; return inView('.bar') && inView('.top') && inView('.row .vname'); })()`));

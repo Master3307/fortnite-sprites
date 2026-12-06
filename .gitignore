@@ -4,6 +4,7 @@ data/state.json
 data/state.json.tmp
 data/secret
 data/people.json
+data/people-temp.json
 *.log
 public/icons/*.webp
 .impeccable/
