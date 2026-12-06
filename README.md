@@ -28,7 +28,8 @@ The **QR login** button (top right) shows one permanent QR code for the group. I
 
 ## Data
 
-- `sprites.json`: players and Sprites. Each Sprite has `id`, `name`, `nameDe`, `release`, `hue`, `accent`, `variants`, `ability` and `how` (where to find it, en/de), plus optional `number` (the in-game `#`), `rarity` (`rare`, `epic`, `legendary`, `mythic`), `cost` and `returning`. Edit it to add Sprites or variants, then restart.
+- `data/people.json` (**required**, server only, gitignored): who plays and their label chips, `{"players": ["A", "B", "C"], "tags": {"A": ["Label"]}}`. Copy `data/people.example.json` to start. Player names are the keys of the saved state, so do not rename them after people have ticked boxes. The server refuses to start without this file.
+- `sprites.json`: the Sprites. Each Sprite has `id`, `name`, `nameDe`, `release`, `hue`, `accent`, `variants`, `ability` and `how` (where to find it, en/de), plus optional `number` (the in-game `#`), `rarity` (`rare`, `epic`, `legendary`, `mythic`), `cost` and `returning`. Edit it to add Sprites or variants, then restart.
 - `data/state.json`: who has what (gitignored). Every save also keeps `state.json.bak` (the previous write) and one dated copy per day, `state.json.YYYY-MM-DD`, for the last 14 days. `data/secret` signs sessions. Back the folder up.
 - `public/icons/<sprite>__<variant>.webp`: variant icons, e.g. `nox__outoftime.webp`. Missing icons fall back to a colored letter. The shipped icons were fetched from mcdev.tv for personal use; they are Epic's art and are **not committed** (gitignored). Drop your own files in with the same names.
 

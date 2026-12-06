@@ -13,6 +13,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { (cond ? pass++ : fail++); console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${cond ? '' : '  ' + extra}`); };
 
+writeFileSync(TMP + '/people.json', JSON.stringify({ players: ['Master', 'evilhan', 'Justus'], tags: { Master: ['Alpha', 'Beta'], evilhan: ['Gamma'], Justus: ['Delta'] } })); // placeholder labels, the real ones live only on the server
 const server = spawn('node', ['server.js'], { cwd: APP, env: { ...process.env, SPRITES_PASSWORD: 'testpw', PORT: String(PORT), DATA_DIR: TMP }, stdio: 'ignore' });
 const chrome = spawn('chromium', ['--headless=new', '--no-sandbox', '--disable-gpu', `--remote-debugging-port=${DBG}`, '--user-data-dir=' + TMP + '/cdp-prof', '--window-size=1100,900', 'about:blank'], { stdio: 'ignore' });
 const cleanup = () => { server.kill(); chrome.kill(); rmSync(TMP, { recursive: true, force: true }); };
@@ -303,6 +304,8 @@ ok('Escape closes the QR dialog', await ev(`document.querySelector('#qr').hidden
 ok('buttons, tabs, column headers and sprites are not selectable', await ev(`['#jump', '.tabs button', '.cols', '.cell', '.top h1', '.sprite', '.ability', '.vname span', '.pic img'].every(s => getComputedStyle(document.querySelector(s)).userSelect === 'none')`));
 ok('the search box stays selectable', await ev(`['#q'].every(s => { const e = document.querySelector(s); return e && getComputedStyle(e).userSelect !== 'none'; })`));
 ok('sprite pictures cannot be dragged', await ev(`[...document.querySelectorAll('.pic img')].length > 0 && [...document.querySelectorAll('.pic img')].every(i => i.draggable === false)`));
+
+ok('each player has their label chips under the name', await ev(`[...document.querySelectorAll('.cols .pl')].map(p => [...p.querySelectorAll('.tags em')].map(e => e.textContent).join('+')).join('|') === 'Alpha+Beta|Gamma|Delta'`));
 
 // ---- security
 const anon = await fetch(B + '/api/data'); ok('API requires login (401)', anon.status === 401);

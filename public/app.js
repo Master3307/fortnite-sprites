@@ -191,7 +191,7 @@ function renderCols() {
   const total = scope.reduce((n, s) => n + s.variants.length, 0);
   $('#cols').innerHTML = '<div></div>' + players.map((p, i) => {
     const n = scope.reduce((a, s) => a + s.variants.filter(v => has(`${s.id}:${v}`, p)).length, 0);
-    return `<div class="pl" style="--c:${COLORS[i]}"><b>${esc(p)}</b><span>${n} / ${total}</span><i style="--w:${total ? (100 * n / total).toFixed(1) : 0}%"></i></div>`;
+    return `<div class="pl" style="--c:${COLORS[i]}"><b>${esc(p)}</b>${D.catalog.tags?.[p] ? `<div class="tags">${D.catalog.tags[p].map(x => `<em>${esc(x)}</em>`).join('')}</div>` : ''}<span>${n} / ${total}</span><i style="--w:${total ? (100 * n / total).toFixed(1) : 0}%"></i></div>`;
   }).join('');
 }
 

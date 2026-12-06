@@ -22,7 +22,11 @@ if (!PASSWORD || PASSWORD === 'change-me') {
 }
 
 mkdirSync(DATA, { recursive: true });
-const catalog = JSON.parse(readFileSync(join(ROOT, 'sprites.json'), 'utf8'));
+// Who plays and their label chips live in data/people.json (server only, gitignored): see data/people.example.json
+let people;
+try { people = JSON.parse(readFileSync(join(DATA, 'people.json'), 'utf8')); if (!Array.isArray(people.players) || !people.players.length) throw new Error('"players" must be a non-empty list'); }
+catch (e) { console.error(`Cannot use ${join(DATA, 'people.json')}: ${e.message}\nCopy data/people.example.json there and fill it in.`); process.exit(1); }
+const catalog = { ...JSON.parse(readFileSync(join(ROOT, 'sprites.json'), 'utf8')), players: people.players, tags: people.tags || {} };
 const PLAYERS = new Set(catalog.players);
 const KEYS = new Set(catalog.sprites.flatMap(s => s.variants.map(v => `${s.id}:${v}`)));
 
