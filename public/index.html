@@ -29,6 +29,7 @@
     <h1 data-i="appTitle"></h1>
     <div class="top-actions">
       <span class="spin sm" id="saving" role="status" aria-label="Saving" hidden></span>
+      <span class="ro" id="roBadge" data-i="viewOnly" hidden></span>
       <span class="live" id="live" role="status"></span>
       <p class="lang"><button data-lang="de">DE</button><span>/</span><button data-lang="en">EN</button></p>
       <button id="tagsBtn" class="link tags-btn" type="button" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.5 2.5h6l7 7-5 5-7-7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="5" cy="6" r="1.2" fill="currentColor"/></svg><span class="lbl"></span></button>
@@ -55,8 +56,9 @@
 <div id="qr" class="qr" hidden role="dialog" aria-modal="true" aria-labelledby="qrTitle">
   <div class="qr-card">
     <h2 id="qrTitle" data-i="qrTitle"></h2>
+    <div id="qrKinds" class="views" role="group" hidden><button type="button" data-k="member"><span data-i="qrMember"></span></button><button type="button" data-k="visitor"><span data-i="qrVisitor"></span></button></div>
     <div id="qrCode" class="qr-code"></div>
-    <p class="qr-note" data-i="qrNote"></p>
+    <p class="qr-note" id="qrNote"></p>
     <div class="qr-actions">
       <button id="qrCopy" class="solid" type="button" data-i="copy" disabled></button>
       <button id="qrClose" class="solid" type="button" data-i="close"></button>

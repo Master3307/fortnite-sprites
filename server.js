@@ -14,10 +14,16 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '127.0.0.1';
 const TRUST_PROXY = process.env.TRUST_PROXY === '1';
 const PASSWORD = process.env.SPRITES_PASSWORD;
+const VISITOR_PASSWORD = process.env.SPRITES_VISITOR_PASSWORD || ''; // optional: read-only login without labels
 const SESSION_MS = 30 * 24 * 3600 * 1000;
 
 if (!PASSWORD || PASSWORD === 'change-me') {
   console.error('Set SPRITES_PASSWORD in .env (see .env.example) before starting.');
+  process.exit(1);
+}
+
+if (VISITOR_PASSWORD && VISITOR_PASSWORD === PASSWORD) {
+  console.error('SPRITES_VISITOR_PASSWORD must differ from SPRITES_PASSWORD.');
   process.exit(1);
 }
 
@@ -38,17 +44,21 @@ const SECRET = readFileSync(secretFile, 'utf8').trim();
 const sign = s => createHmac('sha256', SECRET + PASSWORD).update(s).digest('hex');
 const sha = s => createHash('sha256').update(s).digest();
 
-function makeToken() { const exp = String(Date.now() + SESSION_MS); return `${exp}.${sign(exp)}`; }
-function validToken(tok) {
-  const [exp, mac] = String(tok || '').split('.');
-  if (!exp || !mac || Number(exp) < Date.now()) return false;
-  const want = sign(exp);
-  return mac.length === want.length && timingSafeEqual(Buffer.from(mac), Buffer.from(want));
+// Two roles: members (cookie `exp.mac`) and visitors (cookie `exp.v.mac`, signed with the visitor password too).
+const signV = s => createHmac('sha256', SECRET + PASSWORD + '|visitor|' + VISITOR_PASSWORD).update(s).digest('hex');
+function makeToken(role) { const exp = String(Date.now() + SESSION_MS); return role === 'visitor' ? `${exp}.v.${signV(exp)}` : `${exp}.${sign(exp)}`; }
+function roleOfToken(tok) { // 'member' | 'visitor' | null
+  const parts = String(tok || '').split('.'), visitor = parts.length === 3 && parts[1] === 'v';
+  if (parts.length !== (visitor ? 3 : 2) || (visitor && !VISITOR_PASSWORD)) return null;
+  const exp = parts[0], mac = parts[parts.length - 1];
+  if (!exp || !mac || Number(exp) < Date.now()) return null;
+  const want = visitor ? signV(exp) : sign(exp);
+  return mac.length === want.length && timingSafeEqual(Buffer.from(mac), Buffer.from(want)) ? (visitor ? 'visitor' : 'member') : null;
 }
 const cookieOf = req => Object.fromEntries((req.headers.cookie || '').split(/;\s*/).filter(Boolean).map(c => { const i = c.indexOf('='); return [c.slice(0, i), c.slice(i + 1)]; }));
-const authed = req => validToken(cookieOf(req).sprite_session);
+const authed = req => roleOfToken(cookieOf(req).sprite_session);
 const secure = req => TRUST_PROXY && req.headers['x-forwarded-proto'] === 'https';
-const sessionCookie = req => `sprite_session=${makeToken()}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_MS / 1000}${secure(req) ? '; Secure' : ''}`;
+const sessionCookie = (req, role) => `sprite_session=${makeToken(role)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_MS / 1000}${secure(req) ? '; Secure' : ''}`;
 
 // ---- login rate limit: 8 failures / 10 min per IP ----
 const fails = new Map();
@@ -144,19 +154,23 @@ const server = http.createServer(async (req, res) => {
       const ip = ipOf(req);
       if (limited(ip)) return json(res, 429, { error: 'too_many' });
       const { password } = await readBody(req);
-      const ok = typeof password === 'string' && timingSafeEqual(sha(password), sha(PASSWORD));
-      if (!ok) { fails.get(ip).push(Date.now()); return json(res, 401, { error: 'wrong_password' }); }
-      return json(res, 200, { ok: true }, { 'set-cookie': sessionCookie(req) });
+      const same = (a, b) => timingSafeEqual(sha(a), sha(b));
+      const role = typeof password !== 'string' ? null : same(password, PASSWORD) ? 'member' : VISITOR_PASSWORD && same(password, VISITOR_PASSWORD) ? 'visitor' : null;
+      if (!role) { fails.get(ip).push(Date.now()); return json(res, 401, { error: 'wrong_password' }); }
+      return json(res, 200, { ok: true, role }, { 'set-cookie': sessionCookie(req, role) });
     }
     if (p === '/api/logout' && req.method === 'POST') {
       return json(res, 200, { ok: true }, { 'set-cookie': 'sprite_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0' });
     }
     if (p.startsWith('/api/')) {
-      if (!authed(req)) return json(res, 401, { error: 'unauthorized' });
+      const role = authed(req);
+      if (!role) return json(res, 401, { error: 'unauthorized' });
 
-      if (p === '/api/qr' && req.method === 'POST') return json(res, 200, { password: PASSWORD }) // members only: the page turns it into the permanent QR code;
+      // members only: the page turns these into the permanent QR codes (member, and visitor if set)
+      if (p === '/api/qr' && req.method === 'POST') return role === 'member' ? json(res, 200, { password: PASSWORD, visitor: VISITOR_PASSWORD || null }) : json(res, 403, { error: 'members_only' });
 
-      if (p === '/api/data' && req.method === 'GET') return json(res, 200, { catalog, icons: iconList(), state });
+      // visitors get no labels; the server never sends them
+      if (p === '/api/data' && req.method === 'GET') return json(res, 200, { role, catalog: role === 'member' ? catalog : { ...catalog, tags: {} }, icons: iconList(), state });
 
       if (p === '/api/events' && req.method === 'GET') {
         res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive', 'x-accel-buffering': 'no' });
@@ -167,6 +181,7 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (req.method === 'POST' && p === '/api/have') {
+        if (role !== 'member') return json(res, 403, { error: 'read_only' }); // visitors cannot change anything
         const { key, player, value } = await readBody(req);
         if (!KEYS.has(key) || !PLAYERS.has(player) || typeof value !== 'boolean') return json(res, 400, { error: 'bad_request' });
         const k = `${key}|${player}`;

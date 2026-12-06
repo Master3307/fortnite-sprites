@@ -14,7 +14,7 @@ let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { (cond ? pass++ : fail++); console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${cond ? '' : '  ' + extra}`); };
 
 writeFileSync(TMP + '/people.json', JSON.stringify({ players: ['Master', 'evilhan', 'Justus'], tags: { Master: ['Alpha', 'Beta'], evilhan: ['Gamma'], Justus: ['Delta'] } })); // placeholder labels, the real ones live only on the server
-const server = spawn('node', ['server.js'], { cwd: APP, env: { ...process.env, SPRITES_PASSWORD: 'testpw', PORT: String(PORT), DATA_DIR: TMP }, stdio: 'ignore' });
+const server = spawn('node', ['server.js'], { cwd: APP, env: { ...process.env, SPRITES_PASSWORD: 'testpw', SPRITES_VISITOR_PASSWORD: 'visitorpw', PORT: String(PORT), DATA_DIR: TMP }, stdio: 'ignore' });
 const chrome = spawn('chromium', ['--headless=new', '--no-sandbox', '--disable-gpu', `--remote-debugging-port=${DBG}`, '--user-data-dir=' + TMP + '/cdp-prof', '--window-size=1100,900', 'about:blank'], { stdio: 'ignore' });
 const cleanup = () => { server.kill(); chrome.kill(); rmSync(TMP, { recursive: true, force: true }); };
 process.on('exit', cleanup);
@@ -291,6 +291,14 @@ await send('Browser.grantPermissions', { origin: B, permissions: ['clipboardRead
   writeFileSync(TMP + '/clip.png', Buffer.from(b64 || '', 'base64'));
   let clip = ''; try { clip = execSync(`zbarimg -q --raw ${TMP}/clip.png`).toString().trim(); } catch { clip = 'unreadable'; }
   ok('the clipboard holds a PNG of the code that scans', clip === `${B}/#pw=testpw`, clip); }
+// the dialog also offers a visitor code
+ok('QR dialog offers a members/visitors switch', await ev(`!document.querySelector('#qrKinds').hidden`));
+await ev(`document.querySelector('#qrKinds [data-k="visitor"]').click(); 1`); await sleep(400);
+{ const r = JSON.parse(await ev(`(() => { const b = document.querySelector('#qrCode').getBoundingClientRect(); return JSON.stringify({ x: b.x, y: b.y, width: b.width, height: b.height }); })()`));
+  const shot = await send('Page.captureScreenshot', { format: 'png', clip: { ...r, scale: 3 } });
+  writeFileSync(TMP + '/qrv.png', Buffer.from(shot.result.data, 'base64'));
+  let dec = ''; try { dec = execSync(`zbarimg -q --raw ${TMP}/qrv.png`).toString().trim(); } catch { dec = 'unreadable'; }
+  ok('the visitor QR code scans to the visitor link', dec === `${B}/#pw=visitorpw`, dec); }
 await ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); 1`); await sleep(200);
 ok('Escape closes the QR dialog', await ev(`document.querySelector('#qr').hidden`));
 
@@ -315,6 +323,27 @@ await ev(`location.reload(); 1`); await sleep(2500);
 ok('labels stay off after a reload', await ev(`getComputedStyle(document.querySelector('.tags')).display === 'none'`));
 await ev(`document.querySelector('#tagsBtn').click(); 1`); await sleep(200);
 ok('switching labels on shows them again', await ev(`getComputedStyle(document.querySelector('.tags')).display !== 'none' && localStorage.getItem('tags') === 'on'`));
+
+// ---- visitors: read-only, no labels, no member QR
+{ const bad = await api('/api/login', { password: 'visitorpw ' }); ok('almost-right visitor password rejected (401)', bad.status === 401);
+  const v = await api('/api/login', { password: 'visitorpw' }); ok('visitor password logs in', v.status === 200 && (await v.json()).role === 'visitor');
+  const vck = v.headers.get('set-cookie').split(';')[0];
+  const d = await (await api('/api/data', null, vck)).json();
+  ok('visitor sees the sprites and state but no labels', d.role === 'visitor' && d.catalog.sprites.length > 0 && Object.keys(d.catalog.tags).length === 0 && !JSON.stringify(d).includes('Alpha'));
+  const dm = await (await api('/api/data', null, ck)).json(); ok('member still gets the labels', dm.role === 'member' && Object.keys(dm.catalog.tags).length === 3);
+  const tick = await api('/api/have', { key: 'fin:normal', player: 'Master', value: true }, vck); ok('visitor cannot tick a box (403)', tick.status === 403);
+  const after = await (await api('/api/data', null, ck)).json(); ok('...and nothing changed on the server', !('fin:normal|Master' in after.state.have));
+  const vq = await api('/api/qr', {}, vck); ok('visitor cannot get the member QR data (403)', vq.status === 403);
+  const mq = await (await api('/api/qr', {}, ck)).json(); ok('member gets both passwords for the QR codes', mq.password === 'testpw' && mq.visitor === 'visitorpw');
+  const icon = await fetch(B + '/icons/fin__normal.webp', { headers: { cookie: vck } }); ok('visitor can see pictures', icon.status === 200 || icon.status === 404);
+  const forged = await api('/api/data', null, 'sprite_session=' + Date.now() + '.v.' + 'ab'.repeat(32)); ok('forged visitor cookie rejected (401)', forged.status === 401); }
+// ---- visitor in the browser
+{ await ev(`fetch('/api/logout', { method: 'POST' }).then(() => 1)`);
+  await send('Page.navigate', { url: `${B}/?visitor=1#pw=visitorpw` }); await sleep(2800);
+  ok('visitor link signs in', await ev(`!document.querySelector('#app').hidden`));
+  ok('visitor boxes are all disabled', await ev(`(() => { const b = [...document.querySelectorAll('input[data-key]')]; return b.length > 0 && b.every(i => i.disabled); })()`));
+  ok('visitor sees no label chips, no QR button, and a view-only chip', await ev(`document.querySelectorAll('.tags em').length === 0 && document.querySelector('#qrBtn').hidden && !document.querySelector('#roBadge').hidden`));
+  ok('visitor labels switch is hidden (nothing to switch)', await ev(`document.querySelector('#tagsBtn').hidden`)); }
 
 // ---- security
 const anon = await fetch(B + '/api/data'); ok('API requires login (401)', anon.status === 401);

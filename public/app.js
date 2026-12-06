@@ -3,7 +3,7 @@ const COLORS = ['var(--p0)', 'var(--p1)', 'var(--p2)'];
 
 const I18N = {
   de: {
-    appTitle: 'Infinite Sprite Tracker', login: 'Anmelden', pw: 'Passwort', logout: 'Abmelden', tagsOn: 'Labels an', tagsOff: 'Labels aus', qr: 'QR-Login', qrTitle: 'Mit QR-Code anmelden', qrNote: 'Mit dem Handy scannen, schon bist du drin. Enthält das Passwort, nur an die Gruppe weitergeben.', close: 'Schließen', copy: 'Bild kopieren', copied: 'Kopiert', copyFail: 'Kopieren hat nicht geklappt. Rechtsklick auf den Code geht auch.',
+    appTitle: 'Infinite Sprite Tracker', login: 'Anmelden', pw: 'Passwort', logout: 'Abmelden', tagsOn: 'Labels an', viewOnly: 'Nur ansehen', qrMember: 'Mitglieder', qrVisitor: 'Besucher', qrNoteVisitor: 'Nur ansehen: Besucher können nichts ändern und sehen keine Labels.', tagsOff: 'Labels aus', qr: 'QR-Login', qrTitle: 'Mit QR-Code anmelden', qrNote: 'Mit dem Handy scannen, schon bist du drin. Enthält das Passwort, nur an die Gruppe weitergeben.', close: 'Schließen', copy: 'Bild kopieren', copied: 'Kopiert', copyFail: 'Kopieren hat nicht geklappt. Rechtsklick auf den Code geht auch.',
     live: 'Live', offline: 'Getrennt',
     list: 'Liste', grid: 'Raster', search: 'Suchen …', all: 'Alle', new: 'Neu', returning: 'Zurückgekehrt',
     fAll: 'Alles', fAny: 'Fehlt irgendwo', fNone: 'Fehlt allen', fDone: 'Komplett', fMiss: 'Fehlt bei',
@@ -12,7 +12,7 @@ const I18N = {
     v: { normal: 'Normal', infinite: 'Unendlich (Infinite)', outoftime: 'Out of Time', gold: 'Gold', gummi: 'Gummi', galaxy: 'Galaxy', holo: 'Holo', gem: 'Gem', cube: 'Cube', quack: 'Quack (Ente)' },
   },
   en: {
-    appTitle: 'Infinite Sprite Tracker', login: 'Sign in', pw: 'Password', logout: 'Sign out', tagsOn: 'Labels on', tagsOff: 'Labels off', qr: 'QR login', qrTitle: 'Log in with a QR code', qrNote: 'Scan it with your phone and you are in. It contains the password, so only share it with the group.', close: 'Close', copy: 'Copy image', copied: 'Copied', copyFail: 'Copy failed. Right-click the code works too.',
+    appTitle: 'Infinite Sprite Tracker', login: 'Sign in', pw: 'Password', logout: 'Sign out', tagsOn: 'Labels on', viewOnly: 'View only', qrMember: 'Members', qrVisitor: 'Visitors', qrNoteVisitor: 'View only: visitors cannot change anything and see no labels.', tagsOff: 'Labels off', qr: 'QR login', qrTitle: 'Log in with a QR code', qrNote: 'Scan it with your phone and you are in. It contains the password, so only share it with the group.', close: 'Close', copy: 'Copy image', copied: 'Copied', copyFail: 'Copy failed. Right-click the code works too.',
     live: 'Live', offline: 'Disconnected',
     list: 'List', grid: 'Grid', search: 'Search …', all: 'All', new: 'New', returning: 'Returning',
     fAll: 'All', fAny: 'Missing somewhere', fNone: 'Missing for all', fDone: 'Complete', fMiss: 'Missing for',
@@ -69,15 +69,25 @@ function qrPng(text) {
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect((c + m) * k, (r + m) * k, k, k);
   return cv;
 }
+let qrData = null, qrKind = 'member';
+function showQr(kind) {
+  qrKind = kind;
+  const url = `${location.origin}/#pw=${encodeURIComponent(kind === 'visitor' ? qrData.visitor : qrData.password)}`;
+  qrCanvas = qrPng(url);
+  const img = new Image(); img.src = qrCanvas.toDataURL('image/png'); img.alt = t('qr');
+  $('#qrCode').replaceChildren(img); $('#qrCopy').disabled = false;
+  $('#qrNote').textContent = t(kind === 'visitor' ? 'qrNoteVisitor' : 'qrNote');
+  $('#qrKinds').querySelectorAll('[data-k]').forEach(b => { const on = b.dataset.k === kind; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+}
 async function openQr() {
-  $('#qr').hidden = false; $('#qrClose').focus(); qrCanvas = null; $('#qrCopy').disabled = true;
+  $('#qr').hidden = false; $('#qrClose').focus(); qrCanvas = null; $('#qrCopy').disabled = true; $('#qrKinds').hidden = true;
   $('#qrCode').innerHTML = '<span class="spin lg"></span>';
   try {
     const r = await fetch('/api/qr', { method: 'POST' });
     if (!r.ok) throw new Error(r.status);
-    qrCanvas = qrPng(`${location.origin}/#pw=${encodeURIComponent((await r.json()).password)}`);
-    const img = new Image(); img.src = qrCanvas.toDataURL('image/png'); img.alt = t('qr');
-    $('#qrCode').replaceChildren(img); $('#qrCopy').disabled = false;
+    qrData = await r.json();
+    $('#qrKinds').hidden = !qrData.visitor; // the visitor code only exists if the server has a visitor password
+    showQr('member');
   } catch { $('#qrCode').textContent = t('saveFail'); }
 }
 async function copyQr() {
@@ -92,6 +102,7 @@ $('#qrBtn').addEventListener('click', openQr);
 $('#tagsBtn').addEventListener('click', () => { showTags = !showTags; localStorage.setItem('tags', showTags ? 'on' : 'off'); renderTagsBtn(); });
 $('#qrClose').addEventListener('click', closeQr);
 $('#qrCopy').addEventListener('click', copyQr);
+$('#qrKinds').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b && qrData) showQr(b.dataset.k); });
 $('#qr').addEventListener('click', e => { if (e.target === $('#qr')) closeQr(); });
 // opened from the QR code: the password is in the part after #, which never reaches the server; log in with it and clear the address bar
 async function qrSignIn() {
@@ -194,6 +205,8 @@ function applyStaticText() {
 // progress follows the active tab only
 function renderCols() {
   const { players, sprites } = D.catalog;
+  const visitor = D.role === 'visitor';
+  document.documentElement.classList.toggle('view-only', visitor); $('#roBadge').hidden = !visitor; $('#qrBtn').hidden = visitor;
   $('#tagsBtn').hidden = !Object.keys(D.catalog.tags || {}).length; // nothing to switch if nobody has labels
   const scope = sprites.filter(inTab);
   const total = scope.reduce((n, s) => n + s.variants.length, 0);
@@ -294,7 +307,7 @@ function sprite(s) {
     ${s.variants.map(v => {
       const key = `${s.id}:${v}`, all = players.every(p => has(key, p)), vl = t('v')[v] || v;
       return `<div class="row ${all ? 'all' : ''}"><div class="vname">${pic(s, v)}<span>${esc(vl)}</span></div>${players.map(p =>
-        `<label class="cell"><input type="checkbox" data-key="${key}" data-p="${esc(p)}" ${has(key, p) ? 'checked' : ''} aria-label="${esc(`${p}: ${name} – ${vl}`)}"></label>`).join('')}</div>`;
+        `<label class="cell"><input type="checkbox" data-key="${key}" data-p="${esc(p)}" ${has(key, p) ? 'checked' : ''} ${D.role === 'visitor' ? 'disabled' : ''} aria-label="${esc(`${p}: ${name} – ${vl}`)}"></label>`).join('')}</div>`;
     }).join('')}
   </section>`;
 }
@@ -310,7 +323,7 @@ function gridSprite(s) {
     <div class="tiles">${s.variants.map(v => {
       const key = `${s.id}:${v}`, all = players.every(p => has(key, p)), vl = t('v')[v] || v;
       return `<div class="tile ${all ? 'all' : ''}">${pic(s, v)}<div class="tl" title="${esc(vl)}">${esc(v === 'infinite' ? vl.split(' (')[0] : vl)}</div><div class="marks">${players.map((p, i) =>
-        `<label class="mark" style="--c:${COLORS[i]}"><input type="checkbox" data-key="${key}" data-p="${esc(p)}" ${has(key, p) ? 'checked' : ''} aria-label="${esc(`${p}: ${name} – ${vl}`)}"><span aria-hidden="true">${esc(p[0].toUpperCase())}</span></label>`).join('')}</div></div>`;
+        `<label class="mark" style="--c:${COLORS[i]}"><input type="checkbox" data-key="${key}" data-p="${esc(p)}" ${has(key, p) ? 'checked' : ''} ${D.role === 'visitor' ? 'disabled' : ''} aria-label="${esc(`${p}: ${name} – ${vl}`)}"><span aria-hidden="true">${esc(p[0].toUpperCase())}</span></label>`).join('')}</div></div>`;
     }).join('')}</div>
   </section>`;
 }

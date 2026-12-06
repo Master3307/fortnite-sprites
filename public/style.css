@@ -198,6 +198,11 @@ input:hover { border-color: var(--faint); }
 .foot { color: var(--faint); font-size: 13px; padding: 28px 0 48px; max-width: 70ch; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) skewX(-6deg); background: #ff5a5a; color: #fff; font-weight: 700; padding: 10px 18px; z-index: 10; max-width: calc(100vw - 32px); }
 
+/* view-only visitors */
+.ro { font-style: italic; font-weight: 800; font-stretch: 80%; text-transform: uppercase; letter-spacing: .03em; font-size: 11px; line-height: 1; padding: 4px 8px 3px; border: 2px solid var(--yellow); color: var(--yellow); transform: skewX(-8deg); user-select: none; }
+.view-only .cell input, .view-only .mark input { pointer-events: none; opacity: .7; }
+.view-only .cell, .view-only .mark { cursor: default; }
+
 /* QR login */
 .qr-open { display: inline-flex; align-items: center; gap: 6px; }
 .qr { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(7, 13, 42, .86); }

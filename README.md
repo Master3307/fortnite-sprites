@@ -16,6 +16,7 @@ Open http://127.0.0.1:3000. Settings in `.env`:
 | Variable | Default | Meaning |
 |---|---|---|
 | `SPRITES_PASSWORD` | required | the shared password; changing it logs everyone out |
+| `SPRITES_VISITOR_PASSWORD` | unset | optional second password for read-only visitors: they see the Sprites but cannot tick anything and never receive the labels. Must differ from `SPRITES_PASSWORD` |
 | `PORT` / `HOST` | `3000` / `127.0.0.1` | use `HOST=0.0.0.0` to expose it directly |
 | `DATA_DIR` | `./data` | where `state.json`, the backups and the session secret live |
 | `TRUST_PROXY` | `0` | set `1` behind an HTTPS reverse proxy (Secure cookie, client IP for login rate limit) |
@@ -24,7 +25,7 @@ Put it behind Caddy/nginx/Cloudflare Tunnel for HTTPS before exposing it to the 
 
 ## QR login
 
-The **QR login** button (top right) shows one permanent QR code for the group. It holds `/#pw=<password>`. The part after `#` never reaches the server or its logs; the page logs in with it through the normal login and removes it from the address bar. The code never expires and contains the real password, so share it only with the group. Changing `SPRITES_PASSWORD` makes old codes stop working. `public/qrcode.js` is the MIT-licensed [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4, unchanged.
+The **QR login** button (top right) shows one permanent QR code for the group. With a visitor password set, a Members / Visitors switch in the dialog shows the visitor code too (visitors themselves never see the button). It holds `/#pw=<password>`. The part after `#` never reaches the server or its logs; the page logs in with it through the normal login and removes it from the address bar. The code never expires and contains the real password, so share it only with the group. Changing `SPRITES_PASSWORD` makes old codes stop working. `public/qrcode.js` is the MIT-licensed [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4, unchanged.
 
 ## Data
 
