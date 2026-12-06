@@ -298,6 +298,11 @@ ok('Escape closes the QR dialog', await ev(`document.querySelector('#qr').hidden
   ok('scanned link signs the browser in', await ev(`!document.querySelector('#app').hidden && document.querySelector('#login').hidden`));
   ok('the password is removed from the address bar', await ev(`location.hash === '' && location.search === '?phone=1'`)); }
 
+// ---- interface chrome is not selectable, readable text still is
+ok('buttons, tabs and column headers are not selectable', await ev(`['#jump', '.tabs button', '.cols', '.cell', '.top h1'].every(s => getComputedStyle(document.querySelector(s)).userSelect === 'none')`));
+ok('ability text, search box and variant names stay selectable', await ev(`['.ability', '#q', '.vname span'].every(s => { const e = document.querySelector(s); return e && getComputedStyle(e).userSelect !== 'none'; })`));
+ok('sprite pictures cannot be dragged', await ev(`[...document.querySelectorAll('.pic img')].length > 0 && [...document.querySelectorAll('.pic img')].every(i => i.draggable === false)`));
+
 // ---- security
 const anon = await fetch(B + '/api/data'); ok('API requires login (401)', anon.status === 401);
 const anonImg = await fetch(B + '/icons/fin__normal.webp'); ok('icons require login (401)', anonImg.status === 401);

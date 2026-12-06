@@ -43,6 +43,11 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 h1, h2, p { margin: 0; }
 input { caret-color: var(--text); }
 
+/* the interface is not text: no accidental selecting while clicking around. Names, abilities, where-to-find, variant names, the search box and the QR code stay selectable. */
+button, .tabs, .views, .dd, .cols, .cell, .marks, .tl, .badge, .live, .lang, .top h1, .login h1, .qr-card h2, .solid { user-select: none; -webkit-user-select: none; }
+button, .cell, .mark { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+body { -webkit-font-smoothing: antialiased; }
+
 /* heavy slanted caps, narrowed */
 .top h1, .login h1, .sprite h2, .pl b, .tabs button, .views button, .solid, .dd-btn, .dd-list button, .badge, .tl, .jump {
   text-transform: uppercase; font-style: italic; font-weight: 800; font-stretch: 80%;

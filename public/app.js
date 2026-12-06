@@ -173,7 +173,7 @@ const howOf = s => s.how ? `<p class="how"><b>${t('how')}:</b> ${esc(s.how[lang]
 function pic(sp, v) {
   const src = D.icons[`${sp.id}:${v}`];
   const label = `${lang === 'de' ? sp.nameDe : sp.name} – ${t('v')[v] || v}`;
-  return `<div class="pic" title="${esc(label)}">${src ? `<img src="${src}" alt="${esc(label)}" loading="lazy">` : `<div class="ph" role="img" aria-label="${esc(label)}">${esc(sp.name[0])}</div>`}</div>`;
+  return `<div class="pic" title="${esc(label)}">${src ? `<img src="${src}" alt="${esc(label)}" loading="lazy" draggable="false">` : `<div class="ph" role="img" aria-label="${esc(label)}">${esc(sp.name[0])}</div>`}</div>`;
 }
 
 function applyStaticText() {
