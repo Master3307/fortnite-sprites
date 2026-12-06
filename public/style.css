@@ -316,3 +316,13 @@ input:hover { border-color: var(--faint); }
   .dd-btn { padding-right: 22px; }
   .dd-btn::after { right: 8px; }
 }
+
+/* keyboard use: skip link, help window */
+.skip { position: fixed; left: 12px; top: -60px; z-index: 80; padding: 10px 16px; background: var(--yellow); color: var(--bg); font-weight: 800; text-decoration: none; }
+.skip:focus { top: 12px; }
+#board:focus { outline: 0; }
+.keys { width: 100%; display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; }
+.keys dt { display: flex; gap: 4px; justify-content: flex-end; }
+.keys dd { margin: 0; color: var(--dim); font-size: 14px; }
+.keys kbd { font: inherit; font-size: 12px; font-weight: 800; padding: 2px 7px; color: var(--yellow); background: var(--bg); border: 2px solid var(--edge); }
+@media (pointer: coarse) { .help-open { display: none; } }

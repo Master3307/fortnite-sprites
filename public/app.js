@@ -3,7 +3,9 @@ const colorOf = p => D.catalog.colors[p]; // #rrggbb per player, from people.jso
 
 const I18N = {
   de: {
-    appTitle: 'Infinite Sprite Tracker', login: 'Anmelden', pw: 'Passwort', logout: 'Abmelden', pplTitle: 'Personen', pplNote: 'Nur in diesem Browser ausblenden. Ihre Daten bleiben gespeichert.', pplAll: 'Alle zeigen', ppl: 'Personen', viewOnly: 'Nur ansehen', qrMember: 'Mitglieder', qrVisitor: 'Besucher', qrNoteVisitor: 'Nur ansehen: Besucher können nichts ändern und sehen keine Labels.', qr: 'QR-Login', qrTitle: 'Mit QR-Code anmelden', qrNote: 'Mit dem Handy scannen, schon bist du drin. Enthält das Passwort, nur an die Gruppe weitergeben.', close: 'Schließen', copy: 'Bild kopieren', copied: 'Kopiert', copyFail: 'Kopieren hat nicht geklappt. Rechtsklick auf den Code geht auch.',
+    appTitle: 'Infinite Sprite Tracker', login: 'Anmelden', pw: 'Passwort', logout: 'Abmelden', skip: 'Zur Liste springen', helpBtn: 'Tasten', helpTitle: 'Tastenkürzel',
+    keys: [['/', 'Suchen'], ['Esc', 'Suche verlassen, Fenster schließen'], ['v', 'Liste / Raster'], ['1 2 3', 'Alle / Neu / Zurück'], ['l', 'Sprache'], ['p', 'Personen'], ['q', 'QR-Login'], ['t', 'Nach oben'], ['← → ↑ ↓', 'Zwischen den Kästchen springen'], ['Leertaste', 'Kästchen abhaken'], ['?', 'Diese Hilfe']],
+    pplTitle: 'Personen', pplNote: 'Nur in diesem Browser ausblenden. Ihre Daten bleiben gespeichert.', pplAll: 'Alle zeigen', ppl: 'Personen', viewOnly: 'Nur ansehen', qrMember: 'Mitglieder', qrVisitor: 'Besucher', qrNoteVisitor: 'Nur ansehen: Besucher können nichts ändern und sehen keine Labels.', qr: 'QR-Login', qrTitle: 'Mit QR-Code anmelden', qrNote: 'Mit dem Handy scannen, schon bist du drin. Enthält das Passwort, nur an die Gruppe weitergeben.', close: 'Schließen', copy: 'Bild kopieren', copied: 'Kopiert', copyFail: 'Kopieren hat nicht geklappt. Rechtsklick auf den Code geht auch.',
     live: 'Live', offline: 'Getrennt',
     list: 'Liste', grid: 'Raster', search: 'Suchen … ( / )', all: 'Alle', new: 'Neu', returning: 'Zurückgekehrt',
     fAll: 'Alles', fAny: 'Fehlt irgendwo', fNone: 'Fehlt allen', fDone: 'Komplett', fMiss: 'Fehlt bei',
@@ -12,7 +14,9 @@ const I18N = {
     v: { normal: 'Normal', infinite: 'Unendlich (Infinite)', outoftime: 'Out of Time', gold: 'Gold', gummi: 'Gummi', galaxy: 'Galaxy', holo: 'Holo', gem: 'Gem', cube: 'Cube', quack: 'Quack (Ente)' },
   },
   en: {
-    appTitle: 'Infinite Sprite Tracker', login: 'Sign in', pw: 'Password', logout: 'Sign out', pplTitle: 'People', pplNote: 'Hidden in this browser only. Their data stays saved.', pplAll: 'Show all', ppl: 'People', viewOnly: 'View only', qrMember: 'Members', qrVisitor: 'Visitors', qrNoteVisitor: 'View only: visitors cannot change anything and see no labels.', qr: 'QR login', qrTitle: 'Log in with a QR code', qrNote: 'Scan it with your phone and you are in. It contains the password, so only share it with the group.', close: 'Close', copy: 'Copy image', copied: 'Copied', copyFail: 'Copy failed. Right-click the code works too.',
+    appTitle: 'Infinite Sprite Tracker', login: 'Sign in', pw: 'Password', logout: 'Sign out', skip: 'Skip to the list', helpBtn: 'Keys', helpTitle: 'Keyboard shortcuts',
+    keys: [['/', 'Search'], ['Esc', 'Leave search, close a window'], ['v', 'List / grid'], ['1 2 3', 'All / New / Returning'], ['l', 'Language'], ['p', 'People'], ['q', 'QR login'], ['t', 'To top'], ['← → ↑ ↓', 'Move between boxes'], ['Space', 'Tick a box'], ['?', 'This help']],
+    pplTitle: 'People', pplNote: 'Hidden in this browser only. Their data stays saved.', pplAll: 'Show all', ppl: 'People', viewOnly: 'View only', qrMember: 'Members', qrVisitor: 'Visitors', qrNoteVisitor: 'View only: visitors cannot change anything and see no labels.', qr: 'QR login', qrTitle: 'Log in with a QR code', qrNote: 'Scan it with your phone and you are in. It contains the password, so only share it with the group.', close: 'Close', copy: 'Copy image', copied: 'Copied', copyFail: 'Copy failed. Right-click the code works too.',
     live: 'Live', offline: 'Disconnected',
     list: 'List', grid: 'Grid', search: 'Search … ( / )', all: 'All', new: 'New', returning: 'Returning',
     fAll: 'All', fAny: 'Missing somewhere', fNone: 'Missing for all', fDone: 'Complete', fMiss: 'Missing for',
@@ -118,6 +122,11 @@ const closePpl = () => { $('#ppl').hidden = true; $('#pplBtn').focus(); };
 $('#pplBtn').addEventListener('click', () => { renderPpl(); $('#ppl').hidden = false; $('#pplClose').focus(); });
 $('#pplClose').addEventListener('click', closePpl);
 $('#ppl').addEventListener('click', e => { if (e.target === $('#ppl')) return closePpl(); const b = e.target.closest('.pp'); if (b) setHidden(new Set(hidden.has(b.dataset.p) ? [...hidden].filter(x => x !== b.dataset.p) : [...hidden, b.dataset.p])); });
+const closeHelp = () => { $('#help').hidden = true; $('#helpBtn').focus(); };
+const openHelp = () => { $('#helpList').innerHTML = t('keys').map(([k, d]) => `<dt>${k.split(' ').map(x => `<kbd>${esc(x)}</kbd>`).join('')}</dt><dd>${esc(d)}</dd>`).join(''); $('#help').hidden = false; $('#helpClose').focus(); };
+$('#helpBtn').addEventListener('click', openHelp);
+$('#helpClose').addEventListener('click', closeHelp);
+$('#help').addEventListener('click', e => { if (e.target === $('#help')) closeHelp(); });
 $('#pplAll').addEventListener('click', () => setHidden(new Set()));
 $('#qrClose').addEventListener('click', closeQr);
 $('#qrCopy').addEventListener('click', copyQr);
@@ -369,24 +378,26 @@ $('#views').addEventListener('click', e => {
 });
 $('#filter').addEventListener('click', e => {
   const o = e.target.closest('[data-v]');
-  if (o) { filter = o.dataset.v; ddOpen = false; renderDropdown(); renderBoard(true); return; }
-  if (e.target.closest('.dd-btn')) { ddOpen = !ddOpen; renderDropdown(); }
+  if (o) { filter = o.dataset.v; ddOpen = false; renderDropdown(); renderBoard(true); $('#filter .dd-btn').focus(); return; }
+  if (e.target.closest('.dd-btn')) { ddOpen = !ddOpen; renderDropdown(); (ddOpen ? $('#filter .dd-list .on') : $('#filter .dd-btn'))?.focus(); }
 });
 document.addEventListener('click', e => { if (ddOpen && !e.composedPath().includes($('#filter'))) { ddOpen = false; renderDropdown(); } });
+const dialogOpen = () => ['#qr', '#ppl', '#help'].some(s => !$(s).hidden);
 // Shortcuts (not while typing, in a menu, or with Ctrl/Alt/Meta): / search, v list/grid, 1-3 tabs, l language, p people, q QR, t to top
 document.addEventListener('keydown', e => {
-  if (e.ctrlKey || e.altKey || e.metaKey || $('#app').hidden || !$('#qr').hidden || !$('#ppl').hidden) return;
-  if (e.target.closest('input, textarea, select')) { if (e.key === 'Escape' && e.target.id === 'q') e.target.blur(); return; }
+  if (e.ctrlKey || e.altKey || e.metaKey || $('#app').hidden || dialogOpen()) return;
+  if (e.target.closest('input:not([type=checkbox]), textarea, select')) { if (e.key === 'Escape' && e.target.id === 'q') e.target.blur(); return; }
   const go = sel => { $(sel)?.click(); e.preventDefault(); };
   if (e.key === '/') { $('#q').focus(); e.preventDefault(); }
   else if (e.key === 'v') go(`#views [data-v="${view === 'grid' ? 'list' : 'grid'}"]`);
   else if ('123'.includes(e.key) && e.key) go(`#groups [data-g="${['all', 'new', 'returning'][e.key - 1]}"]`);
   else if (e.key === 'l') go(`.top [data-lang="${lang === 'de' ? 'en' : 'de'}"]`);
   else if (e.key === 'p') go('#pplBtn');
+  else if (e.key === '?') go('#helpBtn');
   else if (e.key === 'q' && !$('#qrBtn').hidden) go('#qrBtn');
   else if (e.key === 't') scrollTo({ top: 0, behavior: 'smooth' });
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#ppl').hidden) closePpl(); else if (e.key === 'Escape' && !$('#qr').hidden) closeQr(); else if (e.key === 'Escape' && ddOpen) { ddOpen = false; renderDropdown(); $('#filter .dd-btn').focus(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#help').hidden) closeHelp(); else if (e.key === 'Escape' && !$('#ppl').hidden) closePpl(); else if (e.key === 'Escape' && !$('#qr').hidden) closeQr(); else if (e.key === 'Escape' && ddOpen) { ddOpen = false; renderDropdown(); $('#filter .dd-btn').focus(); } });
 $('#q').addEventListener('input', e => { query = e.target.value; renderBoard(); });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-lang]'); if (!b) return;
@@ -406,3 +417,34 @@ $('#jump').addEventListener('click', () => scrollTo({ top: 0, behavior: matchMed
 applyStaticText();
 new ResizeObserver(() => document.documentElement.style.setProperty('--barh', `${$('.bar').offsetHeight}px`)).observe($('.bar'));
 qrSignIn().then(start);
+
+// ---------- keyboard-only use ----------
+const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  const dlg = ['#qr', '#ppl', '#help'].map($).find(d => !d.hidden);
+  if (dlg && e.key === 'Tab') { // Tab stays inside an open window
+    const f = [...dlg.querySelectorAll(FOCUSABLE)].filter(x => x.offsetParent !== null);
+    if (!f.length) return;
+    const i = f.indexOf(document.activeElement), next = f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length];
+    if (i === -1 || (e.shiftKey ? i === 0 : i === f.length - 1)) { next.focus(); e.preventDefault(); }
+    return;
+  }
+  if (dlg) return;
+  const a = document.activeElement, arrow = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 }[e.key];
+  if (!arrow) return;
+  if (a.matches?.('#board input[data-key]')) { // arrows move between boxes: left/right across players, up/down across rows or tiles
+    const box = a.closest('.row, .tile'), boxes = [...$('#board').querySelectorAll('.row, .tile')];
+    const horizontal = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
+    const own = [...box.querySelectorAll('input[data-key]')], at = own.indexOf(a);
+    let to = horizontal ? own[at + arrow] : null;
+    if (!horizontal) for (let b = boxes.indexOf(box) + arrow; b >= 0 && b < boxes.length && !to; b += arrow) to = boxes[b].querySelectorAll('input[data-key]')[at]?.disabled ? null : boxes[b].querySelectorAll('input[data-key]')[at];
+    if (to) { to.focus(); to.scrollIntoView({ block: 'nearest', inline: 'nearest' }); e.preventDefault(); }
+  } else if (a.closest?.('#groups, #views')) { // left/right switch between tabs and between list/grid
+    const sib = a.parentElement.querySelectorAll('button'), to = sib[[...sib].indexOf(a) + (e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0)];
+    if (to) { to.click(); (a.parentElement.querySelector('.on') || to).focus(); e.preventDefault(); }
+  } else if (a.closest?.('.dd-list')) { // up/down move through the filter options
+    const o = [...a.parentElement.querySelectorAll('button')], to = o[o.indexOf(a) + arrow];
+    if (to) { to.focus(); e.preventDefault(); }
+  } else if (a.matches?.('.dd-btn') && e.key === 'ArrowDown') { a.click(); e.preventDefault(); }
+});

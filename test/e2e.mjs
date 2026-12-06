@@ -347,6 +347,31 @@ await key('p'); ok('"p" opens the People menu', await ev(`!document.querySelecto
 const l0 = await ev(`document.documentElement.lang`); await key('l'); await sleep(200); ok('"l" switches the language', await ev(`document.documentElement.lang !== '${l0}'`)); await key('l'); await sleep(200);
 await key('/', ', ctrlKey: true'); ok('shortcuts ignore Ctrl combinations', await ev(`document.activeElement.id !== 'q'`));
 
+// ---- keyboard-only use
+await ev(`document.querySelector('[data-v="list"]').click(); 1`); await sleep(400); await ev(`document.activeElement.blur(); 1`);
+const kd = (k, extra = '') => ev(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: '${k}', bubbles: true, cancelable: true${extra} })); 1`);
+const active = expr => ev(`(() => { const a = document.activeElement; return ${expr}; })()`);
+ok('skip link exists and targets the list', await ev(`document.querySelector('.skip').getAttribute('href') === '#board' && document.querySelector('#board').tabIndex === -1`));
+await ev(`document.querySelector('#board input[data-key]').focus(); 1`);
+ok('shortcuts still work while a checkbox has focus', await (async () => { await kd('p'); return ev(`!document.querySelector('#ppl').hidden`); })()); await kd('Escape');
+await ev(`document.querySelector('#board .row input[data-key]').focus(); 1`);
+await kd('ArrowRight'); ok('list: Right moves to the next player in the row', await active(`a.dataset.p === '${PL[1]}'`));
+await kd('ArrowDown'); ok('list: Down moves to the same player in the next row', await active(`a.dataset.p === '${PL[1]}' && a.closest('.row') !== document.querySelector('#board .row')`));
+await kd('ArrowLeft'); await kd('ArrowUp'); ok('list: Left and Up go back', await active(`a.dataset.p === '${PL[0]}' && a.closest('.row') === document.querySelector('#board .row')`));
+await ev(`document.querySelector('[data-v="grid"]').click(); 1`); await sleep(400);
+await ev(`document.querySelector('#board .tile input[data-key]').focus(); 1`); await kd('ArrowRight'); await kd('ArrowDown');
+ok('grid: arrows move between marks and tiles', await active(`a.dataset.p === '${PL[1]}' && a.closest('.tile') !== document.querySelector('#board .tile')`));
+await ev(`document.querySelector('#groups [data-g="all"]').focus(); 1`); await kd('ArrowRight'); await sleep(250);
+ok('tabs: Right switches to the next tab and keeps focus on it', await ev(`document.querySelector('#groups .on').dataset.g === 'new' && document.activeElement === document.querySelector('#groups .on')`)); await ev(`document.querySelector('#groups [data-g="all"]').click(); 1`);
+await ev(`document.querySelector('#filter .dd-btn').focus(); 1`); await kd('ArrowDown');
+ok('filter: ArrowDown opens the list and focuses the selected option', await ev(`!document.querySelector('#filter .dd-list').hidden && document.activeElement.closest('.dd-list') !== null`));
+await kd('ArrowDown'); ok('filter: ArrowDown moves to the next option', await active(`a.getAttribute('aria-selected') === 'false'`));
+await kd('Escape'); ok('filter: Escape closes it and returns focus to the button', await ev(`document.querySelector('#filter .dd-list').hidden && document.activeElement.classList.contains('dd-btn')`));
+await ev(`document.activeElement.blur(); 1`); await kd('?'); ok('"?" opens the shortcut help', await ev(`!document.querySelector('#help').hidden && document.querySelectorAll('#helpList kbd').length > 8 && document.activeElement.id === 'helpClose'`));
+await kd('Tab'); ok('Tab stays inside the open window', await ev(`document.querySelector('#help').contains(document.activeElement)`));
+await kd('Escape'); ok('Escape closes the help and focus returns to its button', await ev(`document.querySelector('#help').hidden && document.activeElement.id === 'helpBtn'`));
+await ev(`document.querySelector('[data-v="list"]').click(); 1`); await sleep(300);
+
 // ---- visitors: read-only, no labels, no member QR
 { const bad = await api('/api/login', { password: 'visitorpw ' }); ok('almost-right visitor password rejected (401)', bad.status === 401);
   const v = await api('/api/login', { password: 'visitorpw' }); ok('visitor password logs in', v.status === 200 && (await v.json()).role === 'visitor');

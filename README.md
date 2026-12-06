@@ -46,4 +46,4 @@ The **QR login** button (top right) shows one permanent QR code for the group. W
 
 ## Keyboard shortcuts
 
-`/` search, `Esc` leave search, `v` list/grid, `1` `2` `3` tabs, `l` language, `p` people menu (hide players in this browser), `q` QR login, `t` back to top. They are off while typing or while a menu is open.
+`/` search, `Esc` leave search, `v` list/grid, `1` `2` `3` tabs, `l` language, `p` people menu (hide players in this browser), `q` QR login, `t` back to top, `?` help. Arrow keys move between the boxes, tabs and filter options, Space ticks a box, and Tab stays inside an open window. A skip link jumps past the header. They are off while typing or while a menu is open.
