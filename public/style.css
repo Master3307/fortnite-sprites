@@ -45,6 +45,7 @@ input { caret-color: var(--text); }
 
 /* the interface is not text: no accidental selecting while clicking around. Only the search box and the QR code stay selectable. */
 button, .sprite, .pic, .tabs, .views, .dd, .cols, .cell, .marks, .tl, .badge, .live, .lang, .top h1, .login h1, .qr-card h2, .solid { user-select: none; -webkit-user-select: none; }
+* { -webkit-user-drag: none; } /* nothing on the site can be dragged */
 button, .cell, .mark { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 body { -webkit-font-smoothing: antialiased; }
 

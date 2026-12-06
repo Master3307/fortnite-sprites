@@ -57,6 +57,8 @@ $('#loginForm').addEventListener('submit', async e => {
 });
 $('#logout').addEventListener('click', async () => { await fetch('/api/logout', { method: 'POST' }); showLogin(); });
 
+document.addEventListener('dragstart', e => e.preventDefault()); // nothing on the site can be dragged: pictures, links, selected text
+
 // ---------- QR login ----------
 // Yellow panel, navy modules: normal polarity, so every phone scanner reads it. Drawn as a PNG picture,
 // so the browser's right-click "Copy image" works as well as the Copy button.

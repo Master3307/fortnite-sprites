@@ -311,6 +311,7 @@ ok('Escape closes the QR dialog', await ev(`document.querySelector('#qr').hidden
 // ---- interface chrome is not selectable, readable text still is
 ok('buttons, tabs, column headers and sprites are not selectable', await ev(`['#jump', '.tabs button', '.cols', '.cell', '.top h1', '.sprite', '.ability', '.vname span', '.pic img'].every(s => getComputedStyle(document.querySelector(s)).userSelect === 'none')`));
 ok('the search box stays selectable', await ev(`['#q'].every(s => { const e = document.querySelector(s); return e && getComputedStyle(e).userSelect !== 'none'; })`));
+ok('dragging anything is cancelled (picture, button, heading)', await ev(`['.pic img', '.tabs button', '.top h1', '.sprite h2'].every(s => { const e = new DragEvent('dragstart', { bubbles: true, cancelable: true }); document.querySelector(s).dispatchEvent(e); return e.defaultPrevented; })`));
 ok('sprite pictures cannot be dragged', await ev(`[...document.querySelectorAll('.pic img')].length > 0 && [...document.querySelectorAll('.pic img')].every(i => i.draggable === false)`));
 
 ok('each player has their label chips under the name', await ev(`[...document.querySelectorAll('.cols .pl')].map(p => [...p.querySelectorAll('.tags em')].map(e => e.textContent).join('+')).join('|') === 'Alpha+Beta|Gamma|Delta'`));
