@@ -73,7 +73,11 @@ input:focus, select:focus { border-color: var(--acc); box-shadow: 0 0 0 3px #7c5
 .meta h2 { margin: 0; font-size: 19px; line-height: 1.2; }
 .meta .alt { color: var(--dim); font-size: 13px; }
 .num { width: 64px; padding: 3px 8px; font-size: 12px; margin-top: 6px; }
-.tag { display: inline-block; font-size: 11px; color: var(--dim); border: 1px solid var(--line); border-radius: 20px; padding: 1px 8px; margin-left: 6px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+.tag { display: inline-block; font-size: 11px; color: var(--dim); border: 1px solid var(--line); border-radius: 20px; padding: 1px 8px; }
+.tag.g-infinite { color: var(--cyan); border-color: #22d3ee66; }
+.tag.g-returning { color: #fbbf24; border-color: #fbbf2466; }
+.tag.g-treasure { color: #c084fc; border-color: #c084fc66; }
 .ability { padding: 0 16px 10px; color: var(--dim); font-size: 13.5px; position: relative; }
 .vars { border-top: 1px solid var(--line); }
 .var { display: flex; align-items: center; gap: 10px; padding: 7px 14px; border-bottom: 1px solid #ffffff08; }

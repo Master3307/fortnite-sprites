@@ -196,7 +196,8 @@
     "de": "Stellt Schild für dich und Teammitglieder in der Nähe wieder her, solange ihr im Wasser seid."
    },
    "nameDe": "Wasser",
-   "group": "returning"
+   "group": "infinite",
+   "returning": true
   },
   {
    "id": "ghost",
@@ -216,7 +217,8 @@
     "de": "Tarnt dich kurzzeitig nach dem Nachladen einer Waffe."
    },
    "nameDe": "Spukgeist",
-   "group": "returning"
+   "group": "infinite",
+   "returning": true
   },
   {
    "id": "peely",
@@ -236,7 +238,8 @@
     "de": "Markiert seltene Sprite-Varianten oder Träger in der Nähe, verrät dabei aber deine Position."
    },
    "nameDe": "Banane",
-   "group": "returning"
+   "group": "infinite",
+   "returning": true
   },
   {
    "id": "air",
@@ -256,7 +259,8 @@
     "de": "Bewege dich schneller, springe beim Sprinten höher und erleide keinen Fallschaden."
    },
    "nameDe": "Luft",
-   "group": "returning"
+   "group": "infinite",
+   "returning": true
   },
   {
    "id": "seven",
@@ -276,7 +280,8 @@
     "de": "Macht Schritte von Gegnern für dein ganzes Team sichtbar."
    },
    "nameDe": "Seven",
-   "group": "returning"
+   "group": "infinite",
+   "returning": true
   },
   {
    "id": "aura",
@@ -296,7 +301,8 @@
     "de": "Gewährt eine Schockstein-Ladung, nachdem du genug Schaden an Gegnern verursacht hast."
    },
    "nameDe": "Aura",
-   "group": "returning"
+   "group": "infinite",
+   "returning": true
   },
   {
    "id": "zero-point",
@@ -319,7 +325,8 @@
     "de": "Erzeugt eine Mini-Schildblase, wenn du einen Heilgegenstand auf dich selbst anwendest."
    },
    "nameDe": "Nullpunkt",
-   "group": "returning"
+   "group": "infinite",
+   "returning": true
   },
   {
    "id": "halfpeeld",

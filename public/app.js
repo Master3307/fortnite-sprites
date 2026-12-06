@@ -74,8 +74,9 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 function img(sp, v, cls) {
   const src = D.icons[`${sp.id}:${v}`];
-  const inner = src ? `<img src="${src}" alt="" loading="lazy">` : `<div class="ph">${esc(sp.name[0])}</div>`;
-  return `<div class="${cls}">${inner}</div>`;
+  const label = `${lang === 'de' ? sp.nameDe : sp.name} – ${I18N[lang].v[v] || v}`;
+  const inner = src ? `<img src="${src}" alt="${esc(label)}" loading="lazy">` : `<div class="ph" role="img" aria-label="${esc(label)}">${esc(sp.name[0])}</div>`;
+  return `<div class="${cls}" title="${esc(label)}">${inner}</div>`;
 }
 
 function render(keepFocus) {
@@ -93,7 +94,7 @@ function render(keepFocus) {
     return `<div class="player" style="--c:${COLORS[i % 3]}"><span class="n">${n}/${total}</span><b>${esc(p)}</b><div class="meter"><i style="width:${(100 * n / total).toFixed(1)}%"></i></div></div>`;
   }).join('');
 
-  $('#groups').innerHTML = ['all', 'infinite', 'returning', 'treasure'].map(g => `<button data-g="${g}" class="${g === group ? 'on' : ''}">${t(g)}</button>`).join('');
+  $('#groups').innerHTML = ['all', 'infinite', 'treasure'].map(g => `<button data-g="${g}" class="${g === group ? 'on' : ''}">${t(g)} <small>${g === 'all' ? sprites.length : sprites.filter(x => x.group === g).length}</small></button>`).join('');
 
   const fsel = $('#filter');
   fsel.innerHTML = `<option value="all">${t('fAll')}</option><option value="any">${t('fAny')}</option><option value="none">${t('fNone')}</option><option value="done">${t('fDone')}</option>` +
@@ -125,7 +126,8 @@ function card(s) {
   return `<article class="card ${done ? 'done' : ''}" data-s="${s.id}" style="--h:${s.hue};--a:${s.accent}">
     <div class="head">${img(s, s.variants[0], 'big')}
       <div class="meta">
-        <h2>${esc(name)}${date ? `<span class="tag">${t('released')} ${date}</span>` : ''}</h2>
+        <h2>${esc(name)}</h2>
+        <div class="tags"><span class="tag g-${s.group}">${t(s.group)}</span>${s.returning ? `<span class="tag g-returning">${t('returning')}</span>` : ''}${date ? `<span class="tag">${t('released')} ${date}</span>` : ''}</div>
         ${alt !== name ? `<div class="alt">${esc(alt)}</div>` : ''}
         <input class="num" data-num="${s.id}" maxlength="12" placeholder="${t('num')}" value="${esc(D.state.nums[s.id] || '')}">
       </div>
