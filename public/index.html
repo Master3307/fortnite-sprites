@@ -5,12 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Geister-Tracker</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <main id="login" class="login" hidden>
   <form id="loginForm">
+    <img class="logo" src="/favicon.svg" alt="" width="48" height="48">
     <h1 data-i="appTitle"></h1>
     <label for="pw" data-i="pw"></label>
     <input id="pw" type="password" autocomplete="current-password" required>
@@ -22,7 +26,7 @@
 
 <div id="app" hidden>
   <header class="top">
-    <h1 data-i="appTitle"></h1>
+    <h1><img class="logo" src="/favicon.svg" alt="" width="36" height="36"><span data-i="appTitle"></span></h1>
     <div class="top-actions">
       <span class="live" id="live" role="status"></span>
       <p class="lang"><button data-lang="de">DE</button><span>/</span><button data-lang="en">EN</button></p>

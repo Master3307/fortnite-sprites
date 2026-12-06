@@ -109,7 +109,7 @@ const inTab = s => tab === 'all' || (tab === 'returning') === !!s.returning;
 
 const metaOf = s => {
   const date = s.release ? new Date(s.release).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB', { day: '2-digit', month: '2-digit' }) : '';
-  return [s.number ? `#${String(s.number).padStart(3, '0')}` : '', s.rarity ? t('rarity')[s.rarity] : '', s.cost ? `${t('cost')} ${s.cost}` : '', s.returning ? t('returning') : '', date ? `${t('from')} ${date}` : ''].filter(Boolean).join(' · ');
+  return [s.number ? `<b class="no">#${String(s.number).padStart(3, '0')}</b>` : '', s.rarity ? `<b class="rar">${t('rarity')[s.rarity]}</b>` : '', s.cost ? `${t('cost')} ${s.cost}` : '', s.returning ? t('returning') : '', date ? `${t('from')} ${date}` : ''].filter(Boolean).join(' · ');
 };
 const howOf = s => s.how ? `<p class="how"><b>${t('how')}:</b> ${esc(s.how[lang])}</p>` : '';
 
@@ -176,7 +176,7 @@ function sprite(s) {
   return `<section class="sprite ${s.rarity || ''}">
     <div class="head">${pic(s, s.variants[0])}
       <div><h2>${esc(name)}${alt !== name ? `<span>${esc(alt)}</span>` : ''}</h2>
-        <p class="meta">${esc(meta)}</p>
+        <p class="meta">${meta}</p>
         <p class="ability">${esc(s.ability[lang])}</p>${howOf(s)}</div>
     </div>
     ${s.variants.map(v => {
@@ -193,7 +193,7 @@ function gridSprite(s) {
   const meta = metaOf(s);
   return `<section class="sprite g ${s.rarity || ''}">
     <h2>${esc(name)}${alt !== name ? `<span>${esc(alt)}</span>` : ''}</h2>
-    <p class="meta">${esc(meta)}</p>
+    <p class="meta">${meta}</p>
     <p class="ability">${esc(s.ability[lang])}</p>${howOf(s)}
     <div class="tiles">${s.variants.map(v => {
       const key = `${s.id}:${v}`, all = players.every(p => has(key, p)), vl = t('v')[v] || v;

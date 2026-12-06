@@ -224,3 +224,25 @@ input[type=password], input[type=search], select { border-width: 2px; background
   .find select { flex: 1; max-width: none; }
   .top { padding: 18px 0 12px; }
 }
+
+/* polish */
+.logo { display: block; border-radius: 8px; }
+.top h1 { display: flex; align-items: center; gap: 12px; }
+.login h1 { margin-bottom: 4px; }
+.login .logo { margin-bottom: 6px; }
+.pl i { height: 6px; transform: skewX(-20deg); background: #16256a; }
+.pl span { font-size: 12px; }
+.meta .no { color: var(--r, var(--yellow)); font-style: italic; font-weight: 800; }
+.meta .rar { color: var(--r, var(--dim)); font-weight: 700; }
+.tile { border: 0; background: #0f1b4d; padding: 8px; gap: 10px; }
+.tile.all { box-shadow: inset 0 0 0 2px var(--yellow); }
+.tile .pic { border-width: 3px; }
+.tl { font-size: 14px; font-weight: 700; padding: 0 2px; }
+.sprite.g .how { margin-bottom: 14px; }
+.sprite { padding-top: 26px; }
+.row { border-radius: 2px; }
+.cell input:checked::after, .mark input:checked::after { border-color: #0a1238; }
+.tabs button.on { box-shadow: 3px 3px 0 #ff9d00; }
+.solid { box-shadow: 3px 3px 0 #ff9d00; }
+.toast { border-radius: 0; transform: translateX(-50%) skewX(-6deg); }
+.logo { flex: none; }
