@@ -188,3 +188,22 @@ select option { background: var(--bg); }
 .live.on::before { background: var(--yellow); }
 :focus-visible { outline-color: var(--yellow); }
 input[type=password], input[type=search], select { border-width: 2px; background: #0d1744; }
+
+/* motion: small and quick, off for reduced-motion */
+@media (prefers-reduced-motion: no-preference) {
+  .tabs button, .solid, .link, .views button { transition: background-color .15s, color .15s; }
+  .cell input, .mark input { transition: background-color .12s, border-color .12s; }
+  .tile { transition: transform .15s ease-out, border-color .15s; }
+  .tile:hover { transform: translateY(-3px); }
+  .pic { overflow: hidden; }
+  .pic img { transition: transform .2s ease-out; }
+  .tile:hover .pic img, .row:hover .pic img, .head .pic:hover img { transform: scale(1.08); }
+  .enter .sprite { animation: rise .32s ease-out both; }
+  .enter .sprite:nth-child(2) { animation-delay: .04s; } .enter .sprite:nth-child(3) { animation-delay: .08s; }
+  .enter .sprite:nth-child(4) { animation-delay: .12s; } .enter .sprite:nth-child(n+5) { animation-delay: .16s; }
+  input.pop { animation: pop .22s ease-out; }
+  .live.on::before { animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes pop { 40% { transform: scale(1.3); } }
+  @keyframes pulse { 50% { opacity: .35; } }
+}

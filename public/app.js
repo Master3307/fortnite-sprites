@@ -25,6 +25,7 @@ const I18N = {
 let lang = localStorage.getItem('lang') || (navigator.language.startsWith('de') ? 'de' : 'en');
 let tab = 'all', filter = 'all', query = '', online = false;
 let view = localStorage.getItem('view') === 'grid' ? 'grid' : 'list';
+let anim = true, popKey = null; // anim: fade the list in once; popKey: the box that just changed
 let D = null; // { catalog, icons, state }
 let es = null;
 const t = k => I18N[lang][k];
@@ -55,7 +56,7 @@ function connect() {
   es.onerror = () => { online = false; renderLive(); };
   es.onmessage = m => {
     const e = JSON.parse(m.data);
-    if (e.type === 'have') { const k = `${e.key}|${e.player}`; if (e.value) D.state.have[k] = true; else delete D.state.have[k]; render(); }
+    if (e.type === 'have') { const k = `${e.key}|${e.player}`; if (e.value) D.state.have[k] = true; else delete D.state.have[k]; popKey = k; render(); }
   };
 }
 function renderLive() { const el = $('#live'); el.classList.toggle('on', online); el.textContent = online ? t('live') : t('offline'); }
@@ -158,7 +159,9 @@ function render() {
     if (filter.startsWith('m:')) return rows.some(r => !r[players.indexOf(filter.slice(2))]);
     return true;
   });
+  $('#board').classList.toggle('enter', anim); anim = false;
   $('#board').innerHTML = list.length ? list.map(view === 'grid' ? gridSprite : sprite).join('') : `<p class="empty">${t('empty')}</p>`;
+  if (popKey) { const [k, pl] = popKey.split('|'); document.querySelector(`input[data-key="${k}"][data-p="${pl}"]`)?.classList.add('pop'); popKey = null; }
 }
 
 function sprite(s) {
@@ -200,12 +203,12 @@ $('#board').addEventListener('change', e => {
   const c = e.target.closest('input[data-key]'); if (!c) return;
   const key = c.dataset.key, player = c.dataset.p, value = c.checked, k = `${key}|${player}`;
   if (value) D.state.have[k] = true; else delete D.state.have[k]; // optimistic
-  render();
+  popKey = k; render();
   post('/api/have', { key, player, value });
 });
-$('#groups').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { tab = b.dataset.g; render(); } });
-$('#views').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; localStorage.setItem('view', view); render(); } });
-$('#filter').addEventListener('change', e => { filter = e.target.value; render(); });
+$('#groups').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { tab = b.dataset.g; anim = true; render(); } });
+$('#views').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; localStorage.setItem('view', view); anim = true; render(); } });
+$('#filter').addEventListener('change', e => { filter = e.target.value; anim = true; render(); });
 $('#q').addEventListener('input', e => { query = e.target.value; render(); });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-lang]'); if (!b) return;
