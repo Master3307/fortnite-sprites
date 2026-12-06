@@ -68,6 +68,34 @@ async function start() {
   connect(); render();
 }
 
+// ---------- search ----------
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const words = s => norm(s).split(/[^a-z0-9#]+/).filter(Boolean);
+function near(a, b) { // true if the edit distance is at most 1
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  const x = a.slice(i), y = b.slice(i);
+  return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1);
+}
+const tokenHit = (tok, text, ws) => text.includes(tok) || (tok.length >= 4 && !/[0-9#]/.test(tok) && ws.some(w => w.length >= 4 && near(tok, w)));
+function spriteHaystack(s) {
+  const text = norm([s.name, s.nameDe, 'sprite sprites geist geister', s.ability.en, s.ability.de, s.how?.en, s.how?.de, s.rarity, s.rarity && I18N.de.rarity[s.rarity], s.returning ? 'returning zurueckgekehrt' : 'new neu', s.number ? `#${String(s.number).padStart(3, "0")} #${s.number} ${s.number}` : ''].filter(Boolean).join(' '));
+  return { text, ws: words(text) };
+}
+function variantHaystack(v) {
+  const text = norm(`${v} ${I18N.en.v[v] || ''} ${I18N.de.v[v] || ''}`);
+  return { text, ws: words(text) };
+}
+// the variants of s that match the query (all of them when the words only describe the sprite); [] = no match
+function matchVariants(s, q) {
+  const toks = words(q); if (!toks.length) return s.variants;
+  const sh = spriteHaystack(s);
+  const rest = toks.filter(t => !tokenHit(t, sh.text, sh.ws));
+  if (!rest.length) return s.variants;
+  return s.variants.filter(v => { const vh = variantHaystack(v); return rest.every(t => tokenHit(t, vh.text, vh.ws)); });
+}
+
 // ---------- render ----------
 const has = (key, p) => !!D.state.have[`${key}|${p}`];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -119,9 +147,9 @@ function render() {
     return `<div class="pl" style="--c:${COLORS[i]}"><b>${esc(p)}</b><span>${n} / ${total}</span><i style="--w:${total ? (100 * n / total).toFixed(1) : 0}%"></i></div>`;
   }).join('');
 
-  const q = query.trim().toLowerCase();
-  const list = scope.filter(s => {
-    if (q && !`${s.name} ${s.nameDe} ${s.ability.en} ${s.ability.de}`.toLowerCase().includes(q)) return false;
+  const q = query.trim();
+  const list = scope.map(s => ({ ...s, variants: matchVariants(s, q) })).filter(s => {
+    if (!s.variants.length) return false;
     const rows = s.variants.map(v => players.map(p => has(`${s.id}:${v}`, p)));
     const gaps = rows.some(r => !r.every(Boolean));
     if (filter === 'any') return gaps;
