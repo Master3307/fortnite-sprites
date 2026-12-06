@@ -374,3 +374,7 @@ input:hover { border-color: var(--faint); }
 .tr-who .tags { justify-content: flex-start; margin: 0; }
 .tr-who small { color: var(--faint); font-size: 12px; }
 .tr-row .solid { flex: none; font-size: 13px; padding: 8px 12px; }
+
+.chip { touch-action: none; cursor: grab; }
+.chip.drag { position: relative; z-index: 5; opacity: .85; cursor: grabbing; box-shadow: 3px 3px 0 var(--edge); transition: none; pointer-events: none; }
+.chip.over { outline: 2px solid var(--yellow); outline-offset: 2px; }

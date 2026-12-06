@@ -5,7 +5,7 @@ const I18N = {
   de: {
     appTitle: 'Infinite Sprite Tracker', login: 'Anmelden', pw: 'Passwort', logout: 'Abmelden', skip: 'Zur Liste springen', helpBtn: 'Tasten', helpTitle: 'Tastenkürzel',
     keys: [['/', 'Suchen'], ['Esc', 'Suche verlassen, Fenster schließen'], ['v', 'Liste / Raster'], ['1 2 3', 'Alle / Neu / Zurück'], ['l', 'Sprache'], ['p', 'Personen'], ['q', 'QR-Login'], ['t', 'Nach oben'], ['← → ↑ ↓', 'Zwischen den Kästchen springen'], ['Leertaste', 'Kästchen abhaken'], ['?', 'Diese Hilfe']],
-    pplAdd: 'Person hinzufügen', trashBtn: 'Papierkorb', peAddT: 'Person hinzufügen', peEditT: 'Person bearbeiten', peName: 'Name', peNameNote: 'Beim Umbenennen bleibt der ganze Fortschritt erhalten.', peColor: 'Farbe', peAuto: 'Auto', peCustom: 'Eigene Farbe', peTags: 'Labels', peTagAdd: 'Hinzufügen', peSave: 'Speichern', peCancel: 'Abbrechen', peRemove: 'In den Papierkorb', peSureYes: 'Ja, in den Papierkorb', peBack: 'Zurück', peSure: n => `${n} in den Papierkorb verschieben? Alle Haken bleiben gespeichert, die Person lässt sich jederzeit zurückholen.`, peRm: 'Label entfernen', peEdit: 'Bearbeiten',
+    pplAdd: 'Person hinzufügen', trashBtn: 'Papierkorb', peAddT: 'Person hinzufügen', peEditT: 'Person bearbeiten', peName: 'Name', peNameNote: 'Beim Umbenennen bleibt der ganze Fortschritt erhalten.', peColor: 'Farbe', peAuto: 'Auto', peCustom: 'Eigene Farbe', peTags: 'Labels', peTagAdd: 'Hinzufügen', peSave: 'Speichern', peCancel: 'Abbrechen', peRemove: 'In den Papierkorb', peSureYes: 'Ja, in den Papierkorb', peBack: 'Zurück', peSure: n => `${n} in den Papierkorb verschieben? Alle Haken bleiben gespeichert, die Person lässt sich jederzeit zurückholen.`, peRm: 'Label entfernen', peTagHint: 'Zum Sortieren ziehen (oder Alt + ← →).', peEdit: 'Bearbeiten',
     err_bad_name: 'Name: 1 bis 30 Buchstaben, Ziffern, Leerzeichen oder _ . - ( ) & \'', err_exists: 'Dieser Name ist schon vergeben (oder hat gespeicherten Fortschritt).', err_in_trash: 'Dieser Name liegt im Papierkorb. Hol ihn von dort zurück.', err_full: 'Mehr als 100 Personen gehen nicht.', err_last_player: 'Die letzte Person kann nicht entfernt werden.', err_bad_color: 'Ungültige Farbe, so: #00e5ff', err_bad_tags: 'Ungültige Labels.', err_generic: 'Das hat nicht geklappt.',
     trTitle: 'Papierkorb', trNote: 'Entfernte Personen bleiben mit all ihren Daten gespeichert. Der Papierkorb lässt sich nicht leeren.', trSearch: 'Suchen …', trAll: 'Alle Labels', trNone: 'Ohne Labels', trEmpty: 'Der Papierkorb ist leer.', trNoHit: 'Nichts gefunden.', trRestore: 'Zurückholen', trOn: 'entfernt am',
     pplTitle: 'Personen', pplNote: 'Nur in diesem Browser ausblenden. Ihre Daten bleiben gespeichert.', pplAll: 'Alle zeigen', ppl: 'Personen', viewOnly: 'Nur ansehen', qrMember: 'Mitglieder', qrVisitor: 'Besucher', qrNoteVisitor: 'Nur ansehen: Besucher können nichts ändern und sehen keine Labels.', qr: 'QR-Login', qrTitle: 'Mit QR-Code anmelden', qrNote: 'Mit dem Handy scannen, schon bist du drin. Enthält das Passwort, nur an die Gruppe weitergeben.', close: 'Schließen', copy: 'Bild kopieren', copied: 'Kopiert', copyFail: 'Kopieren hat nicht geklappt. Rechtsklick auf den Code geht auch.',
@@ -19,7 +19,7 @@ const I18N = {
   en: {
     appTitle: 'Infinite Sprite Tracker', login: 'Sign in', pw: 'Password', logout: 'Sign out', skip: 'Skip to the list', helpBtn: 'Keys', helpTitle: 'Keyboard shortcuts',
     keys: [['/', 'Search'], ['Esc', 'Leave search, close a window'], ['v', 'List / grid'], ['1 2 3', 'All / New / Returning'], ['l', 'Language'], ['p', 'People'], ['q', 'QR login'], ['t', 'To top'], ['← → ↑ ↓', 'Move between boxes'], ['Space', 'Tick a box'], ['?', 'This help']],
-    pplAdd: 'Add person', trashBtn: 'Trash', peAddT: 'Add person', peEditT: 'Edit person', peName: 'Name', peNameNote: 'Renaming keeps all progress.', peColor: 'Colour', peAuto: 'Auto', peCustom: 'Custom colour', peTags: 'Labels', peTagAdd: 'Add', peSave: 'Save', peCancel: 'Cancel', peRemove: 'Move to trash', peSureYes: 'Yes, move to trash', peBack: 'Back', peSure: n => `Move ${n} to the trash? All their ticks stay saved, and you can bring them back any time.`, peRm: 'Remove label', peEdit: 'Edit',
+    pplAdd: 'Add person', trashBtn: 'Trash', peAddT: 'Add person', peEditT: 'Edit person', peName: 'Name', peNameNote: 'Renaming keeps all progress.', peColor: 'Colour', peAuto: 'Auto', peCustom: 'Custom colour', peTags: 'Labels', peTagAdd: 'Add', peSave: 'Save', peCancel: 'Cancel', peRemove: 'Move to trash', peSureYes: 'Yes, move to trash', peBack: 'Back', peSure: n => `Move ${n} to the trash? All their ticks stay saved, and you can bring them back any time.`, peRm: 'Remove label', peTagHint: 'Drag to reorder (or Alt + ← →).', peEdit: 'Edit',
     err_bad_name: 'Name: 1 to 30 letters, digits, spaces or _ . - ( ) & \'', err_exists: 'That name is taken (or has saved progress).', err_in_trash: 'That name is in the trash. Restore it from there.', err_full: 'No more than 100 people.', err_last_player: 'The last person cannot be removed.', err_bad_color: 'Invalid colour, like #00e5ff', err_bad_tags: 'Invalid labels.', err_generic: 'That did not work.',
     trTitle: 'Trash', trNote: 'Removed people keep all their data. The trash cannot be emptied.', trSearch: 'Search …', trAll: 'All labels', trNone: 'No labels', trEmpty: 'The trash is empty.', trNoHit: 'Nothing found.', trRestore: 'Restore', trOn: 'removed on',
     pplTitle: 'People', pplNote: 'Hidden in this browser only. Their data stays saved.', pplAll: 'Show all', ppl: 'People', viewOnly: 'View only', qrMember: 'Members', qrVisitor: 'Visitors', qrNoteVisitor: 'View only: visitors cannot change anything and see no labels.', qr: 'QR login', qrTitle: 'Log in with a QR code', qrNote: 'Scan it with your phone and you are in. It contains the password, so only share it with the group.', close: 'Close', copy: 'Copy image', copied: 'Copied', copyFail: 'Copy failed. Right-click the code works too.',
@@ -169,6 +169,34 @@ $('#peName').addEventListener('input', () => renderPe());
 $('#peTagAdd').addEventListener('click', () => { peAddTag(); $('#peTagIn').focus(); });
 $('#peTagIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); peAddTag(); } });
 $('#peChips').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; pe.tags.splice(+b.dataset.rm, 1); renderPe(); $('#peTagIn').focus(); });
+// reorder labels: drag a chip onto another one (pointer events, so mouse, pen and touch all work), or Alt+Left/Right on its x button
+let drag = null;
+const dropTarget = e => { const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('#peChips .chip'); return el && el !== drag.chip ? el : null; };
+const dragEnd = () => { if (!drag) return; drag.chip.classList.remove('drag'); drag.chip.style.transform = ''; $('#peChips').querySelectorAll('.over').forEach(c => c.classList.remove('over')); drag = null; };
+$('#peChips').addEventListener('pointerdown', e => {
+  const chip = e.target.closest('.chip'); if (!chip || e.target.closest('button') || e.button) return;
+  drag = { chip, from: [...$('#peChips').children].indexOf(chip), x: e.clientX, y: e.clientY, on: false }; chip.setPointerCapture(e.pointerId);
+});
+$('#peChips').addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.on && Math.hypot(dx, dy) < 5) return;
+  drag.on = true; drag.chip.classList.add('drag'); drag.chip.style.transform = `translate(${dx}px, ${dy}px)`;
+  const over = dropTarget(e); $('#peChips').querySelectorAll('.over').forEach(c => c !== over && c.classList.remove('over')); over?.classList.add('over');
+});
+$('#peChips').addEventListener('pointerup', e => {
+  if (!drag) return;
+  const to = drag.on ? dropTarget(e) : null, from = drag.from, moved = to ? [...$('#peChips').children].indexOf(to) : -1;
+  dragEnd();
+  if (moved >= 0 && moved !== from) { pe.tags.splice(moved, 0, pe.tags.splice(from, 1)[0]); renderPe(); }
+});
+$('#peChips').addEventListener('pointercancel', dragEnd);
+$('#peChips').addEventListener('keydown', e => {
+  const b = e.target.closest('[data-rm]'); if (!b || !e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+  const i = +b.dataset.rm, j = i + (e.key === 'ArrowLeft' ? -1 : 1); e.preventDefault();
+  if (j < 0 || j >= pe.tags.length) return;
+  pe.tags.splice(j, 0, pe.tags.splice(i, 1)[0]); renderPe(); $(`#peChips [data-rm="${j}"]`).focus();
+});
 $('#peCancel').addEventListener('click', closePe);
 $('#pe').addEventListener('click', e => { if (e.target === $('#pe')) closePe(); });
 $('#peForm').addEventListener('submit', async e => {

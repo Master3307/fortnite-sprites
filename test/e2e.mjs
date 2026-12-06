@@ -519,6 +519,16 @@ ok('info shown: id, rarity, how', true);
   await tickM('fin:normal', 'Dee');
   await ev(`document.querySelector('#pplList .pe-edit[data-edit="Dee"]').click(); 1`); await sleep(200);
   ok('editing opens with the current name, colour and labels', await ev(`document.querySelector('#peName').value === 'Dee' && document.querySelector('#peHex').value === '#12ab9f' && document.querySelectorAll('#peChips .chip').length === 2 && !document.querySelector('#peRemove').hidden`));
+  const centre = i => ev(`(() => { const r = document.querySelectorAll('#peChips .chip')[${i}].getBoundingClientRect(); return [r.x + 6, r.y + r.height / 2]; })()`);
+  const order = () => ev(`[...document.querySelectorAll('#peChips .chip em')].map(e => e.textContent).join()`);
+  { const [x0, y0] = await centre(0), [x1, y1] = await centre(1), mouse = (type, x, y) => send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
+    await mouse('mousePressed', x0, y0); for (let s = 1; s <= 6; s++) await mouse('mouseMoved', x0 + (x1 - x0) * s / 6, y0 + (y1 - y0) * s / 6); await sleep(100);
+    ok('dragging a label: it follows the pointer and the target is marked', await ev(`!!document.querySelector('#peChips .chip.drag') && !!document.querySelector('#peChips .chip.over')`));
+    await mouse('mouseReleased', x1, y1); await sleep(200); }
+  ok('dropping a label on another one reorders the labels (editor and preview)', await order() === 'Second label,First' && await ev(`document.querySelector('#pePrev .tags').textContent.trim().startsWith('Second label')`));
+  await ev(`document.querySelector('#peChips [data-rm="1"]').focus(); 1`); await kd('ArrowLeft', ', altKey: true'); await sleep(100);
+  ok('Alt+Left on a label moves it up, keeping focus on it', await order() === 'First,Second label' && await ev(`document.activeElement.dataset.rm === '0'`));
+  await kd('ArrowLeft', ', altKey: true'); ok('moving past the start does nothing', await order() === 'First,Second label');
   await ev(`{ const n = document.querySelector('#peName'); n.value = 'Dee Two'; n.dispatchEvent(new Event('input')); document.querySelector('#peChips [data-rm="0"]').click(); document.querySelector('#peForm').requestSubmit(); } 1`); await sleep(800);
   d = await data();
   ok('renaming in the page keeps all progress and the edited labels', d.catalog.players.includes('Dee Two') && !d.catalog.players.includes('Dee') && d.state.have['fin:normal|Dee Two'] === true && d.catalog.tags['Dee Two'].join() === 'Second label' && await ev(`[...document.querySelectorAll('.cols .pl b')].some(b => b.textContent === 'Dee Two')`));
