@@ -6,3 +6,5 @@ data/secret
 *.log
 public/icons/*.webp
 .impeccable/
+data/state.json.bak
+data/state.json.corrupt-*
