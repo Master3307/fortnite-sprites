@@ -741,6 +741,14 @@ for (const [w, h] of [[390, 844], [360, 740], [320, 568]]) {
     ok(`${w}px ${v}: no sideways scrolling`, await noSide());
   }
   if (w >= 360) ok(`${w}px: header stays on one row beside the title`, await ev(`(() => { const t = document.querySelector('.top h1').getBoundingClientRect(), a = document.querySelector('.top-actions').getBoundingClientRect(); return a.left >= t.right - 1 && Math.abs((a.top + a.height / 2) - (t.top + t.height / 2)) < t.height; })()`));
+  if (w === 390) {
+    ok('phone: the Keys button is hidden while no keyboard is in use', await ev(`getComputedStyle(document.querySelector('#helpBtn')).display === 'none'`));
+    await ev(`{ const q = document.querySelector('#q'); q.focus(); q.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true })); } 1`);
+    ok('phone: typing on the on-screen keyboard does not reveal it', await ev(`getComputedStyle(document.querySelector('#helpBtn')).display === 'none'`));
+    await ev(`document.querySelector('#q').blur(); document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true })); 1`); await sleep(150);
+    ok('phone: a hardware key (Tab) shows the Keys button', await ev(`getComputedStyle(document.querySelector('#helpBtn')).display !== 'none'`));
+    await ev(`document.documentElement.classList.remove('has-kbd'); 1`);
+  }
   const small = await ev(`(() => { const out = []; for (const el of document.querySelectorAll('.top button, .bar button, .bar select, #filter .dd-btn, .jump')) { const r = el.getBoundingClientRect(); if (r.width && r.height && (r.width < 34 || r.height < (el.closest('.top') ? 36 : 38)) && getComputedStyle(el).visibility !== 'hidden') out.push((el.id || el.className || el.textContent.trim()).toString().slice(0, 24) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); } return out.join(' | '); })()`);
   ok(`${w}px: header buttons are at least 34x36 and bar buttons 38px tall`, small === '', small);
   const boxes = await ev(`(() => { const l = document.querySelector('.cell, .mark'); const r = l.getBoundingClientRect(); return Math.min(r.width, r.height); })()`);

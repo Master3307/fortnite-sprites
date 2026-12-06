@@ -688,3 +688,9 @@ document.addEventListener('keydown', e => {
     if (to) { to.focus(); e.preventDefault(); }
   } else if (a.matches?.('.dd-btn') && e.key === 'ArrowDown') { a.click(); e.preventDefault(); }
 });
+
+// On a phone the Keys button only shows once a hardware keyboard is seen (Tab, Esc, arrows, or a key outside a text field; on-screen keyboards do not send those)
+document.addEventListener('keydown', e => {
+  if (document.documentElement.classList.contains('has-kbd') || !e.key || e.key === 'Unidentified') return;
+  if (['Tab', 'Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key) || !e.target.closest?.('input, textarea, select')) document.documentElement.classList.add('has-kbd');
+}, true);

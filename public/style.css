@@ -463,3 +463,8 @@ button, select, input, label, a { touch-action: manipulation; } /* no double-tap
   .top { flex-wrap: wrap; }
   .top-actions { width: 100%; justify-content: space-between; }
 }
+
+@media (pointer: coarse), (max-width: 560px) {
+  .top-actions .help-open { display: none; }
+  .has-kbd .top-actions .help-open { display: inline-flex; }
+}
