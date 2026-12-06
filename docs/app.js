@@ -312,10 +312,14 @@ function renderAct() {
   }).join('') + (actMore ? `<li class="act-more"><button type="button" class="solid" id="actMore">${t('actOlder')}</button></li>` : '') : `<li class="act-empty">${t('actEmpty')}</li>`;
   actSeen = new Set(rows.map(e => e.id));
 }
-function feedDismiss(el) { clearTimeout(el.timer); el.classList.add('out'); setTimeout(() => el.remove(), 300); }
-function feedArm(el) { clearTimeout(el.timer); el.timer = setTimeout(() => feedDismiss(el), 4500); }
+const FEED_MS = 4500;
+function feedDismiss(el) { clearTimeout(el.timer); if (el.classList.contains('out')) return; el.classList.add('out'); setTimeout(() => el.remove(), 300); }
+// Every toast has a wall-clock deadline: browsers slow or pause timers in background tabs, so a sweep (timer + tab focus/visible) removes whatever is overdue
+function feedSweep() { const now = Date.now(); for (const el of $('#feed').children) if (!el.classList.contains('out') && now >= el.until) { clearTimeout(el.timer); el.classList.add('out'); setTimeout(() => el.remove(), document.hidden ? 0 : 300); } }
+setInterval(feedSweep, 1000); document.addEventListener('visibilitychange', feedSweep); addEventListener('focus', feedSweep);
 function feedAdd(text, color) {
   const el = document.createElement('div'); el.className = 'fx'; el.style.setProperty('--c', color); el.innerHTML = '<i></i><span></span>'; el.querySelector('span').textContent = text;
+  el.until = Date.now() + FEED_MS; el.timer = setTimeout(() => feedDismiss(el), FEED_MS);
   const box = $('#feed'); box.append(el); for (let live = [...box.children].filter(c => !c.classList.contains('out')); live.length > 6; live.shift()) feedDismiss(live[0]); // the oldest fade out; the six newest stay feedArm(el); return el;
 }
 function onActivity(e) {
@@ -364,7 +368,10 @@ async function resync() { // pick up anything missed while disconnected
   try { const r = await fetch('/api/data'); if (r.ok) { D.state = (await r.json()).state; render(); } } catch {}
 }
 let toastTimer;
-function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 4000); }
+let toastUntil = 0;
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; toastUntil = Date.now() + 4000; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 4000); }
+const toastSweep = () => { if (Date.now() >= toastUntil) $('#toast').hidden = true; };
+setInterval(toastSweep, 1000); document.addEventListener('visibilitychange', toastSweep); addEventListener('focus', toastSweep);
 function renderLive() { const el = $('#live'); el.classList.toggle('on', online); el.textContent = online ? t('live') : t('offline'); }
 
 async function start() {
