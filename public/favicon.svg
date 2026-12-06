@@ -1,9 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="12" fill="#0a1238"/>
-  <circle cx="29" cy="13" r="3.2" fill="#ffe500"/><circle cx="36" cy="9" r="2.2" fill="#ffe500"/>
-  <circle cx="15.5" cy="38" r="4.5" fill="#ffe500"/><circle cx="48.5" cy="38" r="4.5" fill="#ffe500"/>
-  <rect x="18" y="19" width="28" height="35" rx="11" fill="#ffe500"/>
-  <circle cx="26.5" cy="33" r="3.6" fill="#0a1238"/><circle cx="37.5" cy="33" r="3.6" fill="#0a1238"/>
-  <circle cx="27.6" cy="31.8" r="1.1" fill="#fff"/><circle cx="38.6" cy="31.8" r="1.1" fill="#fff"/>
-  <rect x="29" y="40" width="6" height="1.8" rx=".9" fill="#0a1238"/>
+  <path d="M12 57V28C12 15 20.5 6 32 6s20 9 20 22v29l-6.5-6L39 57l-7-6-7 6-6.5-6z" fill="#ffe500" stroke="#0a1238" stroke-width="4" stroke-linejoin="round"/>
+  <ellipse cx="25" cy="28" rx="3.4" ry="4.6" fill="#0a1238"/>
+  <ellipse cx="39" cy="28" rx="3.4" ry="4.6" fill="#0a1238"/>
 </svg>

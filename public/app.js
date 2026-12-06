@@ -8,7 +8,7 @@ const I18N = {
     list: 'Liste', grid: 'Raster', search: 'Suchen …', all: 'Alle', new: 'Neu', returning: 'Zurückgekehrt',
     fAll: 'Alles', fAny: 'Fehlt irgendwo', fNone: 'Fehlt allen', fDone: 'Komplett', fMiss: 'Fehlt bei',
     saveFail: 'Nicht gespeichert – bitte noch mal versuchen.', wrong: 'Falsches Passwort.', many: 'Zu viele Versuche. Bitte später erneut.', empty: 'Nichts gefunden.',
-    from: 'ab', how: 'Fundort', cost: 'Kosten', rarity: { rare: 'Selten', epic: 'Episch', legendary: 'Legendär', mythic: 'Mythisch' }, foot: 'Sprites heißen im deutschen Spiel „Geister“. Änderungen erscheinen sofort bei allen.',
+    from: 'ab', complete: 'Komplett', how: 'Fundort', cost: 'Kosten', rarity: { rare: 'Selten', epic: 'Episch', legendary: 'Legendär', mythic: 'Mythisch' }, foot: 'Sprites heißen im deutschen Spiel „Geister“. Änderungen erscheinen sofort bei allen.',
     v: { normal: 'Normal', infinite: 'Unendlich (Infinite)', outoftime: 'Out of Time', gold: 'Gold', gummi: 'Gummi', galaxy: 'Galaxy', holo: 'Holo', gem: 'Gem', cube: 'Cube', quack: 'Quack (Ente)' },
   },
   en: {
@@ -17,7 +17,7 @@ const I18N = {
     list: 'List', grid: 'Grid', search: 'Search …', all: 'All', new: 'New', returning: 'Returning',
     fAll: 'Everything', fAny: 'Missing somewhere', fNone: 'Missing for all', fDone: 'Complete', fMiss: 'Missing for',
     saveFail: 'Not saved – please try again.', wrong: 'Wrong password.', many: 'Too many attempts. Try again later.', empty: 'Nothing found.',
-    from: 'from', how: 'Where', cost: 'Cost', rarity: { rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' }, foot: 'In the German game, Sprites are called “Geister”. Changes show up for everyone instantly.',
+    from: 'from', complete: 'Complete', how: 'Where', cost: 'Cost', rarity: { rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' }, foot: 'In the German game, Sprites are called “Geister”. Changes show up for everyone instantly.',
     v: { normal: 'Normal', infinite: 'Infinite', outoftime: 'Out of Time', gold: 'Gold', gummi: 'Gummi', galaxy: 'Galaxy', holo: 'Holo', gem: 'Gem', cube: 'Cube', quack: 'Quack (Duck)' },
   },
 };
@@ -25,7 +25,7 @@ const I18N = {
 let lang = localStorage.getItem('lang') || (navigator.language.startsWith('de') ? 'de' : 'en');
 let tab = 'all', filter = 'all', query = '', online = false;
 let view = localStorage.getItem('view') === 'grid' ? 'grid' : 'list';
-let anim = true, popKey = null; // anim: fade the list in once; popKey: the box that just changed
+let anim = true, popKey = null, cheer = null, ddOpen = false; // anim: fade the list in once; popKey: the box that just changed
 let D = null; // { catalog, icons, state }
 let es = null;
 const t = k => I18N[lang][k];
@@ -56,7 +56,7 @@ function connect() {
   es.onerror = () => { online = false; renderLive(); };
   es.onmessage = m => {
     const e = JSON.parse(m.data);
-    if (e.type === 'have') { const k = `${e.key}|${e.player}`; if (e.value) D.state.have[k] = true; else delete D.state.have[k]; popKey = k; render(); }
+    if (e.type === 'have') { const k = `${e.key}|${e.player}`; if (has(e.key, e.player) === e.value) return; /* echo of our own change */ if (e.value) D.state.have[k] = true; else delete D.state.have[k]; popKey = k; render(); }
   };
 }
 async function resync() { // pick up anything missed while disconnected
@@ -105,6 +105,7 @@ function matchVariants(s, q) {
 // ---------- render ----------
 const has = (key, p) => !!D.state.have[`${key}|${p}`];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const isComplete = s => s.variants.every(v => D.catalog.players.every(p => has(`${s.id}:${v}`, p)));
 const inTab = s => tab === 'all' || (tab === 'returning') === !!s.returning;
 
 const metaOf = s => {
@@ -140,10 +141,9 @@ function render() {
   $('#groups').innerHTML = ['all', 'new', 'returning'].map(k =>
     `<button role="tab" aria-selected="${k === tab}" data-g="${k}" class="${k === tab ? 'on' : ''}">${t(k)}<small>${count(k)}</small></button>`).join('');
 
-  const f = $('#filter');
-  f.innerHTML = `<option value="all">${t('fAll')}</option><option value="any">${t('fAny')}</option><option value="none">${t('fNone')}</option><option value="done">${t('fDone')}</option>` +
-    players.map(p => `<option value="m:${esc(p)}">${t('fMiss')} ${esc(p)}</option>`).join('');
-  f.value = filter;
+  const opts = [['all', t('fAll')], ['any', t('fAny')], ['none', t('fNone')], ['done', t('fDone')], ...players.map(p => [`m:${p}`, `${t('fMiss')} ${p}`])];
+  $('#filter').innerHTML = `<button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="${ddOpen}">${esc(opts.find(o => o[0] === filter)?.[1] || '')}</button>` +
+    `<div class="dd-list" role="listbox" ${ddOpen ? '' : 'hidden'}>${opts.map(([v, l]) => `<button type="button" role="option" data-v="${esc(v)}" aria-selected="${v === filter}" class="${v === filter ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
 
   // progress follows the active tab only
   const scope = sprites.filter(inTab);
@@ -154,7 +154,7 @@ function render() {
   }).join('');
 
   const q = query.trim();
-  const list = scope.map(s => ({ ...s, variants: matchVariants(s, q) })).filter(s => {
+  const list = scope.map(s => ({ ...s, variants: matchVariants(s, q), complete: isComplete(s) })).filter(s => {
     if (!s.variants.length) return false;
     const rows = s.variants.map(v => players.map(p => has(`${s.id}:${v}`, p)));
     const gaps = rows.some(r => !r.every(Boolean));
@@ -166,6 +166,7 @@ function render() {
   });
   $('#board').classList.toggle('enter', anim); anim = false;
   $('#board').innerHTML = list.length ? list.map(view === 'grid' ? gridSprite : sprite).join('') : `<p class="empty">${t('empty')}</p>`;
+  if (cheer) { document.querySelector(`.sprite[data-id="${cheer}"]`)?.classList.add('cheer'); cheer = null; }
   if (popKey) { const [k, pl] = popKey.split('|'); document.querySelector(`input[data-key="${k}"][data-p="${pl}"]`)?.classList.add('pop'); popKey = null; }
 }
 
@@ -173,9 +174,9 @@ function sprite(s) {
   const { players } = D.catalog;
   const name = lang === 'de' ? s.nameDe : s.name, alt = lang === 'de' ? s.name : s.nameDe;
   const meta = metaOf(s);
-  return `<section class="sprite ${s.rarity || ''}">
+  return `<section class="sprite ${s.rarity || ''} ${s.complete ? 'complete' : ''}" data-id="${s.id}">
     <div class="head">${pic(s, s.variants[0])}
-      <div><h2>${esc(name)}${alt !== name ? `<span>${esc(alt)}</span>` : ''}</h2>
+      <div><h2>${esc(name)}${alt !== name ? `<span>${esc(alt)}</span>` : ''}${s.complete ? `<em class="badge">${t('complete')}</em>` : ''}</h2>
         <p class="meta">${meta}</p>
         <p class="ability">${esc(s.ability[lang])}</p>${howOf(s)}</div>
     </div>
@@ -191,8 +192,8 @@ function gridSprite(s) {
   const { players } = D.catalog;
   const name = lang === 'de' ? s.nameDe : s.name, alt = lang === 'de' ? s.name : s.nameDe;
   const meta = metaOf(s);
-  return `<section class="sprite g ${s.rarity || ''}">
-    <h2>${esc(name)}${alt !== name ? `<span>${esc(alt)}</span>` : ''}</h2>
+  return `<section class="sprite g ${s.rarity || ''} ${s.complete ? 'complete' : ''}" data-id="${s.id}">
+    <h2>${esc(name)}${alt !== name ? `<span>${esc(alt)}</span>` : ''}${s.complete ? `<em class="badge">${t('complete')}</em>` : ''}</h2>
     <p class="meta">${meta}</p>
     <p class="ability">${esc(s.ability[lang])}</p>${howOf(s)}
     <div class="tiles">${s.variants.map(v => {
@@ -207,14 +208,22 @@ function gridSprite(s) {
 $('#board').addEventListener('change', e => {
   const c = e.target.closest('input[data-key]'); if (!c) return;
   const key = c.dataset.key, player = c.dataset.p, value = c.checked, k = `${key}|${player}`;
+  const sp = D.catalog.sprites.find(x => x.id === key.split(':')[0]), was = isComplete(sp);
   if (value) D.state.have[k] = true; else delete D.state.have[k]; // optimistic
+  if (!was && isComplete(sp)) cheer = sp.id;
   popKey = k; render();
   const undo = () => { if (value) delete D.state.have[k]; else D.state.have[k] = true; render(); toast(t('saveFail')); };
   post('/api/have', { key, player, value }).then(r => { if (!r.ok && r.status !== 401) undo(); }, undo);
 });
 $('#groups').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { tab = b.dataset.g; anim = true; render(); } });
 $('#views').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; localStorage.setItem('view', view); anim = true; render(); } });
-$('#filter').addEventListener('change', e => { filter = e.target.value; anim = true; render(); });
+$('#filter').addEventListener('click', e => {
+  const o = e.target.closest('[data-v]');
+  if (o) { filter = o.dataset.v; ddOpen = false; anim = true; render(); return; }
+  if (e.target.closest('.dd-btn')) { ddOpen = !ddOpen; render(); }
+});
+document.addEventListener('click', e => { if (ddOpen && !e.composedPath().includes($('#filter'))) { ddOpen = false; render(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && ddOpen) { ddOpen = false; render(); $('#filter .dd-btn').focus(); } });
 $('#q').addEventListener('input', e => { query = e.target.value; render(); });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-lang]'); if (!b) return;
