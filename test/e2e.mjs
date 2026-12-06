@@ -10,6 +10,7 @@ const APP = fileURLToPath(new URL('..', import.meta.url));
 const TMP = mkdtempSync(join(tmpdir(), 'sprites-e2e-')); // server data and browser profile live here, never in the repo
 const PORT = 3998, DBG = 9333, B = `http://127.0.0.1:${PORT}`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+process.setMaxListeners(40); process.env.SPRITES_TICK_LIMIT = '100000'; process.env.SPRITES_PEOPLE_LIMIT = '100000'; // the suite ticks far faster than any person; the limit itself is tested below on its own server
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { (cond ? pass++ : fail++); console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${cond ? '' : '  ' + extra}`); };
 
@@ -30,7 +31,7 @@ ws.addEventListener('message', ev => {
   if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
   if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
   if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push(m.params.args.map(a => a.value ?? a.description).join(' '));
-  if (m.method === 'Network.responseReceived' && m.params.response.status >= 400 && !/\/api\/data|favicon|\/api\/login/.test(m.params.response.url) && !(m.params.response.status === 409 && /\/api\/people/.test(m.params.response.url))) failedReq.push(`${m.params.response.status} ${m.params.response.url}`);
+  if (m.method === 'Network.responseReceived' && m.params.response.status >= 400 && !/\/api\/data|favicon|\/api\/login/.test(m.params.response.url) && !(m.params.response.status === 409 && /\/api\/people/.test(m.params.response.url)) && !(m.params.response.status === 429 && /\/api\/have/.test(m.params.response.url))) failedReq.push(`${m.params.response.status} ${m.params.response.url}`);
 });
 const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async expr => { const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true }); if (r.result.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails)); return r.result.result.value; };
@@ -283,6 +284,7 @@ ok('QR dialog shows the code as a PNG picture (so right-click copy works)', awai
   writeFileSync(TMP + '/qr.png', Buffer.from(shot.result.data, 'base64'));
   let decoded = ''; try { decoded = execSync(`zbarimg -q --raw ${TMP}/qr.png`).toString().trim(); } catch { decoded = 'unreadable'; }
   ok('the QR code can be scanned and holds the login link', decoded === `${B}/#pw=testpw`, decoded); }
+ok('the QR window shows that same link as text, with a Copy link button', await ev(`document.querySelector('#qrLink').value === '${B}/#pw=testpw' && !document.querySelector('#qrCopyLink').disabled && document.querySelector('#qrCopyLink').textContent.includes('Copy link')`));
 // copy button puts the same code on the clipboard as a PNG that still scans
 await send('Browser.grantPermissions', { origin: B, permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] });
 { const bb = JSON.parse(await ev(`(() => { const b = document.querySelector('#qrCopy').getBoundingClientRect(); return JSON.stringify({ x: b.x + b.width / 2, y: b.y + b.height / 2 }); })()`));
@@ -292,6 +294,9 @@ await send('Browser.grantPermissions', { origin: B, permissions: ['clipboardRead
   const b64 = await ev(`navigator.clipboard.read().then(async items => { const blob = await items[0].getType('image/png'); const buf = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (const b of buf) s += String.fromCharCode(b); return btoa(s); })`);
   writeFileSync(TMP + '/clip.png', Buffer.from(b64 || '', 'base64'));
   let clip = ''; try { clip = execSync(`zbarimg -q --raw ${TMP}/clip.png`).toString().trim(); } catch { clip = 'unreadable'; }
+{ const lb = JSON.parse(await ev(`(() => { const b = document.querySelector('#qrCopyLink').getBoundingClientRect(); return JSON.stringify({ x: b.x + b.width / 2, y: b.y + b.height / 2 }); })()`));
+  for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: lb.x, y: lb.y, button: 'left', clickCount: 1 }); await sleep(500);
+  ok('Copy link puts the link on the clipboard and confirms', await ev(`navigator.clipboard.readText().then(x => x === '${B}/#pw=testpw' && document.querySelector('#qrCopyLink').textContent.includes('Copied'))`)); }
   ok('the clipboard holds a PNG of the code that scans', clip === `${B}/#pw=testpw`, clip); }
 // the dialog also offers a visitor code
 ok('QR dialog offers a members/visitors switch', await ev(`!document.querySelector('#qrKinds').hidden`));
@@ -301,6 +306,7 @@ await ev(`document.querySelector('#qrKinds [data-k="visitor"]').click(); 1`); aw
   writeFileSync(TMP + '/qrv.png', Buffer.from(shot.result.data, 'base64'));
   let dec = ''; try { dec = execSync(`zbarimg -q --raw ${TMP}/qrv.png`).toString().trim(); } catch { dec = 'unreadable'; }
   ok('the visitor QR code scans to the visitor link', dec === `${B}/#pw=visitorpw`, dec); }
+ok('the visitor link is shown as text too', await ev(`document.querySelector('#qrLink').value === '${B}/#pw=visitorpw'`));
 await ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); 1`); await sleep(200);
 ok('Escape closes the QR dialog', await ev(`document.querySelector('#qr').hidden`));
 
@@ -572,8 +578,10 @@ ok('info shown: id, rarity, how', true);
   ok('a small toast announces the change made elsewhere', await ev(`[...document.querySelectorAll('#feed .fx')].some(f => f.textContent.includes('Live Guy'))`));
   await ev(`document.querySelector('#board input[data-key][data-p="Anna"]:not(:checked)').click(); 1`); await sleep(600);
   ok('my own change does not toast me', await ev(`![...document.querySelectorAll('#feed .fx')].some(f => f.textContent.startsWith('Anna:'))`));
+  await people(mc, { action: 'edit', name: 'BEN', tags: ['t1'] }); await tickM('fin:normal', 'Dee Two'); await tickM('air:gold', 'Dee Two'); await sleep(600);
+  ok('several changes in a row stack as separate toasts instead of merging', await ev(`(() => { const f = [...document.querySelectorAll('#feed .fx:not(.out)')].map(x => x.textContent); return f.length >= 3 && f.filter(x => x.startsWith('Dee Two:')).length >= 2 && !f.some(x => /\\d+ (changes|Änderungen)/.test(x)); })()`));
   await ev(`document.activeElement.blur(); 1`); await kd('a'); await sleep(300);
-  ok('"a" opens the activity log: newest first, with my own action marked and the people changes', await ev(`!document.querySelector('#act').hidden && document.querySelectorAll('#actList .act-row').length > 5 && document.querySelector('#actList .act-row').textContent.includes('Anna') && [...document.querySelectorAll('#actList .act-row')].some(r => r.textContent.includes('Live Guy')) && [...document.querySelectorAll('#actList .act-row')].some(r => r.textContent.includes('(you)')) && document.querySelector('#actList').textContent.includes('Dee')`));
+  ok('"a" opens the activity log: newest first, with my own action marked and the people changes', await ev(`!document.querySelector('#act').hidden && document.querySelectorAll('#actList .act-row').length > 5 && [...document.querySelectorAll('#actList .act-row')].some(r => r.textContent.includes('Anna')) && [...document.querySelectorAll('#actList .act-row')].some(r => r.textContent.includes('Live Guy')) && [...document.querySelectorAll('#actList .act-row')].some(r => r.textContent.includes('(you)')) && document.querySelector('#actList').textContent.includes('Dee')`));
   ok('the log window says entries are deleted after 7 days', await ev(`document.querySelector('#act .qr-note').textContent.includes('7 days')`));
   await people(mc, { action: 'edit', name: 'Live Guy', tags: ['Fresh', 'Brand new'] }); await sleep(600);
   ok('a new event appears at the top of the open log live', await ev(`document.querySelector('#actList .act-row').textContent.includes('Brand new')`));
@@ -603,6 +611,56 @@ ok('info shown: id, rarity, how', true);
   p = await run(); const c2 = (await fetch(L + '/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: 'ac' }) })).headers.get('set-cookie').split(';')[0];
   a = await fetch(L + '/api/activity', { headers: { cookie: c2 } }).then(r => r.json()).then(j => j.activity);
   ok('activity log: survives a restart', a.some(e => e.kind === 'logout') && a.some(e => e.id === 2)); p.kill(); }
+
+// ---- rate limit: a flood of ticks gets a cooldown (429), then works again
+{ const { mkdirSync } = await import('node:fs'); const dir = join(TMP, 'rate'); mkdirSync(dir);
+  writeFileSync(join(dir, 'people.json'), JSON.stringify({ players: ['Ann'] }));
+  const srv = spawn('node', ['server.js'], { cwd: APP, env: { ...process.env, SPRITES_PASSWORD: 'rl', PORT: '3988', DATA_DIR: dir, SPRITES_TICK_LIMIT: '5', SPRITES_TICK_WINDOW_MS: '5000', SPRITES_TICK_COOLDOWN_MS: '2000' }, stdio: 'ignore' }); process.on('exit', () => srv.kill());
+  await sleep(1200); const L = 'http://127.0.0.1:3988';
+  const c = (await fetch(L + '/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: 'rl' }) })).headers.get('set-cookie').split(';')[0];
+  const tick = (key, value = true) => fetch(L + '/api/have', { method: 'POST', headers: { cookie: c, 'content-type': 'application/json' }, body: JSON.stringify({ key, player: 'Ann', value }) });
+  const all = (await fetch(L + '/api/data', { headers: { cookie: c } }).then(r => r.json())).catalog.sprites.flatMap(s => s.variants.map(v => `${s.id}:${v}`));
+  const keys = all.slice(0, 7);
+  const codes = []; for (const k of keys) codes.push((await tick(k)).status);
+  ok('rate limit: 5 ticks go through, the 6th and 7th get 429', codes.slice(0, 5).every(x => x === 200) && codes[5] === 429 && codes[6] === 429, codes.join());
+  const over = await tick(all[10]); const body = await over.json();
+  ok('rate limit: 429 says how long to wait (header and body)', over.status === 429 && Number(over.headers.get('retry-after')) >= 1 && body.error === 'slow_down' && body.retryAfter >= 1);
+  ok('rate limit: refused ticks are not saved', !(await fetch(L + '/api/data', { headers: { cookie: c } }).then(r => r.json())).state.have[`${keys[6]}|Ann`]);
+  ok('rate limit: reading is never limited', (await fetch(L + '/api/data', { headers: { cookie: c } })).status === 200);
+  await sleep(2300);
+  ok('rate limit: after the cooldown ticking works again', (await tick(keys[6])).status === 200);
+  // the page puts a refused box back and says why
+  await send('Page.navigate', { url: L + '/' }); await sleep(1500);
+  await ev(`localStorage.setItem('lang', 'en'); document.querySelector('#pw').value = 'rl'; document.querySelector('#loginForm').requestSubmit(); 1`);
+  await waitFor(`document.querySelectorAll('input[data-key]').length > 0`);
+  await sleep(5200); // the window of the earlier ticks has passed
+  await ev(`(async () => { for (const k of ${JSON.stringify(all.slice(20, 25))}) await fetch('/api/have', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: k, player: 'Ann', value: true }) }); })(); 1`); await sleep(500);
+  await ev(`document.querySelector('input[data-key="${all[30]}"][data-p="Ann"]:not(:checked)')?.click(); 1`); await sleep(900);
+  ok('the page un-ticks a refused box and shows a cooldown message', await ev(`!document.querySelector('input[data-key="${all[30]}"][data-p="Ann"]').checked && !document.querySelector('#toast').hidden && /cooldown|slow|fast/i.test(document.querySelector('#toast').textContent)`));
+  srv.kill(); }
+
+// ---- activity log with thousands of entries loads in pages
+{ const { mkdirSync } = await import('node:fs'); const dir = join(TMP, 'bigact'); mkdirSync(dir);
+  writeFileSync(join(dir, 'people.json'), JSON.stringify({ players: ['Ann'] }));
+  const now = Date.now(); writeFileSync(join(dir, 'activity.json'), JSON.stringify(Array.from({ length: 4500 }, (_, i) => ({ id: i + 1, ts: now - (4500 - i) * 1000, kind: 'tick', key: 'fin:normal', player: 'Ann', value: i % 2 === 0, by: '' }))));
+  const srv = spawn('node', ['server.js'], { cwd: APP, env: { ...process.env, SPRITES_PASSWORD: 'ba', PORT: '3989', DATA_DIR: dir }, stdio: 'ignore' }); process.on('exit', () => srv.kill());
+  await sleep(1500); const L = 'http://127.0.0.1:3989';
+  const c = (await fetch(L + '/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: 'ba' }) })).headers.get('set-cookie').split(';')[0];
+  const page = q => fetch(L + '/api/activity' + q, { headers: { cookie: c } }).then(r => r.json());
+  let p1 = await page('');
+  ok('big log: the first page is the newest 200, and says there is more', p1.activity.length === 200 && p1.more === true && p1.total >= 4500 && p1.activity.at(-1).id >= 4500);
+  const seen = new Set(p1.activity.map(e => e.id)); let cur = p1, pages = 1;
+  while (cur.more && pages < 40) { cur = await page(`?before=${cur.activity[0].id}`); cur.activity.forEach(e => seen.add(e.id)); pages++; }
+  ok('big log: paging back reaches every entry exactly once', seen.size >= 4500 && [...seen].filter(i => i <= 4500).length === 4500, String(seen.size));
+  ok('big log: the page size is capped', (await page('?limit=100000')).activity.length === 500);
+  await send('Page.navigate', { url: L + '/' }); await sleep(1500);
+  await ev(`localStorage.setItem('lang', 'en'); document.querySelector('#pw').value = 'ba'; document.querySelector('#loginForm').requestSubmit(); 1`);
+  await waitFor(`document.querySelectorAll('.cols .pl').length === 1`); await sleep(800);
+  const t0 = Date.now(); await ev(`document.querySelector('#actBtn').click(); 1`); const fast = await waitFor(`document.querySelectorAll('#actList .act-row').length === 200`, 5000);
+  ok('big log: the window opens fast with 200 rows and a "Load older" button', fast && Date.now() - t0 < 3000 && await ev(`!!document.querySelector('#actMore')`), String(Date.now() - t0));
+  await ev(`document.querySelector('#actMore').click(); 1`); await sleep(800);
+  ok('big log: Load older adds 200 more', await ev(`document.querySelectorAll('#actList .act-row').length === 400`));
+  srv.kill(); }
 
 // ---- everyone has every sprite: bar and one-time celebration
 { const { mkdirSync } = await import('node:fs'); const dir = join(TMP, 'done'); mkdirSync(dir);

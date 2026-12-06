@@ -8,8 +8,8 @@ const I18N = {
     pplAdd: 'Person hinzufügen', trashBtn: 'Papierkorb', peAddT: 'Person hinzufügen', peEditT: 'Person bearbeiten', peName: 'Name', peNameNote: 'Beim Umbenennen bleibt der ganze Fortschritt erhalten.', peColor: 'Farbe', peAuto: 'Auto', peCustom: 'Eigene Farbe', peTags: 'Labels', peTagAdd: 'Hinzufügen', peSave: 'Speichern', peCancel: 'Abbrechen', peRemove: 'In den Papierkorb', peSureYes: 'Ja, in den Papierkorb', peBack: 'Zurück', peSure: n => `${n} in den Papierkorb verschieben? Alle Haken bleiben gespeichert, die Person lässt sich jederzeit zurückholen.`, peRm: 'Label entfernen', peTagHint: 'Zum Sortieren ziehen (oder Alt + ← →).', peEdit: 'Bearbeiten',
     err_bad_name: 'Name: 1 bis 30 Buchstaben, Ziffern, Leerzeichen oder _ . - ( ) & \'', err_exists: 'Dieser Name ist schon vergeben (oder hat gespeicherten Fortschritt).', err_in_trash: 'Dieser Name liegt im Papierkorb. Hol ihn von dort zurück.', err_full: 'Mehr als 100 Personen gehen nicht.', err_last_player: 'Die letzte Person kann nicht entfernt werden.', err_bad_color: 'Ungültige Farbe, so: #00e5ff', err_bad_tags: 'Ungültige Labels.', err_generic: 'Das hat nicht geklappt.',
     trTitle: 'Papierkorb', trNote: 'Entfernte Personen bleiben mit all ihren Daten gespeichert. Der Papierkorb lässt sich nicht leeren.', trSearch: 'Suchen …', trAll: 'Alle Labels', trNone: 'Ohne Labels', trEmpty: 'Der Papierkorb ist leer.', trNoHit: 'Nichts gefunden.', trRestore: 'Zurückholen', trOn: 'entfernt am',
-    allDone: 'Sammlung komplett', allDoneSub: 'Alle haben alle Geister!', act: 'Aktivität', actNote: 'Einträge werden nach 7 Tagen automatisch gelöscht.', actEmpty: 'Noch nichts passiert.', you: 'du', roleMember: 'Ein Mitglied', roleVisitor: 'Ein Besucher', aLogin: 'hat sich angemeldet', aLogout: 'hat sich abgemeldet', aAdd: 'Person hinzugefügt', aRename: 'Umbenannt', aRemove: 'In den Papierkorb', aRestore: 'Zurückgeholt', aTags: 'Labels', aReorder: 'neu sortiert', aColor: 'Farbe geändert', changes: 'Änderungen',
-    pplTitle: 'Personen', pplNote: 'Nur in diesem Browser ausblenden. Ihre Daten bleiben gespeichert.', pplAll: 'Alle zeigen', ppl: 'Personen', viewOnly: 'Nur ansehen', qrMember: 'Mitglieder', qrVisitor: 'Besucher', qrNoteVisitor: 'Nur ansehen: Besucher können nichts ändern und sehen keine Labels.', qr: 'QR-Login', qrTitle: 'Mit QR-Code anmelden', qrNote: 'Mit dem Handy scannen, schon bist du drin. Enthält das Passwort, nur an die Gruppe weitergeben.', close: 'Schließen', copy: 'Bild kopieren', copied: 'Kopiert', copyFail: 'Kopieren hat nicht geklappt. Rechtsklick auf den Code geht auch.',
+    allDone: 'Sammlung komplett', allDoneSub: 'Alle haben alle Geister!', act: 'Aktivität', actNote: 'Einträge werden nach 7 Tagen automatisch gelöscht.', actEmpty: 'Noch nichts passiert.', you: 'du', roleMember: 'Ein Mitglied', roleVisitor: 'Ein Besucher', aLogin: 'hat sich angemeldet', aLogout: 'hat sich abgemeldet', aAdd: 'Person hinzugefügt', aRename: 'Umbenannt', aRemove: 'In den Papierkorb', aRestore: 'Zurückgeholt', aTags: 'Labels', aReorder: 'neu sortiert', aColor: 'Farbe geändert',
+    copyLink: 'Link kopieren', today: 'Heute', yesterday: 'Gestern', slow: s => `Zu schnell geklickt – kurze Pause (${s} s).`, actOlder: 'Ältere laden', pplTitle: 'Personen', pplNote: 'Nur in diesem Browser ausblenden. Ihre Daten bleiben gespeichert.', pplAll: 'Alle zeigen', ppl: 'Personen', viewOnly: 'Nur ansehen', qrMember: 'Mitglieder', qrVisitor: 'Besucher', qrNoteVisitor: 'Nur ansehen: Besucher können nichts ändern und sehen keine Labels.', qr: 'QR-Login', qrTitle: 'Mit QR-Code anmelden', qrNote: 'Mit dem Handy scannen, schon bist du drin. Enthält das Passwort, nur an die Gruppe weitergeben.', close: 'Schließen', copy: 'Bild kopieren', copied: 'Kopiert', copyFail: 'Kopieren hat nicht geklappt. Rechtsklick auf den Code geht auch.',
     live: 'Live', offline: 'Getrennt',
     list: 'Liste', grid: 'Raster', search: 'Suchen … ( / )', all: 'Alle', new: 'Neu', returning: 'Zurückgekehrt',
     fAll: 'Alles', fAny: 'Fehlt irgendwo', fNone: 'Fehlt allen', fDone: 'Komplett', fMiss: 'Fehlt bei',
@@ -23,8 +23,8 @@ const I18N = {
     pplAdd: 'Add person', trashBtn: 'Trash', peAddT: 'Add person', peEditT: 'Edit person', peName: 'Name', peNameNote: 'Renaming keeps all progress.', peColor: 'Colour', peAuto: 'Auto', peCustom: 'Custom colour', peTags: 'Labels', peTagAdd: 'Add', peSave: 'Save', peCancel: 'Cancel', peRemove: 'Move to trash', peSureYes: 'Yes, move to trash', peBack: 'Back', peSure: n => `Move ${n} to the trash? All their ticks stay saved, and you can bring them back any time.`, peRm: 'Remove label', peTagHint: 'Drag to reorder (or Alt + ← →).', peEdit: 'Edit',
     err_bad_name: 'Name: 1 to 30 letters, digits, spaces or _ . - ( ) & \'', err_exists: 'That name is taken (or has saved progress).', err_in_trash: 'That name is in the trash. Restore it from there.', err_full: 'No more than 100 people.', err_last_player: 'The last person cannot be removed.', err_bad_color: 'Invalid colour, like #00e5ff', err_bad_tags: 'Invalid labels.', err_generic: 'That did not work.',
     trTitle: 'Trash', trNote: 'Removed people keep all their data. The trash cannot be emptied.', trSearch: 'Search …', trAll: 'All labels', trNone: 'No labels', trEmpty: 'The trash is empty.', trNoHit: 'Nothing found.', trRestore: 'Restore', trOn: 'removed on',
-    allDone: 'Collection complete', allDoneSub: 'Everyone has every sprite!', act: 'Activity', actNote: 'Entries are deleted automatically after 7 days.', actEmpty: 'Nothing yet.', you: 'you', roleMember: 'A member', roleVisitor: 'A visitor', aLogin: 'signed in', aLogout: 'signed out', aAdd: 'Person added', aRename: 'Renamed', aRemove: 'Moved to trash', aRestore: 'Restored', aTags: 'Labels', aReorder: 'reordered', aColor: 'colour changed', changes: 'changes',
-    pplTitle: 'People', pplNote: 'Hidden in this browser only. Their data stays saved.', pplAll: 'Show all', ppl: 'People', viewOnly: 'View only', qrMember: 'Members', qrVisitor: 'Visitors', qrNoteVisitor: 'View only: visitors cannot change anything and see no labels.', qr: 'QR login', qrTitle: 'Log in with a QR code', qrNote: 'Scan it with your phone and you are in. It contains the password, so only share it with the group.', close: 'Close', copy: 'Copy image', copied: 'Copied', copyFail: 'Copy failed. Right-click the code works too.',
+    allDone: 'Collection complete', allDoneSub: 'Everyone has every sprite!', act: 'Activity', actNote: 'Entries are deleted automatically after 7 days.', actEmpty: 'Nothing yet.', you: 'you', roleMember: 'A member', roleVisitor: 'A visitor', aLogin: 'signed in', aLogout: 'signed out', aAdd: 'Person added', aRename: 'Renamed', aRemove: 'Moved to trash', aRestore: 'Restored', aTags: 'Labels', aReorder: 'reordered', aColor: 'colour changed',
+    copyLink: 'Copy link', today: 'Today', yesterday: 'Yesterday', slow: s => `Too many clicks too fast – short cooldown (${s} s).`, actOlder: 'Load older', pplTitle: 'People', pplNote: 'Hidden in this browser only. Their data stays saved.', pplAll: 'Show all', ppl: 'People', viewOnly: 'View only', qrMember: 'Members', qrVisitor: 'Visitors', qrNoteVisitor: 'View only: visitors cannot change anything and see no labels.', qr: 'QR login', qrTitle: 'Log in with a QR code', qrNote: 'Scan it with your phone and you are in. It contains the password, so only share it with the group.', close: 'Close', copy: 'Copy image', copied: 'Copied', copyFail: 'Copy failed. Right-click the code works too.',
     live: 'Live', offline: 'Disconnected',
     list: 'List', grid: 'Grid', search: 'Search … ( / )', all: 'All', new: 'New', returning: 'Returning',
     fAll: 'All', fAny: 'Missing somewhere', fNone: 'Missing for all', fDone: 'Complete', fMiss: 'Missing for',
@@ -93,12 +93,12 @@ function showQr(kind) {
   const url = `${location.origin}/#pw=${encodeURIComponent(kind === 'visitor' ? qrData.visitor : qrData.password)}`;
   qrCanvas = qrPng(url);
   const img = new Image(); img.src = qrCanvas.toDataURL('image/png'); img.alt = t('qr');
-  $('#qrCode').replaceChildren(img); $('#qrCopy').disabled = false;
+  $('#qrCode').replaceChildren(img); $('#qrCopy').disabled = false; $('#qrLink').value = url; $('#qrCopyLink').disabled = false;
   $('#qrNote').textContent = t(kind === 'visitor' ? 'qrNoteVisitor' : 'qrNote');
   $('#qrKinds').querySelectorAll('[data-k]').forEach(b => { const on = b.dataset.k === kind; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
 }
 async function openQr() {
-  $('#qr').hidden = false; $('#qrClose').focus(); qrCanvas = null; $('#qrCopy').disabled = true; $('#qrKinds').hidden = true;
+  $('#qr').hidden = false; $('#qrClose').focus(); qrCanvas = null; $('#qrCopy').disabled = true; $('#qrCopyLink').disabled = true; $('#qrLink').value = ''; $('#qrKinds').hidden = true;
   $('#qrCode').innerHTML = '<span class="spin lg"></span>';
   try {
     const r = await fetch('/api/qr', { method: 'POST' });
@@ -115,6 +115,13 @@ async function copyQr() {
     $('#qrCopy').textContent = t('copied'); setTimeout(() => { $('#qrCopy').textContent = t('copy'); }, 1800);
   } catch { toast(t('copyFail')); }
 }
+async function copyLink() { // the same link the QR code holds, as text
+  const input = $('#qrLink'), label = $('#qrCopyLink span');
+  try { await navigator.clipboard.writeText(input.value); } catch { input.select(); if (!document.execCommand?.('copy')) return toast(t('copyFail')); }
+  label.textContent = t('copied'); setTimeout(() => { label.textContent = t('copyLink'); }, 1800);
+}
+$('#qrCopyLink').addEventListener('click', copyLink);
+$('#qrLink').addEventListener('focus', e => e.target.select());
 const closeQr = () => { $('#qr').hidden = true; $('#qrCode').innerHTML = ''; $('#qrBtn').focus(); };
 $('#qrBtn').addEventListener('click', openQr);
 let pplSeen = new Set(), trSeen = new Set(); // rows already on screen, so only new ones animate
@@ -256,8 +263,15 @@ $('#tr').addEventListener('click', async e => {
 });
 
 // ---------- activity: live toasts and a log window (members only; the server deletes entries after 7 days) ----------
-let actLog = [], actSeen = new Set(); const feedTick = new Map();
-async function loadActivity() { try { const r = await fetch('/api/activity'); if (r.ok) { actLog = (await r.json()).activity; if (!$('#act').hidden) renderAct(); } } catch {} }
+let actLog = [], actSeen = new Set();
+let actMore = false, actBusy = false;
+async function loadActivity(older = false) { // the newest 200 entries; "load older" adds 200 more each time (thousands at once would freeze the window)
+  if (actBusy) return; actBusy = true;
+  try {
+    const r = await fetch(`/api/activity?limit=200${older && actLog.length ? `&before=${actLog[0].id}` : ''}`);
+    if (r.ok) { const j = await r.json(); actLog = older ? [...j.activity, ...actLog] : j.activity; actMore = j.more; if (!$('#act').hidden) renderAct(); }
+  } catch {} finally { actBusy = false; }
+}
 function actText(e) {
   const nm = (id) => { const s = D.catalog.sprites.find(x => x.id === id); return s ? (lang === 'de' ? s.nameDe : s.name) : id; };
   switch (e.kind) {
@@ -275,31 +289,36 @@ function actText(e) {
 }
 const actColor = e => { const n = e.player || e.name || e.to; return D.catalog.colors[n] || (e.kind === 'login' || e.kind === 'logout' ? 'var(--dim)' : 'var(--yellow)'); };
 const fmtTime = ts => { const d = new Date(ts), loc = lang === 'de' ? 'de-DE' : 'en-GB'; return (new Date().toDateString() === d.toDateString() ? '' : d.toLocaleDateString(loc, { day: '2-digit', month: '2-digit' }) + ' ') + d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }); };
+const KIND_ICON = { login: 'M6.3 2.5H13v11H6.3M3 8h7M7.5 5.2L10.3 8l-2.8 2.8', logout: 'M6.3 2.5H3v11h3.3M10 5l3 3-3 3M13 8H6.5', on: 'M3 8.6l3.2 3.2L13 5', off: 'M4 4l8 8M12 4l-8 8', person_add: 'M8 3v10M3 8h10', person_rename: 'M2 14l.8-3.4L11 2.4a1.4 1.4 0 0 1 2 0l.6.6a1.4 1.4 0 0 1 0 2L5.4 13.2z', person_remove: 'M2.5 4.5h11M6.3 4.5V2.8h3.4v1.7M4 4.5l.6 8.7h6.8l.6-8.7', person_restore: 'M3 8a5 5 0 1 1 1.6 3.7M3 3.8V8h4.2', person_tags: 'M1.5 2.5h6l7 7-5 5-7-7z', person_color: 'M8 2.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z' };
+const actIcon = e => `<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="${KIND_ICON[e.kind === 'tick' ? (e.value ? 'on' : 'off') : e.kind] || KIND_ICON.on}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function dayLabel(ts) {
+  const d = new Date(ts), n = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), diff = Math.round((day(n) - day(d)) / 86400000);
+  return diff === 0 ? t('today') : diff === 1 ? t('yesterday') : d.toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB', { weekday: 'long', day: '2-digit', month: '2-digit' });
+}
 function renderAct() {
-  const rows = [...actLog].reverse();
-  $('#actList').innerHTML = rows.length ? rows.map(e => `<li class="act-row${actSeen.has(e.id) ? '' : ' new'}" style="--c:${actColor(e)}"><i></i><span>${esc(actText(e))}${e.by === CID ? ` <em>(${t('you')})</em>` : ''}</span><time>${fmtTime(e.ts)}</time></li>`).join('') : `<li class="qr-note">${t('actEmpty')}</li>`;
+  const rows = [...actLog].reverse(), loc = lang === 'de' ? 'de-DE' : 'en-GB'; let day = '';
+  $('#actList').innerHTML = rows.length ? rows.map(e => {
+    const d = dayLabel(e.ts), head = d !== day ? `<li class="act-day">${esc(d)}</li>` : ''; day = d;
+    return `${head}<li class="act-row${actSeen.has(e.id) ? '' : ' new'}" style="--c:${actColor(e)}">${actIcon(e)}<span>${esc(actText(e))}${e.by === CID ? ` <em>(${t('you')})</em>` : ''}</span><time>${new Date(e.ts).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })}</time></li>`;
+  }).join('') + (actMore ? `<li class="act-more"><button type="button" class="solid" id="actMore">${t('actOlder')}</button></li>` : '') : `<li class="act-empty">${t('actEmpty')}</li>`;
   actSeen = new Set(rows.map(e => e.id));
 }
 function feedDismiss(el) { clearTimeout(el.timer); el.classList.add('out'); setTimeout(() => el.remove(), 300); }
 function feedArm(el) { clearTimeout(el.timer); el.timer = setTimeout(() => feedDismiss(el), 4500); }
 function feedAdd(text, color) {
   const el = document.createElement('div'); el.className = 'fx'; el.style.setProperty('--c', color); el.innerHTML = '<i></i><span></span>'; el.querySelector('span').textContent = text;
-  const box = $('#feed'); box.append(el); while (box.children.length > 4) box.firstElementChild.remove(); feedArm(el); return el;
+  const box = $('#feed'); box.append(el); for (let live = [...box.children].filter(c => !c.classList.contains('out')); live.length > 6; live.shift()) feedDismiss(live[0]); // the oldest fade out; the six newest stay feedArm(el); return el;
 }
 function onActivity(e) {
   if (actLog.some(x => x.id === e.id)) return;
-  actLog.push(e); if (!$('#act').hidden) renderAct();
+  actLog.push(e); if (actLog.length > 3000) actLog.shift(); if (!$('#act').hidden) renderAct();
   if (e.by === CID || (e.kind === 'tick' && hidden.has(e.player))) return; // not about my own doing, not about people I hid
-  if (e.kind === 'tick') { // a burst of ticks by one person becomes one toast with a count
-    const f = feedTick.get(e.player);
-    if (f?.el.isConnected && !f.el.classList.contains('out')) { f.n++; f.el.querySelector('span').textContent = `${e.player}: ${f.n} ${t('changes')}`; feedArm(f.el); return; }
-    feedTick.set(e.player, { el: feedAdd(actText(e), actColor(e)), n: 1 }); return;
-  }
   feedAdd(actText(e), actColor(e));
 }
 const closeAct = () => { $('#act').hidden = true; $('#actBtn').focus(); };
 $('#actBtn').addEventListener('click', () => { actSeen = new Set(); renderAct(); $('#act').hidden = false; $('#actClose').focus(); });
 $('#actClose').addEventListener('click', closeAct);
+$('#actList').addEventListener('click', e => { if (e.target.closest('#actMore')) loadActivity(true); });
 $('#act').addEventListener('click', e => { if (e.target === $('#act')) closeAct(); });
 const closeHelp = () => { $('#help').hidden = true; $('#helpBtn').focus(); };
 const openHelp = () => { $('#helpList').innerHTML = t('keys').map(([k, d]) => `<dt>${k.split(' ').map(x => `<kbd>${esc(x)}</kbd>`).join('')}</dt><dd>${esc(d)}</dd>`).join(''); $('#help').hidden = false; $('#helpClose').focus(); };
@@ -573,8 +592,11 @@ $('#board').addEventListener('change', e => {
   const key = c.dataset.key, player = c.dataset.p, value = c.checked, k = `${key}|${player}`;
   if (value) D.state.have[k] = true; else delete D.state.have[k]; // optimistic
   refresh(key, player);
-  const undo = () => { if (value) delete D.state.have[k]; else D.state.have[k] = true; refresh(key, player); toast(t('saveFail')); };
-  post('/api/have', { key, player, value }).then(r => { if (!r.ok && r.status !== 401) undo(); }, undo);
+  const undo = (msg = true) => { if (value) delete D.state.have[k]; else D.state.have[k] = true; refresh(key, player); if (msg) toast(t('saveFail')); };
+  post('/api/have', { key, player, value }).then(async r => {
+    if (r.status === 429) { const s = Number((await r.json().catch(() => ({}))).retryAfter) || 15; undo(false); return toast(t('slow')(s)); } // too many ticks too fast: the box goes back, with a short pause
+    if (!r.ok && r.status !== 401) undo();
+  }, undo);
 });
 $('#groups').addEventListener('click', e => {
   const b = e.target.closest('[data-g]'); if (!b || b.dataset.g === tab) return;

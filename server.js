@@ -187,6 +187,24 @@ function changePeople(b) { // returns {} or { error, code }
   buildCatalog(); return { notes };
 }
 
+// ---- rate limits for changes: a burst is fine, a flood gets a cooldown (429 + Retry-After). Per client address, so one noisy client cannot lock out the others.
+const envNum = (k, d) => Number(process.env[k]) > 0 ? Number(process.env[k]) : d;
+function limiter(limit, windowMs, cooldownMs) {
+  const hits = new Map(); // ip -> { t: [timestamps], until }
+  setInterval(() => { const now = Date.now(); for (const [ip, h] of hits) if (now > h.until && !h.t.some(x => now - x < windowMs)) hits.delete(ip); }, 60000).unref();
+  return ip => { // 0 = allowed, else seconds to wait
+    const now = Date.now(); let h = hits.get(ip); if (!h) hits.set(ip, h = { t: [], until: 0 });
+    if (now < h.until) return Math.ceil((h.until - now) / 1000);
+    h.t = h.t.filter(x => now - x < windowMs);
+    if (h.t.length >= limit) { h.until = now + cooldownMs; h.t = []; return Math.ceil(cooldownMs / 1000); } // the cooldown is the penalty: afterwards the count starts fresh
+    h.t.push(now); return 0;
+  };
+}
+// ticks: 40 per 10 s, then 15 s of cooldown. People changes: 20 per minute, then 30 s.
+const tickLimited = limiter(envNum('SPRITES_TICK_LIMIT', 40), envNum('SPRITES_TICK_WINDOW_MS', 10000), envNum('SPRITES_TICK_COOLDOWN_MS', 15000));
+const peopleLimited = limiter(envNum('SPRITES_PEOPLE_LIMIT', 20), 60000, envNum('SPRITES_PEOPLE_COOLDOWN_MS', 30000));
+const tooFast = (res, wait) => json(res, 429, { error: 'slow_down', retryAfter: wait }, { 'retry-after': String(wait) });
+
 // ---- state ----
 const stateFile = join(DATA, 'state.json');
 let state = { rev: 0, have: {} };
@@ -324,10 +342,16 @@ const server = http.createServer(async (req, res) => {
       // visitors get no labels; the server never sends them
       if (p === '/api/data' && req.method === 'GET') return json(res, 200, { role, catalog: role === 'member' ? catalog : { ...catalog, tags: {} }, ...(role === 'member' ? { trash: people.trash } : {}), icons: iconList(), state: shownState() });
 
-      if (p === '/api/activity' && req.method === 'GET') return role === 'member' ? json(res, 200, { activity }) : json(res, 403, { error: 'members_only' });
+      if (p === '/api/activity' && req.method === 'GET') { // pages, newest first: ?limit=200&before=<id> gives the next older page
+        if (role !== 'member') return json(res, 403, { error: 'members_only' });
+        const limit = Math.min(Math.max(Number(url.searchParams.get('limit')) || 200, 1), 500), before = Number(url.searchParams.get('before')) || Infinity;
+        const older = activity.filter(e => e.id < before), page = older.slice(-limit);
+        return json(res, 200, { activity: page, more: older.length > page.length, total: activity.length });
+      }
 
       if (p === '/api/people' && req.method === 'POST') {
         if (role !== 'member') return json(res, 403, { error: 'read_only' });
+        const wait = peopleLimited(ipOf(req)); if (wait) return tooFast(res, wait);
         const r = changePeople(await readBody(req));
         if (r.error) return json(res, r.code, { error: r.error });
         broadcast({ type: 'people' });
@@ -345,6 +369,7 @@ const server = http.createServer(async (req, res) => {
 
       if (req.method === 'POST' && p === '/api/have') {
         if (role !== 'member') return json(res, 403, { error: 'read_only' }); // visitors cannot change anything
+        const wait = tickLimited(ipOf(req)); if (wait) return tooFast(res, wait);
         const { key, player, value } = await readBody(req);
         if (!KEYS.has(key) || !PLAYERS.has(player) || typeof value !== 'boolean') return json(res, 400, { error: 'bad_request' });
         const k = `${key}|${player}`;

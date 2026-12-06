@@ -63,6 +63,7 @@
     <h2 id="qrTitle" data-i="qrTitle"></h2>
     <div id="qrKinds" class="views" role="group" hidden><button type="button" data-k="member"><span data-i="qrMember"></span></button><button type="button" data-k="visitor"><span data-i="qrVisitor"></span></button></div>
     <div id="qrCode" class="qr-code"></div>
+    <div class="qr-link"><input id="qrLink" readonly spellcheck="false" aria-label="Link"><button id="qrCopyLink" class="solid" type="button" disabled><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6.8 9.2a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-.9.9M9.2 6.8a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l.9-.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span data-i="copyLink"></span></button></div>
     <p class="qr-note" id="qrNote"></p>
     <div class="qr-actions">
       <button id="qrCopy" class="solid" type="button" data-i="copy" disabled></button>
@@ -92,7 +93,7 @@
 </div>
 <div id="act" class="qr" hidden role="dialog" aria-modal="true" aria-labelledby="actTitle">
   <div class="qr-card act-card">
-    <h2 id="actTitle" data-i="act"></h2>
+    <h2 id="actTitle"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path d="M3.5 1.8h9v12.4h-9zM5.7 5.2h4.6M5.7 8h4.6M5.7 10.8h2.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="act"></span></h2>
     <p class="qr-note" data-i="actNote"></p>
     <ul id="actList" class="act-list"></ul>
     <div class="qr-actions"><button id="actClose" class="solid" type="button" data-i="close"></button></div>

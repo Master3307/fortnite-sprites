@@ -54,4 +54,8 @@ Members open **People** in the header: hide people in this browser, or (with the
 
 ## Activity
 
-Members see small toasts for what others do (sign-ins and sign-outs, ticks, label/name/colour changes, removed or restored people) and an **Activity** log window (icon in the header, key `a`). A burst of ticks by one person is one toast with a count; your own actions never toast you. Visitors get neither. The log lives in `data/activity.json` and entries older than 7 days are deleted automatically. The server only knows roles, so entries say "a member" or "a visitor", not who.
+Members see small toasts for what others do (sign-ins and sign-outs, ticks, label/name/colour changes, removed or restored people) and an **Activity** log window (icon in the header, key `a`). Every change is its own toast and they stack (the six newest stay on screen); your own actions never toast you. Visitors get neither. The log lives in `data/activity.json` and entries older than 7 days are deleted automatically. The server only knows roles, so entries say "a member" or "a visitor", not who.
+
+## Rate limits
+
+Ticks: 40 per 10 seconds per client address, then a 15 second cooldown (HTTP 429 with `Retry-After`; the page puts the box back and says so). People changes: 20 per minute, then 30 seconds. Tune with `SPRITES_TICK_LIMIT`, `SPRITES_TICK_WINDOW_MS`, `SPRITES_TICK_COOLDOWN_MS`, `SPRITES_PEOPLE_LIMIT`, `SPRITES_PEOPLE_COOLDOWN_MS`. Reading and logging in have their own limits.
