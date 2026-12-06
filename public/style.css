@@ -63,7 +63,6 @@ input[type=password], input[type=search] {
 }
 input::placeholder { color: var(--faint); }
 input:hover { border-color: var(--faint); }
-.logo { display: block; flex: none; border-radius: 8px; }
 
 /* login */
 .login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
@@ -72,12 +71,11 @@ input:hover { border-color: var(--faint); }
 .login label { color: var(--dim); font-size: 14px; }
 .login .solid { margin-top: 6px; }
 .login .lang { margin-top: 18px; }
-.login .logo { margin-bottom: 6px; }
 
 /* page frame */
 #app { max-width: 980px; margin: 0 auto; padding: 0 var(--gutter); }
 .top { display: flex; justify-content: space-between; align-items: center; padding: 28px 0 18px; gap: 16px; flex-wrap: wrap; }
-.top h1 { display: flex; align-items: center; gap: 12px; font-size: 26px; letter-spacing: .02em; color: var(--yellow); }
+.top h1 { font-size: 26px; letter-spacing: .02em; color: var(--yellow); }
 .top-actions { display: flex; gap: 22px; align-items: center; }
 .live { color: var(--dim); font-size: 13px; display: inline-flex; align-items: center; gap: 7px; }
 .live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
@@ -94,7 +92,9 @@ input:hover { border-color: var(--faint); }
 .find input[type=search] { flex: 1 1 160px; width: auto; min-width: 0; }
 .find .dd { flex: 0 0 240px; }
 .views { display: flex; gap: 14px; align-items: center; margin-right: 4px; }
-.views button { color: var(--dim); padding: 4px 0; border-bottom: 2px solid transparent; }
+.views button { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); padding: 4px 0; border-bottom: 2px solid transparent; }
+.views svg { flex: none; opacity: .75; }
+.views button.on svg { opacity: 1; color: var(--yellow); }
 .views button:hover { color: var(--text); }
 .views button.on { color: var(--text); font-weight: 700; border-bottom-color: var(--yellow); }
 
@@ -188,6 +188,16 @@ input:hover { border-color: var(--faint); }
 .foot { color: var(--faint); font-size: 13px; padding: 28px 0 48px; max-width: 70ch; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) skewX(-6deg); background: #ff5a5a; color: #fff; font-weight: 700; padding: 10px 18px; z-index: 10; max-width: calc(100vw - 32px); }
 
+/* QR login */
+.qr-open { display: inline-flex; align-items: center; gap: 6px; }
+.qr { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(7, 13, 42, .86); }
+.qr-card { width: min(360px, 100%); display: grid; justify-items: center; gap: 16px; padding: 22px 22px 24px; background: var(--card); border: 2px solid var(--yellow); box-shadow: 6px 6px 0 var(--edge); }
+.qr-card h2 { font-size: 24px; line-height: 1.1; text-align: center; color: var(--yellow); text-transform: uppercase; font-style: italic; font-weight: 800; font-stretch: 80%; letter-spacing: .02em; }
+.qr-code { width: min(264px, 70vw); aspect-ratio: 1; display: grid; place-items: center; background: var(--yellow); box-shadow: 5px 5px 0 var(--edge); color: var(--bg); font-weight: 700; text-align: center; }
+.qr-code svg { display: block; width: 100%; height: 100%; }
+.qr-code .spin { border-color: rgba(10, 18, 56, .2); border-top-color: var(--bg); }
+.qr-note { color: var(--dim); font-size: 14px; text-align: center; max-width: 30ch; }
+
 /* back to top */
 .jump { position: fixed; right: 28px; bottom: 22px; z-index: 40; height: 46px; padding: 0 18px; display: flex; align-items: center; gap: 8px; font-size: 15px; letter-spacing: .03em; background: var(--yellow); color: var(--bg); box-shadow: 3px 3px 0 var(--edge); transform: translateY(14px) skewX(-8deg); opacity: 0; pointer-events: none; }
 .jump svg, .jump .lbl { transform: skewX(8deg); }
@@ -217,6 +227,7 @@ input:hover { border-color: var(--faint); }
   .tile:hover .pic img, .row:hover .pic img, .head .pic:hover img { transform: scale(1.08); }
   .jump { transition: opacity .25s ease, transform .25s ease, background-color .15s; }
   .enter .sprite { animation: rise .32s ease-out both; }
+  .qr-card { animation: rise .22s ease-out; }
   .enter .sprite:nth-child(2) { animation-delay: .04s; } .enter .sprite:nth-child(3) { animation-delay: .08s; }
   .enter .sprite:nth-child(4) { animation-delay: .12s; } .enter .sprite:nth-child(n+5) { animation-delay: .16s; }
   input.pop { animation: pop .22s ease-out; }

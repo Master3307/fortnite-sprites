@@ -3,7 +3,7 @@ const COLORS = ['var(--p0)', 'var(--p1)', 'var(--p2)'];
 
 const I18N = {
   de: {
-    appTitle: 'Geister-Tracker', login: 'Anmelden', pw: 'Passwort', logout: 'Abmelden',
+    appTitle: 'Infinite Sprite Tracker', login: 'Anmelden', pw: 'Passwort', logout: 'Abmelden', qr: 'QR-Login', qrTitle: 'Mit QR-Code anmelden', qrNote: 'Mit dem Handy scannen. Gilt 10 Minuten und nur für ein Gerät.', close: 'Schließen',
     live: 'Live', offline: 'Getrennt',
     list: 'Liste', grid: 'Raster', search: 'Suchen …', all: 'Alle', new: 'Neu', returning: 'Zurückgekehrt',
     fAll: 'Alles', fAny: 'Fehlt irgendwo', fNone: 'Fehlt allen', fDone: 'Komplett', fMiss: 'Fehlt bei',
@@ -12,7 +12,7 @@ const I18N = {
     v: { normal: 'Normal', infinite: 'Unendlich (Infinite)', outoftime: 'Out of Time', gold: 'Gold', gummi: 'Gummi', galaxy: 'Galaxy', holo: 'Holo', gem: 'Gem', cube: 'Cube', quack: 'Quack (Ente)' },
   },
   en: {
-    appTitle: 'Sprite Tracker', login: 'Sign in', pw: 'Password', logout: 'Sign out',
+    appTitle: 'Infinite Sprite Tracker', login: 'Sign in', pw: 'Password', logout: 'Sign out', qr: 'QR login', qrTitle: 'Log in with a QR code', qrNote: 'Scan it with your phone. Valid for 10 minutes, one device only.', close: 'Close',
     live: 'Live', offline: 'Disconnected',
     list: 'List', grid: 'Grid', search: 'Search …', all: 'All', new: 'New', returning: 'Returning',
     fAll: 'All', fAny: 'Missing somewhere', fNone: 'Missing for all', fDone: 'Complete', fMiss: 'Missing for',
@@ -55,6 +55,34 @@ $('#loginForm').addEventListener('submit', async e => {
   finally { btn.disabled = false; btn.classList.remove('busy'); }
 });
 $('#logout').addEventListener('click', async () => { await fetch('/api/logout', { method: 'POST' }); showLogin(); });
+
+// ---------- QR login ----------
+// Yellow panel, navy modules: normal polarity, so every phone scanner reads it.
+function qrSvg(text) {
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(), m = 3; let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${n + 2 * m} ${n + 2 * m}" shape-rendering="crispEdges" role="img" aria-label="${t('qr')}"><rect width="100%" height="100%" fill="#ffe500"/><path d="${d}" fill="#0a1238"/></svg>`;
+}
+async function openQr() {
+  $('#qr').hidden = false; $('#qrClose').focus();
+  $('#qrCode').innerHTML = '<span class="spin lg"></span>';
+  try {
+    const r = await fetch('/api/qr', { method: 'POST' });
+    if (!r.ok) throw new Error(r.status);
+    $('#qrCode').innerHTML = qrSvg(`${location.origin}/#qr=${(await r.json()).token}`);
+  } catch { $('#qrCode').textContent = t('saveFail'); }
+}
+const closeQr = () => { $('#qr').hidden = true; $('#qrCode').innerHTML = ''; $('#qrBtn').focus(); };
+$('#qrBtn').addEventListener('click', openQr);
+$('#qrClose').addEventListener('click', closeQr);
+$('#qr').addEventListener('click', e => { if (e.target === $('#qr')) closeQr(); });
+// opened from a QR code: trade the one-time token in the link for a session, then drop it from the address bar
+async function qrSignIn() {
+  const m = location.hash.match(/^#qr=([\w-]+)$/); if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  try { await fetch('/api/qr-login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: m[1] }) }); } catch {}
+}
 
 // ---------- live updates ----------
 function connect() {
@@ -174,11 +202,15 @@ const once = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.cl
 
 // Each part renders on its own, so a click only touches what it changes.
 let barLang = null;
+const VIEW_ICON = { // small line icons, drawn in the text colour
+  list: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  grid: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z" fill="currentColor"/></svg>',
+};
 function renderBar() { // tabs and view buttons are built once per language; afterwards only their highlight changes
   const { sprites } = D.catalog;
   if (barLang !== lang) {
     barLang = lang;
-    $('#views').innerHTML = ['list', 'grid'].map(k => `<button data-v="${k}">${t(k)}</button>`).join('');
+    $('#views').innerHTML = ['list', 'grid'].map(k => `<button data-v="${k}">${VIEW_ICON[k]}${t(k)}</button>`).join('');
     const count = k => sprites.filter(s => k === 'all' || (k === 'returning') === !!s.returning).length;
     $('#groups').innerHTML = ['all', 'new', 'returning'].map(k => `<button role="tab" data-g="${k}">${t(k)}<small>${count(k)}</small></button>`).join('');
   }
@@ -284,7 +316,7 @@ $('#filter').addEventListener('click', e => {
   if (e.target.closest('.dd-btn')) { ddOpen = !ddOpen; renderDropdown(); }
 });
 document.addEventListener('click', e => { if (ddOpen && !e.composedPath().includes($('#filter'))) { ddOpen = false; renderDropdown(); } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && ddOpen) { ddOpen = false; renderDropdown(); $('#filter .dd-btn').focus(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#qr').hidden) closeQr(); else if (e.key === 'Escape' && ddOpen) { ddOpen = false; renderDropdown(); $('#filter .dd-btn').focus(); } });
 $('#q').addEventListener('input', e => { query = e.target.value; renderBoard(); });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-lang]'); if (!b) return;
@@ -303,4 +335,4 @@ addEventListener('resize', syncTop);
 $('#jump').addEventListener('click', () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
 applyStaticText();
 new ResizeObserver(() => document.documentElement.style.setProperty('--barh', `${$('.bar').offsetHeight}px`)).observe($('.bar'));
-start();
+qrSignIn().then(start);

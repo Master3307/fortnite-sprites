@@ -1,4 +1,4 @@
-# fortnite-sprites
+# Infinite Sprite Tracker
 
 Shared tracker for the Fortnite Infinite Sprites ("Geister" in German). Three players (Master, evilhan, Justus) tick which Sprite variants they own. Changes sync live to everyone, behind one shared password. UI in German and English; Sprites show both names (e.g. Banane / Peeky Peely).
 
@@ -21,6 +21,10 @@ Open http://127.0.0.1:3000. Settings in `.env`:
 | `TRUST_PROXY` | `0` | set `1` behind an HTTPS reverse proxy (Secure cookie, client IP for login rate limit) |
 
 Put it behind Caddy/nginx/Cloudflare Tunnel for HTTPS before exposing it to the internet.
+
+## QR login
+
+The **QR login** button (top right) shows a QR code with a one-time login link (`/#qr=<token>`). The token lives 10 minutes in server memory, works once, and is traded for the normal session cookie; the password is never in the code. `public/qrcode.js` is the MIT-licensed [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4, unchanged.
 
 ## Data
 

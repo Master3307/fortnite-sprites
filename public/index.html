@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Geister-Tracker</title>
+<title>Infinite Sprite Tracker</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -15,7 +15,6 @@
 <div id="boot" class="boot" role="status" aria-label="Loading"><span class="spin lg"></span></div>
 <main id="login" class="login" hidden>
   <form id="loginForm">
-    <img class="logo" src="/favicon.svg" alt="" width="48" height="48">
     <h1 data-i="appTitle"></h1>
     <label for="pw" data-i="pw"></label>
     <input id="pw" type="password" autocomplete="current-password" required>
@@ -27,11 +26,12 @@
 
 <div id="app" hidden>
   <header class="top">
-    <h1><img class="logo" src="/favicon.svg" alt="" width="36" height="36"><span data-i="appTitle"></span></h1>
+    <h1 data-i="appTitle"></h1>
     <div class="top-actions">
       <span class="spin sm" id="saving" role="status" aria-label="Saving" hidden></span>
       <span class="live" id="live" role="status"></span>
       <p class="lang"><button data-lang="de">DE</button><span>/</span><button data-lang="en">EN</button></p>
+      <button id="qrBtn" class="link qr-open" type="button"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3zM9 9h2v2H9zM13 9h2v2h-2zM11 11h2v2h-2zM9 13h2v2H9zM13 13h2v2h-2z" fill="currentColor"/></svg><span data-i="qr"></span></button>
       <button id="logout" class="link" data-i="logout"></button>
     </div>
   </header>
@@ -51,8 +51,17 @@
   </div>
   <p class="foot" data-i="foot"></p>
 </div>
+<div id="qr" class="qr" hidden role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+  <div class="qr-card">
+    <h2 id="qrTitle" data-i="qrTitle"></h2>
+    <div id="qrCode" class="qr-code"></div>
+    <p class="qr-note" data-i="qrNote"></p>
+    <button id="qrClose" class="solid" type="button" data-i="close"></button>
+  </div>
+</div>
 <button id="jump" class="jump" type="button" tabindex="-1"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"/></svg><span class="lbl" data-i="toTop"></span></button>
 <p id="toast" class="toast" role="alert" hidden></p>
+<script src="/qrcode.js"></script>
 <script type="module" src="/app.js"></script>
 </body>
 </html>
