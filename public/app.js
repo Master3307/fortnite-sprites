@@ -75,10 +75,9 @@ const inTab = s => tab === 'all' || (tab === 'returning') === !!s.returning;
 
 const metaOf = s => {
   const date = s.release ? new Date(s.release).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB', { day: '2-digit', month: '2-digit' }) : '';
-  return [s.gg ? `#${s.gg}` : '', s.rarity ? t('rarity')[s.rarity] : '', s.cost ? `${t('cost')} ${s.cost}` : '', s.returning ? t('returning') : '', date ? `${t('from')} ${date}` : ''].filter(Boolean).join(' · ');
+  return [s.number ? `#${String(s.number).padStart(3, '0')}` : '', s.rarity ? t('rarity')[s.rarity] : '', s.cost ? `${t('cost')} ${s.cost}` : '', s.returning ? t('returning') : '', date ? `${t('from')} ${date}` : ''].filter(Boolean).join(' · ');
 };
 const howOf = s => s.how ? `<p class="how"><b>${t('how')}:</b> ${esc(s.how[lang])}</p>` : '';
-const tagOf = (s, v) => s.vgg?.[v] ? `<em class="tag">#${s.vgg[v]}</em>` : '';
 
 function pic(sp, v) {
   const src = D.icons[`${sp.id}:${v}`];
@@ -146,7 +145,7 @@ function sprite(s) {
     </div>
     ${s.variants.map(v => {
       const key = `${s.id}:${v}`, all = players.every(p => has(key, p)), vl = t('v')[v] || v;
-      return `<div class="row ${all ? 'all' : ''}"><div class="vname">${pic(s, v)}<span>${esc(vl)}</span>${tagOf(s, v)}</div>${players.map(p =>
+      return `<div class="row ${all ? 'all' : ''}"><div class="vname">${pic(s, v)}<span>${esc(vl)}</span></div>${players.map(p =>
         `<label class="cell"><input type="checkbox" data-key="${key}" data-p="${esc(p)}" ${has(key, p) ? 'checked' : ''} aria-label="${esc(`${p}: ${name} – ${vl}`)}"></label>`).join('')}</div>`;
     }).join('')}
   </section>`;
@@ -162,7 +161,7 @@ function gridSprite(s) {
     <p class="ability">${esc(s.ability[lang])}</p>${howOf(s)}
     <div class="tiles">${s.variants.map(v => {
       const key = `${s.id}:${v}`, all = players.every(p => has(key, p)), vl = t('v')[v] || v;
-      return `<div class="tile ${all ? 'all' : ''}">${pic(s, v)}<div class="tl" title="${esc(vl)}">${esc(vl)}${tagOf(s, v)}</div><div class="marks">${players.map((p, i) =>
+      return `<div class="tile ${all ? 'all' : ''}">${pic(s, v)}<div class="tl" title="${esc(vl)}">${esc(vl)}</div><div class="marks">${players.map((p, i) =>
         `<label class="mark" style="--c:${COLORS[i]}"><input type="checkbox" data-key="${key}" data-p="${esc(p)}" ${has(key, p) ? 'checked' : ''} aria-label="${esc(`${p}: ${name} – ${vl}`)}"><span aria-hidden="true">${esc(p[0].toUpperCase())}</span></label>`).join('')}</div></div>`;
     }).join('')}</div>
   </section>`;

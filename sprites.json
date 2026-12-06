@@ -20,13 +20,9 @@
         "de": "Auf Höchststufe kannst du als Infinite zwei Gegenstände der Seltenheit Infinite ausrüsten."
       },
       "nameDe": "Fin",
-      "gg": 354,
       "how": {
         "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
         "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
-      },
-      "vgg": {
-        "infinite": 355
       }
     },
     {
@@ -45,17 +41,13 @@
         "de": "Verkürzt alle Abklingzeiten und Aufladezeiten; mehr mit jeder Stufe."
       },
       "nameDe": "Nox",
-      "gg": 345,
       "rarity": "legendary",
       "cost": 100,
       "how": {
         "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
         "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
       },
-      "vgg": {
-        "infinite": 346,
-        "outoftime": 358
-      }
+      "number": 70
     },
     {
       "id": "stitchup",
@@ -75,7 +67,8 @@
       "how": {
         "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
         "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
-      }
+      },
+      "number": 72
     },
     {
       "id": "fixem",
@@ -112,13 +105,13 @@
         "de": "Bleibst du ein paar Sekunden in der Hocke, wirst du getarnt; die Dauer steigt mit jeder Stufe."
       },
       "nameDe": "Dirk",
-      "gg": 340,
       "rarity": "legendary",
       "cost": 1750,
       "how": {
         "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
         "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
-      }
+      },
+      "number": 78
     },
     {
       "id": "maddival",
@@ -135,13 +128,13 @@
         "de": "Bricht dein Schild, erscheint eine Schildblase Jr.; die Dauer steigt mit jeder Stufe."
       },
       "nameDe": "Maddival",
-      "gg": 342,
       "rarity": "epic",
       "cost": 1500,
       "how": {
         "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
         "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
-      }
+      },
+      "number": 75
     },
     {
       "id": "specks",
@@ -158,13 +151,13 @@
         "de": "Gibt einen Teil der Geister-EP, die du verdienst, an die Geister in deinem Inventar weiter."
       },
       "nameDe": "Specks",
-      "gg": 348,
       "rarity": "rare",
       "cost": 1250,
       "how": {
         "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
         "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
-      }
+      },
+      "number": 71
     },
     {
       "id": "burdie",
@@ -181,13 +174,13 @@
         "de": "Verbündete in der Nähe bekommen einen Teil jeder Heilung ab, wenn du einen Heil-Verbrauchsgegenstand benutzt."
       },
       "nameDe": "Burdie",
-      "gg": 352,
       "rarity": "epic",
       "cost": 1500,
       "how": {
         "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
         "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
-      }
+      },
+      "number": 74
     },
     {
       "id": "durrry",
@@ -204,7 +197,6 @@
         "de": "Chance, in Behältern Essen zu finden; Essen heilt stärker."
       },
       "nameDe": "Durrry",
-      "gg": 359,
       "rarity": "epic",
       "how": {
         "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
@@ -226,7 +218,6 @@
         "de": "Gibt bei jedem Stufenaufstieg Munition; auf Höchststufe bei jedem Ausschalten."
       },
       "nameDe": "Cammo",
-      "gg": 357,
       "rarity": "legendary",
       "cost": 1750,
       "how": {
@@ -259,9 +250,6 @@
       "how": {
         "de": "Läuft frei herum: Geistertruhen (Seen, Flüsse, Küsten und Strände)",
         "en": "Roams free: Sprite chests (lakes, rivers, coasts and beaches)"
-      },
-      "vgg": {
-        "quack": 84
       }
     },
     {
@@ -287,7 +275,8 @@
       "how": {
         "de": "Läuft frei herum: Geistertruhen (nachts frei unterwegs — tagsüber gar nicht)",
         "en": "Roams free: Sprite chests (out and about at night, never during the day)"
-      }
+      },
+      "number": 5
     },
     {
       "id": "peely",
@@ -308,7 +297,6 @@
       },
       "nameDe": "Banane",
       "returning": true,
-      "gg": 156,
       "rarity": "legendary",
       "how": {
         "de": "Nur aus Behältern: Geistertruhen, Angelstellen, Tausch (kein garantierter Fundort)",
