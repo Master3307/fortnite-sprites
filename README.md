@@ -51,3 +51,7 @@ The **QR login** button (top right) shows one permanent QR code for the group. W
 ## People menu
 
 Members open **People** in the header: hide people in this browser, or (with the pencil, **Add person** and **Trash**) add, edit and rename people, pick colours and labels, and move people to the trash. Changes are saved to the active people file (`data/people.json`, or `data/people-temp.json` while that exists) with a `.bak` and a dated copy. Renaming moves all ticks to the new name (a `state.json.before-rename-*` copy is kept first). Removed people go to the trash with their colour and labels; their ticks are never deleted, the trash cannot be emptied, and **Restore** brings everything back. Visitors cannot change people.
+
+## Activity
+
+Members see small toasts for what others do (sign-ins and sign-outs, ticks, label/name/colour changes, removed or restored people) and an **Activity** log window (icon in the header, key `a`). A burst of ticks by one person is one toast with a count; your own actions never toast you. Visitors get neither. The log lives in `data/activity.json` and entries older than 7 days are deleted automatically. The server only knows roles, so entries say "a member" or "a visitor", not who.

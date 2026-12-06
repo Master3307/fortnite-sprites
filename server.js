@@ -125,7 +125,7 @@ function changePeople(b) { // returns {} or { error, code }
   const fail = (error, code = 400) => ({ error, code });
   const name = typeof b.name === 'string' ? b.name.trim() : '';
   const snap = structuredClone(people), low = x => x.toLowerCase();
-  let moved = null;
+  let moved = null; const notes = [];
   const inTrash = people.trash.findIndex(x => x.name === name);
   if (b.action === 'add') {
     if (!NAME_OK.test(name)) return fail('bad_name');
@@ -137,6 +137,7 @@ function changePeople(b) { // returns {} or { error, code }
     people.players.push(name);
     if (b.color) people.colors[name] = b.color.toLowerCase();
     if (tags.length) people.tags[name] = tags;
+    notes.push({ kind: 'person_add', name });
   } else if (b.action === 'edit') {
     if (!people.players.includes(name)) return fail('not_found', 404);
     // validate everything first, then change: a refused request must leave nothing half-done
@@ -153,17 +154,22 @@ function changePeople(b) { // returns {} or { error, code }
     }
     if ('color' in b) { if (b.color == null) delete people.colors[to]; else people.colors[to] = b.color.toLowerCase(); }
     if (tags) { if (tags.length) people.tags[to] = tags; else delete people.tags[to]; }
+    if (moved) notes.push({ kind: 'person_rename', from: name, to });
+    if ('color' in b && (b.color?.toLowerCase() ?? null) !== (snap.colors[name] ?? null)) notes.push({ kind: 'person_color', name: to });
+    if (tags) { const old = snap.tags[name] || []; if (JSON.stringify(old) !== JSON.stringify(tags)) notes.push({ kind: 'person_tags', name: to, added: tags.filter(x => !old.includes(x)), removed: old.filter(x => !tags.includes(x)) }); }
   } else if (b.action === 'remove') {
     if (b.confirm !== true) return fail('confirm_required');
     if (!people.players.includes(name)) return fail('not_found', 404);
     if (people.players.length === 1) return fail('last_player');
     people.trash.push({ name, color: catalog.colors[name], tags: people.tags[name] || [], removedAt: new Date().toISOString() });
     people.players = people.players.filter(x => x !== name); delete people.colors[name]; delete people.tags[name];
+    notes.push({ kind: 'person_remove', name });
   } else if (b.action === 'restore') {
     if (inTrash < 0) return fail('not_found', 404);
     if (people.players.length >= MAX_PLAYERS) return fail('full');
     const [e] = people.trash.splice(inTrash, 1);
     people.players.push(e.name); if (HEX.test(e.color)) people.colors[e.name] = e.color; if (e.tags?.length) people.tags[e.name] = e.tags;
+    notes.push({ kind: 'person_restore', name: e.name });
   } else return fail('bad_request');
   const haveSnap = moved ? { ...state.have } : null;
   try {
@@ -178,7 +184,7 @@ function changePeople(b) { // returns {} or { error, code }
     if (moved) { state.have = haveSnap; state.rev++; try { persist(); } catch (e2) { console.error('could not undo the rename in state.json:', e2.message); } }
     buildCatalog(); return fail('save_failed', 500);
   }
-  buildCatalog(); return {};
+  buildCatalog(); return { notes };
 }
 
 // ---- state ----
@@ -218,10 +224,31 @@ const shownState = () => ({ ...state, have: Object.fromEntries(Object.entries(st
 }
 
 const clients = new Set();
-function broadcast(event) {
+function broadcast(event, membersOnly = false) { // the activity feed names people and labels, so visitors never get it
   const msg = `data: ${JSON.stringify(event)}\n\n`;
-  for (const res of clients) res.write(msg);
+  for (const res of clients) if (!membersOnly || res.role === 'member') res.write(msg);
 }
+
+// ---- activity log: who signed in or out, ticks, people changes. Shown to members live and in a window; entries older than 7 days are deleted.
+const activityFile = join(DATA, 'activity.json'), ACT_MS = 7 * 86400000, ACT_MAX = 5000;
+let activity = [];
+try { activity = JSON.parse(readFileSync(activityFile, 'utf8')); if (!Array.isArray(activity)) activity = []; } catch { activity = []; }
+let actSeq = activity.reduce((m, e) => Math.max(m, e.id || 0), 0), actTimer = null;
+function pruneActivity() { const from = Date.now() - ACT_MS; activity = activity.filter(e => e.ts > from).slice(-ACT_MAX); }
+function flushActivity() {
+  actTimer = null;
+  try { const tmp = activityFile + '.tmp'; writeFileSync(tmp, JSON.stringify(activity)); renameSync(tmp, activityFile); } catch (e) { console.error('saving activity failed:', e.message); }
+}
+function note(kind, data = {}, by = '') {
+  try {
+    const e = { id: ++actSeq, ts: Date.now(), kind, ...data, by };
+    activity.push(e); pruneActivity();
+    actTimer ||= setTimeout(flushActivity, 500);
+    broadcast({ type: 'activity', e }, true);
+  } catch (err) { console.error('activity failed:', err.message); } // the log must never break the action itself
+}
+pruneActivity(); setInterval(() => { pruneActivity(); flushActivity(); }, 3600000).unref();
+const cidOf = req => String(req.headers['x-cid'] || '').slice(0, 40);
 setInterval(() => { for (const res of clients) res.write(': ping\n\n'); }, 25000).unref();
 
 // ---- icons: public/icons/<sprite>__<variant>.webp ----
@@ -280,9 +307,11 @@ const server = http.createServer(async (req, res) => {
       const same = (a, b) => timingSafeEqual(sha(a), sha(b));
       const role = typeof password !== 'string' ? null : same(password, PASSWORD) ? 'member' : VISITOR_PASSWORD && same(password, VISITOR_PASSWORD) ? 'visitor' : null;
       if (!role) { fails.get(ip).push(Date.now()); return json(res, 401, { error: 'wrong_password' }); }
+      note('login', { role }, cidOf(req));
       return json(res, 200, { ok: true, role }, { 'set-cookie': sessionCookie(req, role) });
     }
     if (p === '/api/logout' && req.method === 'POST') {
+      const was = authed(req); if (was) note('logout', { role: was }, cidOf(req));
       return json(res, 200, { ok: true }, { 'set-cookie': 'sprite_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0' });
     }
     if (p.startsWith('/api/')) {
@@ -295,18 +324,21 @@ const server = http.createServer(async (req, res) => {
       // visitors get no labels; the server never sends them
       if (p === '/api/data' && req.method === 'GET') return json(res, 200, { role, catalog: role === 'member' ? catalog : { ...catalog, tags: {} }, ...(role === 'member' ? { trash: people.trash } : {}), icons: iconList(), state: shownState() });
 
+      if (p === '/api/activity' && req.method === 'GET') return role === 'member' ? json(res, 200, { activity }) : json(res, 403, { error: 'members_only' });
+
       if (p === '/api/people' && req.method === 'POST') {
         if (role !== 'member') return json(res, 403, { error: 'read_only' });
         const r = changePeople(await readBody(req));
         if (r.error) return json(res, r.code, { error: r.error });
         broadcast({ type: 'people' });
+        for (const n of r.notes) note(n.kind, n, cidOf(req));
         return json(res, 200, { ok: true });
       }
 
       if (p === '/api/events' && req.method === 'GET') {
         res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive', 'x-accel-buffering': 'no' });
         res.write(': hi\n\n');
-        clients.add(res);
+        res.role = role; clients.add(res);
         req.on('close', () => clients.delete(res));
         return;
       }
@@ -325,6 +357,7 @@ const server = http.createServer(async (req, res) => {
           return json(res, 500, { error: 'save_failed' });
         }
         broadcast({ type: 'have', key, player, value, rev: state.rev });
+        note('tick', { key, player, value }, cidOf(req));
         return json(res, 200, { ok: true, rev: state.rev });
       }
 

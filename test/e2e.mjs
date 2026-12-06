@@ -275,6 +275,7 @@ ok('no picture is shown while still loading', await ev(`[...document.querySelect
   const pw = (await (await api('/api/qr', {}, ck)).json()).password;
   ok('QR data is the password', pw === 'testpw'); }
 await ev(`window.scrollTo(0, 0); document.querySelector('#qrBtn').click(); 1`); await sleep(700);
+ok('the footer note cannot be selected', await ev(`(() => { const f = document.querySelector('.foot'); getSelection().selectAllChildren(f); const s = getSelection().toString(); getSelection().removeAllRanges(); return getComputedStyle(f).userSelect === 'none' && s === ''; })()`));
 ok('the QR code is not set to unselectable', await ev(`getComputedStyle(document.querySelector('#qrCode')).userSelect !== 'none'`));
 ok('QR dialog shows the code as a PNG picture (so right-click copy works)', await ev(`(() => { const i = document.querySelector('#qr:not([hidden]) #qrCode img'); return !!i && i.src.startsWith('data:image/png') && i.naturalWidth > 200; })()`));
 { const r = JSON.parse(await ev(`(() => { const b = document.querySelector('#qrCode').getBoundingClientRect(); return JSON.stringify({ x: b.x, y: b.y, width: b.width, height: b.height }); })()`));
@@ -496,6 +497,12 @@ ok('info shown: id, rarity, how', true);
   ok('API remove: the last person cannot be removed', (await people(mc, { action: 'remove', name: 'Anna', confirm: true })).error === 'last_player');
   await people(mc, { action: 'restore', name: 'BEN' }); // two people for the page part, Cy stays in the trash
 
+  const acts = await fetch(M + '/api/activity', { headers: { cookie: mc } }).then(r => r.json()).then(j => j.activity);
+  const kinds = k => acts.filter(e => e.kind === k);
+  ok('activity log: logins by role, ticks, and every people change are recorded', kinds('login').some(e => e.role === 'member') && kinds('login').some(e => e.role === 'visitor') && kinds('tick').length >= 3 && kinds('person_add').some(e => e.name === 'Cy') && kinds('person_rename').some(e => e.from === 'Ann' && e.to === 'Anna') && kinds('person_remove').some(e => e.name === 'Anna') && kinds('person_restore').some(e => e.name === 'Anna'));
+  ok('activity log: label changes say what was removed, colour changes are noted', kinds('person_tags').some(e => e.name === 'Cy' && e.removed.length === 2 && e.added.length === 0) && kinds('person_color').some(e => e.name === 'Cy'));
+  ok('activity log: refused requests leave no entry, ids only grow', !kinds('person_add').some(e => e.name === 'cy' || e.name === 'a|b') && acts.every((e, i) => i === 0 || e.id > acts[i - 1].id));
+  ok('activity log: members only', (await fetch(M + '/api/activity', { headers: { cookie: vc } })).status === 403 && (await fetch(M + '/api/activity')).status === 401);
   // the same through the page
   await send('Emulation.setDeviceMetricsOverride', { width: 1100, height: 800, deviceScaleFactor: 1, mobile: false });
   await send('Page.navigate', { url: M + '/' }); await sleep(1500);
@@ -553,7 +560,49 @@ ok('info shown: id, rarity, how', true);
   ok('restoring brings back the column and the progress', await ev(`[...document.querySelectorAll('.cols .pl b')].some(b => b.textContent === 'Dee Two') && document.querySelectorAll('#trList .tr-row').length === 1`) && (await data()).state.have['fin:normal|Dee Two'] === true);
   await kd('Escape'); ok('Escape closes the trash first, the menu stays', await ev(`document.querySelector('#tr').hidden && !document.querySelector('#ppl').hidden`));
   await kd('Escape');
+  // changes made elsewhere reach every open page live, with a slide-in for what is new
+  const events = async cookie => { const got = []; const ac = new AbortController(); const res = await fetch(M + '/api/events', { headers: { cookie }, signal: ac.signal }); (async () => { try { for await (const c of res.body) got.push(Buffer.from(c).toString()); } catch {} })(); return { got, stop: () => ac.abort() }; };
+  const vcookie = await login('vv'), evM = await events(mc), evV = await events(vcookie); await sleep(300);
+  await people(mc, { action: 'add', name: 'Live Guy', color: '#ff8a6b', tags: ['Fresh'] });
+  ok('every connected client (member and visitor) gets a "people" event', await (async () => { await sleep(500); return evM.got.join('').includes('"type":"people"') && evV.got.join('').includes('"type":"people"'); })());
+  ok('activity feed: only members get "activity" events, visitors never', evM.got.join('').includes('"type":"activity"') && !evV.got.join('').includes('"type":"activity"'));
+  ok('an open page shows the new person live, without reload, and animates the new column', await waitFor(`document.querySelectorAll('.cols .pl').length === 4 && !!document.querySelector('.cols .pl.fresh')`, 4000));
+  ok('the new person has the colour and the label', await ev(`(() => { const p = [...document.querySelectorAll('.cols .pl')].find(x => x.textContent.includes('Live Guy')); return !!p && getComputedStyle(p.querySelector('b')).color === 'rgb(255, 138, 107)' && p.querySelector('.tags em').textContent === 'Fresh'; })()`));
+  await ev(`document.querySelector('.cols .pl.fresh') && 1`); await sleep(700);
+  ok('a small toast announces the change made elsewhere', await ev(`[...document.querySelectorAll('#feed .fx')].some(f => f.textContent.includes('Live Guy'))`));
+  await ev(`document.querySelector('#board input[data-key][data-p="Anna"]:not(:checked)').click(); 1`); await sleep(600);
+  ok('my own change does not toast me', await ev(`![...document.querySelectorAll('#feed .fx')].some(f => f.textContent.startsWith('Anna:'))`));
+  await ev(`document.activeElement.blur(); 1`); await kd('a'); await sleep(300);
+  ok('"a" opens the activity log: newest first, with my own action marked and the people changes', await ev(`!document.querySelector('#act').hidden && document.querySelectorAll('#actList .act-row').length > 5 && document.querySelector('#actList .act-row').textContent.includes('Anna') && [...document.querySelectorAll('#actList .act-row')].some(r => r.textContent.includes('Live Guy')) && [...document.querySelectorAll('#actList .act-row')].some(r => r.textContent.includes('(you)')) && document.querySelector('#actList').textContent.includes('Dee')`));
+  ok('the log window says entries are deleted after 7 days', await ev(`document.querySelector('#act .qr-note').textContent.includes('7 days')`));
+  await people(mc, { action: 'edit', name: 'Live Guy', tags: ['Fresh', 'Brand new'] }); await sleep(600);
+  ok('a new event appears at the top of the open log live', await ev(`document.querySelector('#actList .act-row').textContent.includes('Brand new')`));
+  await kd('Escape'); ok('Escape closes the log', await ev(`document.querySelector('#act').hidden`));
+  await people(mc, { action: 'edit', name: 'Live Guy', color: '#4da3ff', tags: ['Fresh', 'Second'] });
+  ok('colour and label changes made elsewhere appear live and animate', await waitFor(`(() => { const p = [...document.querySelectorAll('.cols .pl')].find(x => x.textContent.includes('Live Guy')); return !!p && p.classList.contains('fresh') && p.querySelectorAll('.tags em').length === 2 && getComputedStyle(p.querySelector('b')).color === 'rgb(77, 163, 255)'; })()`, 4000));
+  await people(mc, { action: 'edit', name: 'Live Guy', newName: 'Live Gal' });
+  ok('a rename made elsewhere appears live', await waitFor(`[...document.querySelectorAll('.cols .pl b')].some(b => b.textContent === 'Live Gal') && ![...document.querySelectorAll('.cols .pl b')].some(b => b.textContent === 'Live Guy')`, 4000));
+  await people(mc, { action: 'remove', name: 'Live Gal', confirm: true });
+  ok('a removal made elsewhere appears live', await waitFor(`document.querySelectorAll('.cols .pl').length === 3`, 4000));
+  evM.stop(); evV.stop();
   await send('Emulation.clearDeviceMetricsOverride'); srv.kill(); }
+
+// ---- activity log: entries older than 7 days are deleted, the rest is kept across restarts
+{ const { mkdirSync } = await import('node:fs'); const dir = join(TMP, 'act'); mkdirSync(dir);
+  writeFileSync(join(dir, 'people.json'), JSON.stringify({ players: ['Ann'] }));
+  const now = Date.now(); writeFileSync(join(dir, 'activity.json'), JSON.stringify([{ id: 1, ts: now - 8 * 86400000, kind: 'login', role: 'member', by: '' }, { id: 2, ts: now - 6 * 86400000, kind: 'login', role: 'visitor', by: '' }]));
+  const run = async () => { const p = spawn('node', ['server.js'], { cwd: APP, env: { ...process.env, SPRITES_PASSWORD: 'ac', PORT: '3991', DATA_DIR: dir }, stdio: 'ignore' }); process.on('exit', () => p.kill()); await sleep(1200); return p; };
+  let p = await run(); const L = 'http://127.0.0.1:3991';
+  const c = (await fetch(L + '/api/login', { method: 'POST', headers: { 'content-type': 'application/json', 'x-cid': 'abc' }, body: JSON.stringify({ password: 'ac' }) })).headers.get('set-cookie').split(';')[0];
+  await fetch(L + '/api/logout', { method: 'POST', headers: { cookie: c, 'x-cid': 'abc' } });
+  const get = () => fetch(L + '/api/activity', { headers: { cookie: c } }).then(r => r.json()).then(j => j.activity);
+  let a = await get();
+  ok('activity log: an entry older than 7 days is gone, a 6 day old one stays', !a.some(e => e.id === 1) && a.some(e => e.id === 2));
+  ok('activity log: login and logout are recorded with the tab that did it', a.some(e => e.kind === 'login' && e.role === 'member' && e.by === 'abc') && a.some(e => e.kind === 'logout' && e.role === 'member' && e.by === 'abc'));
+  await sleep(900); p.kill(); await sleep(400);
+  p = await run(); const c2 = (await fetch(L + '/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: 'ac' }) })).headers.get('set-cookie').split(';')[0];
+  a = await fetch(L + '/api/activity', { headers: { cookie: c2 } }).then(r => r.json()).then(j => j.activity);
+  ok('activity log: survives a restart', a.some(e => e.kind === 'logout') && a.some(e => e.id === 2)); p.kill(); }
 
 // ---- everyone has every sprite: bar and one-time celebration
 { const { mkdirSync } = await import('node:fs'); const dir = join(TMP, 'done'); mkdirSync(dir);
