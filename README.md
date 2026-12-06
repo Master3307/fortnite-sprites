@@ -1,17 +1,53 @@
-# Infinite Sprite Tracker
+<p align="center"><img src="pages/assets/og-image.png" alt="Infinite Sprite Tracker" width="640"></p>
 
-Shared tracker for the Fortnite Infinite Sprites ("Geister" in German). Three players (Master, evilhan, Justus) tick which Sprite variants they own. Changes sync live to everyone, behind one shared password. UI in German and English; Sprites show both names (e.g. Banane / Peeky Peely).
+<h1 align="center">Infinite Sprite Tracker</h1>
 
-No runtime dependencies, just Node >= 22 and pnpm.
+<p align="center"><b>Tick every Fortnite Infinite Sprite you and your friends own.</b><br>
+Free, open source, no dependencies. German and English.</p>
 
-## Run
+<p align="center"><a href="https://sprites.master3307.org"><b>Open the app</b></a> · <a href="#self-hosting">Self-host it</a> · <a href="#features">Features</a></p>
+
+Sprites are called "Geister" in the German game; the app shows both names (e.g. Banane / Peeky Peely). Unofficial fan tool, not affiliated with Epic Games. Fortnite and Infinite Sprites are trademarks of Epic Games.
+
+## Two ways to use it
+
+| | **Public version** | **Your own server** |
+|---|---|---|
+| Where | [sprites.master3307.org](https://sprites.master3307.org) | you host it (below) |
+| Login | none | one shared password (plus an optional read-only one) |
+| Data | in your browser only (localStorage), with backup export/import | on the server, shared by everyone, live sync |
+| Good for | trying it, tracking for yourself | a group of friends on one shared list |
+
+## Self-hosting
+
+Pick the easiest one for you.
+
+**1. Docker (recommended)**
 
 ```sh
-cp .env.example .env     # then set SPRITES_PASSWORD
-pnpm start               # or: pnpm dev (restarts on file changes)
+git clone https://github.com/Master3307/fortnite-sprites && cd fortnite-sprites
+# set your password in docker-compose.yml (SPRITES_PASSWORD), then:
+docker compose up -d
 ```
 
-Open http://127.0.0.1:3000. Settings in `.env`:
+Open http://localhost:3000. Your players, ticks and backups live in the `sprites-data` volume. On first start the player list is created from `data/people.example.json`; add and rename people in the app (People menu).
+
+**2. Node (>= 22, nothing to install)**
+
+```sh
+git clone https://github.com/Master3307/fortnite-sprites && cd fortnite-sprites
+cp .env.example .env                              # set SPRITES_PASSWORD
+cp data/people.example.json data/people.json      # your players (edit later in the app)
+node --env-file=.env server.js                    # or: pnpm start
+```
+
+**3. Static, no server at all.** Copy the `docs/` folder to any static host (GitHub Pages, Netlify, nginx). It is the public version: login-free, data stays per browser.
+
+**Going online:** put the server behind HTTPS (Caddy, nginx or a Cloudflare Tunnel) and set `TRUST_PROXY=1`. Back up the data folder (or the Docker volume).
+
+**Sprite pictures** are Epic's art and are not in this repo. Without them the app shows coloured letters. Drop your own files into `public/icons/` as `<sprite>__<variant>.webp` (e.g. `nox__outoftime.webp`). To show them on a separately hosted public build, list that site in `SPRITES_ART_ORIGINS`.
+
+### Settings
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -22,11 +58,13 @@ Open http://127.0.0.1:3000. Settings in `.env`:
 | `TRUST_PROXY` | `0` | set `1` behind an HTTPS reverse proxy (Secure cookie, client IP for login rate limit) |
 | `SPRITES_ART_ORIGINS` | unset | comma list of sites (e.g. `https://sprites.master3307.org`) that may load the icons from this server |
 
-Put it behind Caddy/nginx/Cloudflare Tunnel for HTTPS before exposing it to the internet.
+## Features
 
-## QR login
-
-The **QR login** button (top right) shows one permanent QR code for the group. With a visitor password set, a Members / Visitors switch in the dialog shows the visitor code too (visitors themselves never see the button). It holds `/#pw=<password>`. The part after `#` never reaches the server or its logs; the page logs in with it through the normal login and removes it from the address bar. The code never expires and contains the real password, so share it only with the group. Changing `SPRITES_PASSWORD` makes old codes stop working. `public/qrcode.js` is the MIT-licensed [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4, unchanged.
+- Grid and list views, search, filters, tabs for new and returning Sprites, progress per player, a celebration when everyone has everything.
+- Live sync for everyone (server version), with toasts and a 7-day activity log.
+- Add, edit, rename and remove people with colours and labels; removed people go to a trash and their ticks are never deleted.
+- Works on phones (tap sizes, share sheet), and fully with the keyboard.
+- QR login for the group (server version), rate limiting, atomic saves with daily backups.
 
 ## Data
 
@@ -35,9 +73,9 @@ The **QR login** button (top right) shows one permanent QR code for the group. W
 - `data/state.json`: who has what (gitignored). Every save also keeps `state.json.bak` (the previous write) and one dated copy per day, `state.json.YYYY-MM-DD`, for the last 14 days. `data/secret` signs sessions. Back the folder up.
 - `public/icons/<sprite>__<variant>.webp`: variant icons, e.g. `nox__outoftime.webp`. Missing icons fall back to a colored letter. The shipped icons were fetched from mcdev.tv for personal use; they are Epic's art and are **not committed** (gitignored). Drop your own files in with the same names.
 
-## Tests
+## QR login
 
-`pnpm test` runs an end-to-end check in headless Chromium (needs `chromium`, and ImageMagick's `magick` for one pixel check). It starts its own server on port 3998 with a temporary `DATA_DIR`, so it never touches your real data.
+The **QR login** button (top right) shows one permanent QR code for the group. With a visitor password set, a Members / Visitors switch in the dialog shows the visitor code too (visitors themselves never see the button). It holds `/#pw=<password>`. The part after `#` never reaches the server or its logs; the page logs in with it through the normal login and removes it from the address bar. The code never expires and contains the real password, so share it only with the group. Changing `SPRITES_PASSWORD` makes old codes stop working. `public/qrcode.js` is the MIT-licensed [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4, unchanged.
 
 ## Notes
 
@@ -65,11 +103,12 @@ On phones the QR window's image button is **Share** (the system share sheet gets
 
 ## Public version (GitHub Pages)
 
-`docs/` is a serverless build of the same app, published at https://sprites.master3307.org. No login: it keeps your players and ticks in the browser's localStorage (with backup export/import). Build it with `node pages/build.mjs` and commit `docs/`; `node pages/build.mjs --check` fails if `docs/` is stale. Pages serves the `docs/` folder of `master`.
+`docs/` is the serverless build, published at https://sprites.master3307.org. Build it with `node pages/build.mjs` and commit `docs/`; `node pages/build.mjs --check` fails if `docs/` is stale. Pages serves the `docs/` folder of `master`.
 
-## Self-hosting
+## Tests
 
-Two ways:
+`pnpm test` runs an end-to-end check in headless Chromium (needs `chromium`, and ImageMagick's `magick` and `zbarimg` for a few checks). It starts its own servers with temporary data folders, so it never touches your real data.
 
-- **Static, no server:** copy the `docs/` folder to any static host (Pages, Netlify, nginx). Data stays per browser.
-- **Shared with friends (live sync, password):** run the Node server as described under [Run](#run), ideally behind HTTPS.
+## License and credits
+
+`public/qrcode.js` is the MIT-licensed [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4, unchanged. Variants and German names follow mcdev.tv (Infinite Season 1).

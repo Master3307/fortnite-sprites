@@ -1,0 +1,12 @@
+# docker compose up -d   (then open http://localhost:3000)
+services:
+  sprites:
+    build: .
+    restart: unless-stopped
+    ports: ["3000:3000"]
+    environment:
+      SPRITES_PASSWORD: change-me   # set your own
+      # TRUST_PROXY: "1"            # when behind an HTTPS reverse proxy
+    volumes: ["sprites-data:/data"]   # ticks, players, backups
+volumes:
+  sprites-data:
