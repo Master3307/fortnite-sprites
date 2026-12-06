@@ -155,6 +155,7 @@ const server = http.createServer(async (req, res) => {
       return json(res, 404, { error: 'not_found' });
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+    if (p.startsWith('/icons/') && !authed(req)) { res.writeHead(401); return res.end(); } // third-party art: members only
     return serveStatic(req, res, p);
   } catch (e) {
     if (!res.headersSent) json(res, 400, { error: 'bad_request' }); else res.end();
