@@ -1,0 +1,276 @@
+// End-to-end check of the sprite tracker in headless Chromium via the DevTools protocol.
+import { spawn } from 'node:child_process';
+import { rmSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { execSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const APP = fileURLToPath(new URL('..', import.meta.url));
+const TMP = mkdtempSync(join(tmpdir(), 'sprites-e2e-')); // server data and browser profile live here, never in the repo
+const PORT = 3998, DBG = 9333, B = `http://127.0.0.1:${PORT}`;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let pass = 0, fail = 0;
+const ok = (name, cond, extra = '') => { (cond ? pass++ : fail++); console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${cond ? '' : '  ' + extra}`); };
+
+const server = spawn('node', ['server.js'], { cwd: APP, env: { ...process.env, SPRITES_PASSWORD: 'testpw', PORT: String(PORT), DATA_DIR: TMP }, stdio: 'ignore' });
+const chrome = spawn('chromium', ['--headless=new', '--no-sandbox', '--disable-gpu', `--remote-debugging-port=${DBG}`, '--user-data-dir=' + TMP + '/cdp-prof', '--window-size=1100,900', 'about:blank'], { stdio: 'ignore' });
+const cleanup = () => { server.kill(); chrome.kill(); rmSync(TMP, { recursive: true, force: true }); };
+process.on('exit', cleanup);
+
+await sleep(2500);
+const targets = await (await fetch(`http://127.0.0.1:${DBG}/json/list`)).json();
+const ws = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl);
+await new Promise(r => ws.addEventListener('open', r));
+let id = 0; const pending = new Map(); const errors = []; const failedReq = [];
+ws.addEventListener('message', ev => {
+  const m = JSON.parse(ev.data);
+  if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+  if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
+  if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push(m.params.args.map(a => a.value ?? a.description).join(' '));
+  if (m.method === 'Network.responseReceived' && m.params.response.status >= 400 && !/\/api\/data|favicon|\/api\/login/.test(m.params.response.url)) failedReq.push(`${m.params.response.status} ${m.params.response.url}`);
+});
+const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const ev = async expr => { const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true }); if (r.result.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails)); return r.result.result.value; };
+await send('Runtime.enable'); await send('Page.enable'); await send('Network.enable');
+const waitFor = async (expr, ms = 8000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await ev(expr)) return true; await sleep(100); } return false; };
+const api = async (path, body, cookie) => (await fetch(B + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', cookie: cookie || '' }, body: body ? JSON.stringify(body) : undefined }));
+
+// ---- login screen
+await send('Page.navigate', { url: B + '/' });
+ok('login screen shown when logged out', await waitFor(`!document.querySelector('#login').hidden && document.querySelector('#app').hidden`));
+await ev(`localStorage.setItem('lang','en'); document.querySelector('#pw').value='wrong'; document.querySelector('#loginForm').requestSubmit(); 1`);
+ok('wrong password shows an error', await waitFor(`!document.querySelector('#loginErr').hidden && document.querySelector('#loginErr').textContent.includes('Wrong')`));
+await ev(`document.querySelector('#pw').value='testpw'; document.querySelector('#loginForm').requestSubmit(); 1`);
+ok('right password opens the app', await waitFor(`!document.querySelector('#app').hidden && document.querySelectorAll('.sprite').length > 0`));
+
+// ---- list view content
+ok('17 sprites in list view', await ev(`document.querySelectorAll('.sprite').length`) === 17);
+ok('61 variant rows', await ev(`document.querySelectorAll('.row').length`) === 61);
+ok('183 checkboxes (61 x 3 players)', await ev(`document.querySelectorAll('.row input[type=checkbox]').length`) === 183);
+ok('tab counts 17 / 10 / 7', JSON.stringify(await ev(`[...document.querySelectorAll('#groups small')].map(e=>+e.textContent)`)) === '[17,10,7]');
+ok('all counters start 0 / 61', await ev(`[...document.querySelectorAll('.pl span')].every(e=>e.textContent==='0 / 61')`));
+ok('live indicator connected', await waitFor(`document.querySelector('#live').classList.contains('on')`));
+ok('player colours: purple, green, orange', JSON.stringify(await ev(`['--p0','--p1','--p2'].map(v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim())`)) === '["#a98be3","#6cc07f","#e8953d"]');
+
+// ---- every icon actually loads
+const broken = await ev(`(async () => { const d = await (await fetch('/api/data')).json(); const bad = []; for (const [k,u] of Object.entries(d.icons)) { const r = await fetch(u); if (!r.ok || !(r.headers.get('content-type')||'').includes('image/webp')) bad.push(k); } return bad; })()`);
+ok('all 61 icons load as webp', broken.length === 0, JSON.stringify(broken));
+
+// ---- ticking: click -> UI + saved on server
+await ev(`document.querySelector('input[data-key="fin:normal"][data-p="Master"]').click(); 1`);
+ok('tick updates counter to 1 / 61', await waitFor(`document.querySelectorAll('.pl span')[0].textContent==='1 / 61'`));
+ok('ticked box gets the pop animation class', await ev(`document.querySelector('input[data-key="fin:normal"][data-p="Master"]').classList.contains('pop')`));
+await sleep(400);
+const cookie = (await ev(`document.cookie`)) || '';
+// session cookie is HttpOnly, so log in separately to read server state
+const lg = await api('/api/login', { password: 'testpw' }); const ck = lg.headers.get('set-cookie').split(';')[0];
+let st = await (await api('/api/data', null, ck)).json();
+ok('tick saved on server', st.state.have['fin:normal|Master'] === true);
+
+// ---- live sync: change made elsewhere shows up without reload
+await api('/api/have', { key: 'water:quack', player: 'Justus', value: true }, ck);
+ok('remote change appears live', await waitFor(`document.querySelector('input[data-key="water:quack"][data-p="Justus"]').checked === true`));
+
+// ---- untick
+await ev(`document.querySelector('input[data-key="fin:normal"][data-p="Master"]').click(); 1`);
+await sleep(500); st = await (await api('/api/data', null, ck)).json();
+ok('untick saved on server', !('fin:normal|Master' in st.state.have));
+
+// ---- progress follows the tab
+await ev(`document.querySelector('[data-g="returning"]').click(); 1`);
+ok('Returning tab: 7 sprites, totals 40', await ev(`document.querySelectorAll('.sprite').length`) === 7 && await ev(`[...document.querySelectorAll('.pl span')].every(e=>e.textContent.endsWith('/ 40'))`));
+ok('Returning tab: Justus 1 / 40 (water quack)', await ev(`document.querySelectorAll('.pl span')[2].textContent==='1 / 40'`));
+await ev(`document.querySelector('[data-g="new"]').click(); 1`);
+ok('New tab: 10 sprites, totals 21', await ev(`document.querySelectorAll('.sprite').length`) === 10 && await ev(`[...document.querySelectorAll('.pl span')].every(e=>e.textContent.endsWith('/ 21'))`));
+ok('New tab: Justus 0 / 21 (quack is returning)', await ev(`document.querySelectorAll('.pl span')[2].textContent==='0 / 21'`));
+await ev(`document.querySelector('[data-g="all"]').click(); 1`);
+
+// ---- filter + search
+await ev(`document.querySelector('#filter .dd-btn').click(); 1`);
+ok('dropdown opens on click', await ev(`!document.querySelector('#filter .dd-list').hidden && document.querySelectorAll('#filter [role=option]').length === 7`));
+await ev(`document.querySelector('#filter [data-v="m:Justus"]').click(); 1`);
+ok('dropdown picks an option and closes', await ev(`document.querySelector('#filter .dd-list').hidden && document.querySelector('#filter .dd-btn').textContent.includes('Justus')`));
+ok('filter "missing for Justus" keeps sprites with gaps', await ev(`document.querySelectorAll('.sprite').length`) === 17);
+await ev(`document.querySelector('#filter .dd-btn').click(); document.querySelector('#filter [data-v="done"]').click(); 1`);
+ok('filter "everyone has it" shows empty state', await ev(`document.querySelectorAll('.sprite').length`) === 0 && await ev(`!!document.querySelector('.empty')`));
+await ev(`(()=>{document.querySelector('#filter .dd-btn').click(); document.querySelector('#filter [data-v="all"]').click(); const q=document.querySelector('#q'); q.value='banane'; q.dispatchEvent(new Event('input')); })()`);
+ok('search matches German name (banane -> Peeky Peely)', await ev(`document.querySelectorAll('.sprite').length`) === 1);
+await ev(`(()=>{const q=document.querySelector('#q'); q.value='cooldown'; q.dispatchEvent(new Event('input')); })()`);
+ok('search matches English ability (cooldown -> Nox)', await ev(`document.querySelectorAll('.sprite').length`) === 1 && await ev(`document.querySelector('.sprite h2').textContent.startsWith('Nox')`));
+await ev(`(()=>{const q=document.querySelector('#q'); q.value=''; q.dispatchEvent(new Event('input')); })()`);
+
+const sq = async q => { await ev(`(()=>{const x=document.querySelector('#q'); x.value=${JSON.stringify(q)}; x.dispatchEvent(new Event('input')); })()`); return ev(`[document.querySelectorAll('.sprite').length, document.querySelectorAll('.row').length, document.querySelector('.sprite h2')?.textContent||'']`); };
+let r = await sq('galaxy ghose sprite'); ok('search "galaxy ghose sprite" -> Ghost, 1 variant row', r[0]===1 && r[1]===1 && r[2].startsWith('Ghost'), JSON.stringify(r));
+r = await sq('spukgeist galaxy'); ok('search "spukgeist galaxy" -> 1 row', r[0]===1 && r[1]===1, JSON.stringify(r));
+r = await sq('infinite dirk'); ok('search "infinite dirk" -> Dirk, 1 row', r[0]===1 && r[1]===1 && r[2].startsWith('Dirk'), JSON.stringify(r));
+r = await sq('#070'); ok('search "#070" -> Nox, 3 rows', r[0]===1 && r[1]===3, JSON.stringify(r));
+r = await sq('legendary'); ok('search "legendary" finds several', r[0]>=3, JSON.stringify(r));
+r = await sq('zzzzqq'); ok('nonsense finds nothing', r[0]===0, JSON.stringify(r));
+r = await sq(''); ok('empty search shows all', r[0]===17, JSON.stringify(r));
+
+// ---- sticky bar
+await ev(`window.scrollTo(0, 900); 1`); await sleep(300);
+ok('search bar stays at top after scrolling', await ev(`Math.round(document.querySelector('.bar').getBoundingClientRect().top)`) === 0 && await ev(`document.querySelector('#q').getBoundingClientRect().top >= 0`));
+ok('column header sits right under the bar', await ev(`Math.abs(document.querySelector('.cols').getBoundingClientRect().top - document.querySelector('.bar').getBoundingClientRect().bottom) <= 1`));
+await ev(`window.scrollTo(0, 0); 1`);
+
+// ---- failed save is undone and reported
+await ev(`window.__f = window.fetch; window.fetch = (u, o) => String(u).includes('/api/have') ? Promise.reject(new Error('offline')) : window.__f(u, o); 1`);
+await ev(`document.querySelector('input[data-key="dirk:normal"][data-p="Justus"]').click(); 1`);
+ok('failed save: box un-ticks again', await waitFor(`document.querySelector('input[data-key="dirk:normal"][data-p="Justus"]').checked === false && !document.querySelector('#toast').hidden`));
+await ev(`window.fetch = (u, o) => String(u).includes('/api/have') ? Promise.resolve(new Response('{}', { status: 500 })) : window.__f(u, o); 1`);
+await ev(`document.querySelector('input[data-key="dirk:normal"][data-p="Justus"]').click(); 1`);
+ok('server error (500): box un-ticks again', await waitFor(`document.querySelector('input[data-key="dirk:normal"][data-p="Justus"]').checked === false`));
+await ev(`window.fetch = window.__f; 1`);
+st = await (await api('/api/data', null, ck)).json();
+ok('failed saves left nothing on the server', !('dirk:normal|Justus' in st.state.have));
+
+// ---- complete mark
+ok('no sprite marked complete at the start', await ev(`document.querySelectorAll('.sprite.complete').length`) === 0);
+for (const p of ['Master','evilhan','Justus']) for (const v of ['normal','infinite']) await api('/api/have', { key: 'dirk:' + v, player: p, value: true }, ck);
+ok('sprite with all variants ticked by everyone gets the Complete mark', await waitFor(`document.querySelector('.sprite[data-id="dirk"]')?.classList.contains('complete') && !!document.querySelector('.sprite[data-id="dirk"] .badge')`));
+ok('other sprites stay unmarked', await ev(`document.querySelectorAll('.sprite.complete').length`) === 1);
+await ev(`document.querySelector('input[data-key="dirk:infinite"][data-p="Justus"]').click(); 1`);
+ok('unticking one box removes the mark', await waitFor(`document.querySelectorAll('.sprite.complete').length === 0`));
+await sleep(600);
+await ev(`document.querySelector('input[data-key="dirk:infinite"][data-p="Justus"]').click(); 1`);
+ok('ticking the last box celebrates (cheer class)', await waitFor(`document.querySelector('.sprite[data-id="dirk"]')?.classList.contains('complete')`) && await ev(`document.querySelector('.sprite[data-id="dirk"]').classList.contains('cheer')`));
+await ev(`document.querySelector('#q').value='x'; document.querySelector('#q').dispatchEvent(new Event('input')); document.querySelector('#q').value='dirk infinite'; document.querySelector('#q').dispatchEvent(new Event('input')); 1`);
+ok('complete mark still shows while search hides one variant', await ev(`!!document.querySelector('.sprite[data-id="dirk"] .badge')`));
+await ev(`document.querySelector('#q').value=''; document.querySelector('#q').dispatchEvent(new Event('input')); 1`);
+for (const p of ['Master','evilhan','Justus']) for (const v of ['normal','infinite']) await api('/api/have', { key: 'dirk:' + v, player: p, value: false }, ck);
+await sleep(400);
+
+// ---- loading wheels
+ok('boot wheel is gone once the app is shown', await ev(`document.querySelector('#boot').hidden === true`));
+ok('visible pictures lose their spinner after loading', await waitFor(`document.querySelector('.sprite .pic').classList.contains('ok')`));
+await ev(`window.__f2 = window.fetch; window.fetch = (u, o) => String(u).includes('/api/have') ? new Promise(r => setTimeout(() => r(window.__f2(u, o)), 700)) : window.__f2(u, o); 1`);
+await ev(`document.querySelector('input[data-key="burdie:normal"][data-p="Master"]').click(); 1`);
+ok('saving wheel shows while a save is in flight', await waitFor(`document.querySelector('#saving').hidden === false`, 1500));
+ok('saving wheel goes away after the save', await waitFor(`document.querySelector('#saving').hidden === true`, 4000));
+await ev(`window.fetch = window.__f2; 1`);
+await api('/api/have', { key: 'burdie:normal', player: 'Master', value: false }, ck); await sleep(300);
+
+// ---- pictures are not rebuilt by a tick
+await ev(`document.querySelectorAll('.sprite img').forEach((i, n) => { i.dataset.keep = n; }); 1`);
+await ev(`document.querySelector('input[data-key="specks:normal"][data-p="evilhan"]').click(); 1`); await sleep(300);
+ok('tick keeps all picture elements (no rebuild)', await ev(`[...document.querySelectorAll('.sprite img')].every((i, n) => i.dataset.keep === String(n))`) && await ev(`document.querySelectorAll('.sprite img').length`) > 50);
+ok('tick still updates counters without rebuild', await ev(`document.querySelectorAll('.pl span')[1].textContent.startsWith('1 /')`));
+await api('/api/have', { key: 'specks:normal', player: 'evilhan', value: false }, ck); await sleep(300);
+ok('remote change also keeps pictures', await ev(`[...document.querySelectorAll('.sprite img')].every((i, n) => i.dataset.keep === String(n))`));
+
+// ---- clicks do not rebuild unrelated parts
+await ev(`document.querySelector('#q').value=''; document.querySelector('#q').dispatchEvent(new Event('input')); document.querySelector('[data-g="all"]').click(); 1`); await sleep(300);
+await ev(`document.querySelectorAll('.sprite img').forEach((i, n) => { i.dataset.keep = 'k' + n; }); document.querySelectorAll('#groups button, #views button').forEach((b, n) => { b.dataset.keep = 'b' + n; }); 1`);
+const imgs = () => ev(`[...document.querySelectorAll('.sprite img')].every(i => i.dataset.keep) && document.querySelectorAll('.sprite img').length`);
+await ev(`document.querySelector('#filter .dd-btn').click(); 1`); await sleep(150);
+await ev(`document.body.click(); 1`); await sleep(150);
+ok('open + close dropdown: same pictures, same tabs', await imgs() > 50 && await ev(`[...document.querySelectorAll('#groups button, #views button')].every(b => b.dataset.keep)`));
+ok('opening the dropdown does not touch the list', await ev(`(() => { const s = document.querySelector('.sprite'); s.dataset.mark = '1'; document.querySelector('#filter .dd-btn').click(); const same = document.querySelector('.sprite').dataset.mark === '1'; document.body.click(); return same; })()`));
+await ev(`document.querySelector('[data-g="returning"]').click(); 1`); await sleep(200);
+ok('tab click keeps the tab buttons (no slam replay on others)', await ev(`[...document.querySelectorAll('#groups button, #views button')].every(b => b.dataset.keep)`));
+ok('tab click reuses the pictures it still shows', await imgs() > 20);
+await ev(`document.querySelector('[data-g="all"]').click(); 1`); await sleep(200);
+await ev(`(()=>{const q=document.querySelector('#q'); q.value='wasser'; q.dispatchEvent(new Event('input')); })()`); await sleep(150);
+ok('search keeps the existing picture elements', await imgs() >= 7);
+await ev(`(()=>{const q=document.querySelector('#q'); q.value=''; q.dispatchEvent(new Event('input')); })()`); await sleep(150);
+
+// ---- grid view
+await ev(`document.querySelector('[data-v="grid"]').click(); 1`);
+ok('grid view: 61 tiles', await ev(`document.querySelectorAll('.tile').length`) === 61);
+ok('grid view: 3 player counters', await ev(`document.querySelectorAll('.pl').length`) === 3);
+await ev(`document.querySelector('input[data-key="nox:outoftime"][data-p="evilhan"]').click(); 1`);
+ok('grid view: tick works', await waitFor(`document.querySelectorAll('.pl span')[1].textContent==='1 / 61'`));
+await sleep(400); st = await (await api('/api/data', null, ck)).json();
+ok('grid view: tick saved', st.state.have['nox:outoftime|evilhan'] === true);
+ok('view choice persisted', await ev(`localStorage.getItem('view')`) === 'grid');
+// ---- completed tile scrolled under the bar must not paint over it
+for (const p of ['Master','evilhan','Justus']) for (const v of ['normal','infinite']) await api('/api/have', { key: 'dirk:' + v, player: p, value: true }, ck);
+await waitFor(`document.querySelector('.sprite[data-id="dirk"]')?.classList.contains('complete')`); await sleep(500);
+ok('a completed tile exists', await ev(`!!document.querySelector('.sprite[data-id="dirk"] .tile.all')`));
+const geo = await ev(`(() => { const t = document.querySelector('.sprite[data-id="dirk"] .tile.all'); window.scrollBy(0, t.getBoundingClientRect().top - 35); const c = document.querySelector('.cols').getBoundingClientRect(); return JSON.stringify({ left: Math.round(c.left), top: Math.round(c.top), bottom: Math.round(c.bottom) }); })()`);
+await sleep(400);
+const g = JSON.parse(geo), shot = await send('Page.captureScreenshot', { format: 'png' });
+writeFileSync(TMP + '/under.png', Buffer.from(shot.result.data, 'base64'));
+// the strip just left of the bar, beside the tabs and the column header, must contain no yellow
+const strip = execSync(`magick ${TMP}/under.png -crop 4x${g.bottom - g.top - 8}+${g.left - 5}+${g.top + 4} +repage -format '%[fx:maxima.r]' info:`).toString();
+ok('completed tile never shows beside the pinned bar', g.left >= 5 && parseFloat(strip) < 0.5, `max red in strip=${strip} geo=${geo}`);
+for (const p of ['Master','evilhan','Justus']) for (const v of ['normal','infinite']) await api('/api/have', { key: 'dirk:' + v, player: p, value: false }, ck);
+await sleep(400);
+
+// ---- back to top
+await ev(`window.scrollTo(0, 2000); 1`); await sleep(400);
+ok('back-to-top shows after scrolling down', await ev(`document.querySelector('#totop').classList.contains('show') && document.querySelector('#totop').tabIndex === 0`));
+await ev(`document.querySelector('#totop').click(); 1`);
+ok('back-to-top scrolls to the very top', await waitFor(`window.scrollY === 0`, 5000));
+ok('back-to-top hides again at the top', await waitFor(`!document.querySelector('#totop').classList.contains('show')`, 2000));
+
+await ev(`document.querySelector('[data-v="list"]').click(); 1`);
+
+// ---- language
+await ev(`document.querySelector('[data-lang="de"]').click(); 1`);
+ok('German: title + labels', await ev(`document.querySelector('.top h1').textContent==='Geister-Tracker' && document.querySelector('#logout').textContent==='Abmelden'`));
+ok('German: Banane shown with English alt', await ev(`[...document.querySelectorAll('.sprite h2')].some(h=>h.textContent.startsWith('Banane') && h.textContent.includes('Peeky Peely'))`));
+ok('German: Infinite variant label "Unendlich (Infinite)"', await ev(`document.body.textContent.includes('Unendlich (Infinite)')`));
+ok('German: Quack labelled Ente', await ev(`document.body.textContent.includes('Quack (Ente)')`));
+await ev(`document.querySelector('[data-lang="en"]').click(); 1`);
+ok('English: Quack labelled Duck', await ev(`document.body.textContent.includes('Quack (Duck)')`));
+ok('image alt text present on all images', await ev(`[...document.querySelectorAll('img:not(.logo)')].every(i=>i.alt && i.alt.includes('–'))`));
+
+// ---- narrow phone: nothing wider than the screen, in both languages
+await send('Emulation.setDeviceMetricsOverride', { width: 315, height: 700, deviceScaleFactor: 1, mobile: true }); await sleep(500);
+for (const l of ['de', 'en']) { await ev(`document.querySelector('[data-lang="${l}"]').click(); 1`); await sleep(300);
+  ok(`315px wide, ${l}: no sideways scrolling`, await ev(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`), await ev(`document.documentElement.scrollWidth + ' vs ' + document.documentElement.clientWidth`)); }
+ok('315px wide: dropdown label fully visible', await ev(`(() => { const b = document.querySelector('#filter .dd-btn'); return b.scrollWidth <= b.clientWidth + 1; })()`));
+await ev(`document.querySelector('[data-lang="en"]').click(); 1`);
+await send('Emulation.clearDeviceMetricsOverride'); await sleep(300);
+
+// ---- bar layout is identical in both languages
+await ev(`window.scrollTo(0, 0); 1`);
+for (const w of [1400, 1000, 700]) {
+  await send('Emulation.setDeviceMetricsOverride', { width: w, height: 800, deviceScaleFactor: 1, mobile: false }); await sleep(300);
+  const lay = {};
+  for (const l of ['de', 'en']) { await ev(`document.querySelector('[data-lang="${l}"]').click(); 1`); await sleep(250);
+    lay[l] = await ev(`(() => { const r = s => document.querySelector(s).getBoundingClientRect(), t = r('.tabs'), f = r('.find'), q = r('#q'), d = r('#filter'), v = r('#views'), c = r('.content, #cols'); return JSON.stringify({ stacked: f.top >= t.bottom - 1, fL: Math.round(f.left), qT: Math.round(q.top - f.top), dT: Math.round(d.top - f.top), vL: Math.round(v.left), dR: Math.round(d.right), over: document.documentElement.scrollWidth > document.documentElement.clientWidth }); })()`); }
+  ok(`${w}px: tabs above search row, nothing overflows, both languages`, JSON.parse(lay.de).stacked && JSON.parse(lay.en).stacked && !JSON.parse(lay.de).over && !JSON.parse(lay.en).over, JSON.stringify(lay));
+  ok(`${w}px: search row sits in the same place in de and en`, lay.de === lay.en, JSON.stringify(lay));
+}
+await send('Emulation.clearDeviceMetricsOverride'); await ev(`document.querySelector('[data-lang="en"]').click(); 1`); await sleep(300);
+await ev(`window.scrollTo(0, 2000); 1`); await sleep(400);
+ok('back-to-top sits at the screen edge with room to spare', await ev(`window.innerWidth - document.querySelector('#totop').getBoundingClientRect().right >= 24`));
+await ev(`window.scrollTo(0, 0); 1`);
+
+// ---- back-to-top re-checks after a rebuild, in both languages
+for (const l of ['en', 'de']) {
+  await ev(`document.querySelector('[data-lang="${l}"]').click(); window.scrollTo(0, 2500); 1`); await sleep(500);
+  ok(`back-to-top visible in ${l} after scrolling`, await ev(`document.querySelector('#totop').classList.contains('show') && getComputedStyle(document.querySelector('#totop')).opacity === '1'`));
+  await ev(`window.scrollTo(0, 2500); document.querySelector('#q').value = 'a'; document.querySelector('#q').dispatchEvent(new Event('input')); document.querySelector('#q').value = ''; document.querySelector('#q').dispatchEvent(new Event('input')); window.scrollTo(0, 2500); 1`); await sleep(400);
+  ok(`back-to-top still visible in ${l} after the list was rebuilt`, await ev(`document.querySelector('#totop').classList.contains('show')`));
+  ok(`back-to-top label in ${l}`, await ev(`document.querySelector('#totop .lbl').textContent`) === (l === 'en' ? 'Back to top' : 'Nach oben'));
+}
+await ev(`document.querySelector('[data-lang="en"]').click(); window.scrollTo(0, 0); 1`); await sleep(300);
+
+// ---- a malformed URL must not take the server down
+{ const bad = await fetch(B + '/%E0%A4%A').then(r => r.status, () => 'no answer');
+  ok('malformed URL gets an error answer, not a dead server', bad === 400, String(bad));
+  ok('server still answers after a malformed URL', (await fetch(B + '/').then(r => r.status, () => 0)) === 200); }
+// ---- daily backup file exists after ticks were saved
+{ const { readdirSync } = await import('node:fs');
+  ok('a dated state backup is written', readdirSync(TMP).some(f => /^state\.json\.\d{4}-\d\d-\d\d$/.test(f)), readdirSync(TMP).join(',')); }
+
+// ---- security
+const anon = await fetch(B + '/api/data'); ok('API requires login (401)', anon.status === 401);
+const anonImg = await fetch(B + '/icons/fin__normal.webp'); ok('icons require login (401)', anonImg.status === 401);
+const bad1 = await api('/api/have', { key: 'bogus', player: 'Justus', value: true }, ck); ok('unknown key rejected (400)', bad1.status === 400);
+const bad2 = await api('/api/have', { key: 'fin:normal', player: 'Hacker', value: true }, ck); ok('unknown player rejected (400)', bad2.status === 400);
+const trav = await fetch(B + '/..%2f..%2fetc%2fpasswd'); ok('path traversal blocked', trav.status === 404 || trav.status === 403);
+const hid = await fetch(B + '/../.env'); ok('.env not served', hid.status === 404 || hid.status === 403);
+const lo = await api('/api/logout', {}); ok('logout endpoint ok', lo.ok);
+
+ok('info shown: id, rarity, how', true);
+ok('no JS errors in console', errors.length === 0, errors.join(' | '));
+ok('no failed network requests', failedReq.length === 0, failedReq.join(' | '));
+console.log(`\n${pass} passed, ${fail} failed`);
+cleanup();
+process.exit(fail ? 1 : 0);

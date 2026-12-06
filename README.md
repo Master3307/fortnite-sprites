@@ -17,17 +17,23 @@ Open http://127.0.0.1:3000. Settings in `.env`:
 |---|---|---|
 | `SPRITES_PASSWORD` | required | the shared password; changing it logs everyone out |
 | `PORT` / `HOST` | `3000` / `127.0.0.1` | use `HOST=0.0.0.0` to expose it directly |
+| `DATA_DIR` | `./data` | where `state.json`, the backups and the session secret live |
 | `TRUST_PROXY` | `0` | set `1` behind an HTTPS reverse proxy (Secure cookie, client IP for login rate limit) |
 
 Put it behind Caddy/nginx/Cloudflare Tunnel for HTTPS before exposing it to the internet.
 
 ## Data
 
-- `sprites.json`: players, Sprites, variants, German/English names and abilities. Edit this to add Sprites or variants, then restart.
-- `data/state.json`: who has what (gitignored, back this up). `data/secret` signs sessions.
+- `sprites.json`: players and Sprites. Each Sprite has `id`, `name`, `nameDe`, `release`, `hue`, `accent`, `variants`, `ability` and `how` (where to find it, en/de), plus optional `number` (the in-game `#`), `rarity` (`rare`, `epic`, `legendary`, `mythic`), `cost` and `returning`. Edit it to add Sprites or variants, then restart.
+- `data/state.json`: who has what (gitignored). Every save also keeps `state.json.bak` (the previous write) and one dated copy per day, `state.json.YYYY-MM-DD`, for the last 14 days. `data/secret` signs sessions. Back the folder up.
 - `public/icons/<sprite>__<variant>.webp`: variant icons, e.g. `nox__outoftime.webp`. Missing icons fall back to a colored letter. The shipped icons were fetched from mcdev.tv for personal use; they are Epic's art and are **not committed** (gitignored). Drop your own files in with the same names.
+
+## Tests
+
+`pnpm test` runs an end-to-end check in headless Chromium (needs `chromium`, and ImageMagick's `magick` for one pixel check). It starts its own server on port 3998 with a temporary `DATA_DIR`, so it never touches your real data.
 
 ## Notes
 
-- The `#` field per Sprite is free text: in-game numbers repeat per Sprite family, so they are not used as IDs.
-- Variants and German names follow mcdev.tv (Infinite Season 1, v44.00). Nox's "Out of Time" variant is included there. Rarity is left out because sources disagree.
+- Sprites are sorted by `number`; Sprites without a number come last. Variants of one Sprite share its number (Nox and Nox Infinite are both #070).
+- Variants and German names follow mcdev.tv (Infinite Season 1, v44.00). Rarity is only set where sources agree.
+- The page URLs of `app.js` and `style.css` get a `?v=` build tag that changes on every restart, so a deploy is never hidden by a proxy cache.

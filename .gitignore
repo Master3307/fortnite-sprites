@@ -7,4 +7,5 @@ data/secret
 public/icons/*.webp
 .impeccable/
 data/state.json.bak
+data/state.json.????-??-??
 data/state.json.corrupt-*

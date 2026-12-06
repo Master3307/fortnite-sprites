@@ -2,14 +2,14 @@
 // Password login (cookie session), JSON state on disk, live updates over SSE.
 import http from 'node:http';
 import { createHmac, randomBytes, timingSafeEqual, createHash } from 'node:crypto';
-import { readFileSync, writeFileSync, renameSync, existsSync, mkdirSync, openSync, writeSync, fsyncSync, closeSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, renameSync, existsSync, mkdirSync, openSync, writeSync, fsyncSync, closeSync, copyFileSync, readdirSync, unlinkSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join, extname, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 const PUBLIC = join(ROOT, 'public');
-const DATA = join(ROOT, 'data');
+const DATA = process.env.DATA_DIR || join(ROOT, 'data');
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '127.0.0.1';
 const TRUST_PROXY = process.env.TRUST_PROXY === '1';
@@ -51,6 +51,7 @@ const fails = new Map();
 // X-Forwarded-For entry); the first entry is client-controlled and spoofable.
 const ipOf = req => (TRUST_PROXY && (req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for']?.split(',').pop().trim())) || req.socket.remoteAddress;
 function limited(ip) { const f = (fails.get(ip) || []).filter(t => Date.now() - t < 600000); fails.set(ip, f); return f.length >= 8; }
+setInterval(() => { for (const [ip, f] of fails) if (!f.some(t => Date.now() - t < 600000)) fails.delete(ip); }, 600000).unref(); // forget IPs with no recent failures
 
 // ---- state ----
 const stateFile = join(DATA, 'state.json');
@@ -62,8 +63,20 @@ catch (e) { // keep an unreadable file instead of overwriting it with an empty s
 function persist() { // write to a temp file, flush it to disk, keep the previous copy as .bak, then swap
   const tmp = stateFile + '.tmp', fd = openSync(tmp, 'w');
   try { writeSync(fd, JSON.stringify(state)); fsyncSync(fd); } finally { closeSync(fd); }
-  if (existsSync(stateFile)) copyFileSync(stateFile, stateFile + '.bak');
+  if (existsSync(stateFile)) {
+    copyFileSync(stateFile, stateFile + '.bak');
+    dailyBackup();
+  }
   renameSync(tmp, stateFile);
+}
+// one copy per day (state.json.YYYY-MM-DD), the last 14 kept: .bak alone only remembers the previous write
+function dailyBackup() {
+  const day = join(DATA, `state.json.${new Date().toISOString().slice(0, 10)}`);
+  try {
+    if (!existsSync(day)) copyFileSync(stateFile, day);
+    const old = readdirSync(DATA).filter(f => /^state\.json\.\d{4}-\d\d-\d\d$/.test(f)).sort().slice(0, -14);
+    for (const f of old) unlinkSync(join(DATA, f));
+  } catch (e) { console.error('daily backup failed:', e.message); }
 }
 
 const clients = new Set();
@@ -167,7 +180,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
     if (p.startsWith('/icons/') && !authed(req)) { res.writeHead(401); return res.end(); } // third-party art: members only
-    return serveStatic(req, res, p);
+    return await serveStatic(req, res, p); // await, so a bad URL reaches the catch below instead of crashing the process
   } catch (e) {
     if (!res.headersSent) json(res, 400, { error: 'bad_request' }); else res.end();
   }
