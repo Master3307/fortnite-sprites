@@ -82,7 +82,7 @@ input:hover { border-color: var(--faint); }
 #app { max-width: 980px; margin: 0 auto; padding: 0 var(--gutter); }
 /* with many players the list gets wider than the screen and the page scrolls sideways; these stay in view */
 #app:has(.ledger:not(.grid)) { min-width: calc(var(--name) + var(--n) * var(--col) + 2 * var(--gutter)); }
-.top, .bar, .foot, .head { position: sticky; left: var(--gutter); width: min(var(--vw), 100%); }
+.top, .bar, .done, .foot, .head { position: sticky; left: var(--gutter); width: min(var(--vw), 100%); }
 .top { display: flex; justify-content: space-between; align-items: center; padding: 28px 0 18px; gap: 16px; flex-wrap: wrap; }
 .top h1 { font-size: 26px; letter-spacing: .02em; color: var(--yellow); }
 .top-actions { display: flex; gap: 22px; align-items: center; }
@@ -378,3 +378,24 @@ input:hover { border-color: var(--faint); }
 .chip { touch-action: none; cursor: grab; }
 .chip.drag { position: relative; z-index: 5; opacity: .85; cursor: grabbing; box-shadow: 3px 3px 0 var(--edge); transition: none; pointer-events: none; }
 .chip.over { outline: 2px solid var(--yellow); outline-offset: 2px; }
+
+/* everyone has every sprite */
+.done { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px 18px; background: var(--yellow); color: var(--bg); box-shadow: 4px 4px 0 var(--edge); }
+.done[hidden] { display: none; }
+.done div { display: grid; line-height: 1.15; }
+.done b { font-size: 18px; font-style: italic; font-weight: 800; font-stretch: 80%; text-transform: uppercase; letter-spacing: .03em; }
+.done span { font-size: 13px; font-weight: 600; opacity: .8; }
+.party { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; }
+.party[hidden] { display: none; }
+.party-t { position: absolute; left: 50%; top: 36%; transform: translate(-50%, -50%) skewX(-8deg); max-width: 92vw; padding: 18px 34px; text-align: center; background: var(--yellow); color: var(--bg); box-shadow: 8px 8px 0 var(--edge); display: grid; gap: 4px; }
+.party-t b { font-size: clamp(26px, 7vw, 60px); line-height: 1; font-style: italic; font-weight: 800; font-stretch: 80%; text-transform: uppercase; letter-spacing: .02em; }
+.party-t span { font-size: clamp(14px, 2.6vw, 20px); font-weight: 700; }
+.party i { display: none; position: absolute; top: -24px; left: var(--x); width: var(--s); height: calc(var(--s) * 1.7); background: var(--c); }
+@media (prefers-reduced-motion: no-preference) {
+  .party { animation: partyOut .5s 4.2s forwards; }
+  .party-t { animation: stamp .55s cubic-bezier(.2, 1.5, .4, 1) both; }
+  .party i { display: block; animation: confetti 2.8s var(--d) cubic-bezier(.3, .4, .6, 1) forwards; }
+  @keyframes confetti { to { transform: translateY(112vh) rotate(var(--r)); } }
+  @keyframes stamp { from { opacity: 0; transform: translate(-50%, -50%) skewX(-8deg) scale(2.4); } }
+  @keyframes partyOut { to { opacity: 0; } }
+}

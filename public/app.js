@@ -8,7 +8,7 @@ const I18N = {
     pplAdd: 'Person hinzufügen', trashBtn: 'Papierkorb', peAddT: 'Person hinzufügen', peEditT: 'Person bearbeiten', peName: 'Name', peNameNote: 'Beim Umbenennen bleibt der ganze Fortschritt erhalten.', peColor: 'Farbe', peAuto: 'Auto', peCustom: 'Eigene Farbe', peTags: 'Labels', peTagAdd: 'Hinzufügen', peSave: 'Speichern', peCancel: 'Abbrechen', peRemove: 'In den Papierkorb', peSureYes: 'Ja, in den Papierkorb', peBack: 'Zurück', peSure: n => `${n} in den Papierkorb verschieben? Alle Haken bleiben gespeichert, die Person lässt sich jederzeit zurückholen.`, peRm: 'Label entfernen', peTagHint: 'Zum Sortieren ziehen (oder Alt + ← →).', peEdit: 'Bearbeiten',
     err_bad_name: 'Name: 1 bis 30 Buchstaben, Ziffern, Leerzeichen oder _ . - ( ) & \'', err_exists: 'Dieser Name ist schon vergeben (oder hat gespeicherten Fortschritt).', err_in_trash: 'Dieser Name liegt im Papierkorb. Hol ihn von dort zurück.', err_full: 'Mehr als 100 Personen gehen nicht.', err_last_player: 'Die letzte Person kann nicht entfernt werden.', err_bad_color: 'Ungültige Farbe, so: #00e5ff', err_bad_tags: 'Ungültige Labels.', err_generic: 'Das hat nicht geklappt.',
     trTitle: 'Papierkorb', trNote: 'Entfernte Personen bleiben mit all ihren Daten gespeichert. Der Papierkorb lässt sich nicht leeren.', trSearch: 'Suchen …', trAll: 'Alle Labels', trNone: 'Ohne Labels', trEmpty: 'Der Papierkorb ist leer.', trNoHit: 'Nichts gefunden.', trRestore: 'Zurückholen', trOn: 'entfernt am',
-    pplTitle: 'Personen', pplNote: 'Nur in diesem Browser ausblenden. Ihre Daten bleiben gespeichert.', pplAll: 'Alle zeigen', ppl: 'Personen', viewOnly: 'Nur ansehen', qrMember: 'Mitglieder', qrVisitor: 'Besucher', qrNoteVisitor: 'Nur ansehen: Besucher können nichts ändern und sehen keine Labels.', qr: 'QR-Login', qrTitle: 'Mit QR-Code anmelden', qrNote: 'Mit dem Handy scannen, schon bist du drin. Enthält das Passwort, nur an die Gruppe weitergeben.', close: 'Schließen', copy: 'Bild kopieren', copied: 'Kopiert', copyFail: 'Kopieren hat nicht geklappt. Rechtsklick auf den Code geht auch.',
+    allDone: 'Sammlung komplett', allDoneSub: 'Alle haben alle Geister!', pplTitle: 'Personen', pplNote: 'Nur in diesem Browser ausblenden. Ihre Daten bleiben gespeichert.', pplAll: 'Alle zeigen', ppl: 'Personen', viewOnly: 'Nur ansehen', qrMember: 'Mitglieder', qrVisitor: 'Besucher', qrNoteVisitor: 'Nur ansehen: Besucher können nichts ändern und sehen keine Labels.', qr: 'QR-Login', qrTitle: 'Mit QR-Code anmelden', qrNote: 'Mit dem Handy scannen, schon bist du drin. Enthält das Passwort, nur an die Gruppe weitergeben.', close: 'Schließen', copy: 'Bild kopieren', copied: 'Kopiert', copyFail: 'Kopieren hat nicht geklappt. Rechtsklick auf den Code geht auch.',
     live: 'Live', offline: 'Getrennt',
     list: 'Liste', grid: 'Raster', search: 'Suchen … ( / )', all: 'Alle', new: 'Neu', returning: 'Zurückgekehrt',
     fAll: 'Alles', fAny: 'Fehlt irgendwo', fNone: 'Fehlt allen', fDone: 'Komplett', fMiss: 'Fehlt bei',
@@ -22,7 +22,7 @@ const I18N = {
     pplAdd: 'Add person', trashBtn: 'Trash', peAddT: 'Add person', peEditT: 'Edit person', peName: 'Name', peNameNote: 'Renaming keeps all progress.', peColor: 'Colour', peAuto: 'Auto', peCustom: 'Custom colour', peTags: 'Labels', peTagAdd: 'Add', peSave: 'Save', peCancel: 'Cancel', peRemove: 'Move to trash', peSureYes: 'Yes, move to trash', peBack: 'Back', peSure: n => `Move ${n} to the trash? All their ticks stay saved, and you can bring them back any time.`, peRm: 'Remove label', peTagHint: 'Drag to reorder (or Alt + ← →).', peEdit: 'Edit',
     err_bad_name: 'Name: 1 to 30 letters, digits, spaces or _ . - ( ) & \'', err_exists: 'That name is taken (or has saved progress).', err_in_trash: 'That name is in the trash. Restore it from there.', err_full: 'No more than 100 people.', err_last_player: 'The last person cannot be removed.', err_bad_color: 'Invalid colour, like #00e5ff', err_bad_tags: 'Invalid labels.', err_generic: 'That did not work.',
     trTitle: 'Trash', trNote: 'Removed people keep all their data. The trash cannot be emptied.', trSearch: 'Search …', trAll: 'All labels', trNone: 'No labels', trEmpty: 'The trash is empty.', trNoHit: 'Nothing found.', trRestore: 'Restore', trOn: 'removed on',
-    pplTitle: 'People', pplNote: 'Hidden in this browser only. Their data stays saved.', pplAll: 'Show all', ppl: 'People', viewOnly: 'View only', qrMember: 'Members', qrVisitor: 'Visitors', qrNoteVisitor: 'View only: visitors cannot change anything and see no labels.', qr: 'QR login', qrTitle: 'Log in with a QR code', qrNote: 'Scan it with your phone and you are in. It contains the password, so only share it with the group.', close: 'Close', copy: 'Copy image', copied: 'Copied', copyFail: 'Copy failed. Right-click the code works too.',
+    allDone: 'Collection complete', allDoneSub: 'Everyone has every sprite!', pplTitle: 'People', pplNote: 'Hidden in this browser only. Their data stays saved.', pplAll: 'Show all', ppl: 'People', viewOnly: 'View only', qrMember: 'Members', qrVisitor: 'Visitors', qrNoteVisitor: 'View only: visitors cannot change anything and see no labels.', qr: 'QR login', qrTitle: 'Log in with a QR code', qrNote: 'Scan it with your phone and you are in. It contains the password, so only share it with the group.', close: 'Close', copy: 'Copy image', copied: 'Copied', copyFail: 'Copy failed. Right-click the code works too.',
     live: 'Live', offline: 'Disconnected',
     list: 'List', grid: 'Grid', search: 'Search … ( / )', all: 'All', new: 'New', returning: 'Returning',
     fAll: 'All', fAny: 'Missing somewhere', fNone: 'Missing for all', fDone: 'Complete', fMiss: 'Missing for',
@@ -352,6 +352,24 @@ function applyStaticText() {
 const syncTall = () => $('#ledger').classList.toggle('tall', $('#cols').offsetHeight > innerHeight / 3); // stacked header too big to pin
 addEventListener('resize', syncTall);
 
+// Everyone shown has every sprite of the active tab: a bar under the tabs, and a one-time celebration when it just happened (not on load, not when hiding people)
+let allDone = false, celebrateNext = false, partyTimer;
+function syncDone() {
+  const players = shownPlayers(), scope = D.catalog.sprites.filter(inTab);
+  const done = players.length > 0 && scope.length > 0 && scope.every(s => s.variants.every(v => players.every(p => has(`${s.id}:${v}`, p))));
+  const total = scope.reduce((n, s) => n + s.variants.length, 0);
+  $('#done').hidden = !done;
+  if (done) { $('#done b').textContent = t('allDone'); $('#done span').textContent = `${t(tab)} · ${players.length} ${t('ppl')} · ${total} / ${total}`; }
+  if (done && !allDone && celebrateNext) celebrate(players);
+  allDone = done; celebrateNext = false;
+}
+function celebrate(players) {
+  const el = $('#party'), cols = [...players.map(colorOf), '#ffe500', '#ff9d00', '#ffffff'];
+  el.innerHTML = `<div class="party-t"><b>${esc(t('allDone'))}</b><span>${esc(t('allDoneSub'))}</span></div>` +
+    Array.from({ length: 70 }, (_, i) => `<i style="--x:${(Math.random() * 100).toFixed(1)}vw;--d:${(Math.random() * 1.2).toFixed(2)}s;--s:${6 + Math.floor(Math.random() * 8)}px;--r:${Math.round(Math.random() * 720 - 360)}deg;--c:${cols[i % cols.length]}"></i>`).join('');
+  el.hidden = false; clearTimeout(partyTimer); partyTimer = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 4800);
+}
+
 // progress follows the active tab only
 function renderCols() {
   const { sprites } = D.catalog, players = shownPlayers();
@@ -367,11 +385,13 @@ function renderCols() {
     const n = scope.reduce((a, s) => a + s.variants.filter(v => has(`${s.id}:${v}`, p)).length, 0);
     return `<div class="pl" style="--c:${colorOf(p)}"><b>${esc(p)}</b>${D.catalog.tags?.[p] ? `<div class="tags">${D.catalog.tags[p].map(x => `<em>${esc(x)}</em>`).join('')}</div>` : ''}<span>${n} / ${total}</span><i style="--w:${total ? (100 * n / total).toFixed(1) : 0}%"></i></div>`;
   }).join('');
+  syncDone();
 }
 
 // One box changed: update just that box, its card, the Complete mark and the counters, so pictures are never rebuilt.
 // With an active filter the list itself may change, so that case still re-renders.
 function refresh(key, player) {
+  celebrateNext = true; // consumed by renderCols below
   if (filter !== 'all') { popKey = `${key}|${player}`; renderCols(); return renderBoard(); }
   renderCols();
   const input = document.querySelector(`input[data-key="${key}"][data-p="${player}"]`); if (!input) return;
@@ -523,6 +543,7 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
+  $('#party').hidden = true;
   if (!$('#pe').hidden) return $('#peSure').hidden ? closePe() : peBack();
   if (!$('#tr').hidden) closeTr(); else if (!$('#help').hidden) closeHelp(); else if (!$('#ppl').hidden) closePpl(); else if (!$('#qr').hidden) closeQr(); else if (ddOpen) { ddOpen = false; renderDropdown(); $('#filter .dd-btn').focus(); }
 });

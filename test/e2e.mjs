@@ -555,6 +555,33 @@ ok('info shown: id, rarity, how', true);
   await kd('Escape');
   await send('Emulation.clearDeviceMetricsOverride'); srv.kill(); }
 
+// ---- everyone has every sprite: bar and one-time celebration
+{ const { mkdirSync } = await import('node:fs'); const dir = join(TMP, 'done'); mkdirSync(dir);
+  writeFileSync(join(dir, 'people.json'), JSON.stringify({ players: ['Solo'] }));
+  const srv = spawn('node', ['server.js'], { cwd: APP, env: { ...process.env, SPRITES_PASSWORD: 'dn', PORT: '3992', DATA_DIR: dir }, stdio: 'ignore' }); process.on('exit', () => srv.kill());
+  await sleep(1200); const M = 'http://127.0.0.1:3992';
+  const ck2 = (await fetch(M + '/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: 'dn' }) })).headers.get('set-cookie').split(';')[0];
+  const dd = await (await fetch(M + '/api/data', { headers: { cookie: ck2 } })).json();
+  const keys = dd.catalog.sprites.flatMap(s => s.variants.map(v => `${s.id}:${v}`)), last = keys.pop();
+  for (const key of keys) await fetch(M + '/api/have', { method: 'POST', headers: { cookie: ck2, 'content-type': 'application/json' }, body: JSON.stringify({ key, player: 'Solo', value: true }) });
+  await send('Page.navigate', { url: M + '/' }); await sleep(1500);
+  await ev(`localStorage.setItem('lang', 'en'); document.querySelector('#pw').value = 'dn'; document.querySelector('#loginForm').requestSubmit(); 1`);
+  await waitFor(`document.querySelectorAll('.cols .pl').length === 1 && document.querySelectorAll('input[data-key]').length > 0`);
+  ok('one box missing: no completion bar, no celebration', await ev(`document.querySelector('#done').hidden && document.querySelector('#party').hidden`));
+  await ev(`document.querySelector('input[data-key="${last}"]').click(); 1`); await sleep(700);
+  ok('the last box ticked: completion bar and celebration with confetti appear', await ev(`!document.querySelector('#done').hidden && document.querySelector('#done b').textContent === 'Collection complete' && !document.querySelector('#party').hidden && document.querySelectorAll('#party i').length > 30 && document.querySelector('#party .party-t').textContent.includes('Everyone')`));
+  ok('the celebration does not block clicks', await ev(`getComputedStyle(document.querySelector('#party')).pointerEvents === 'none'`));
+  await kd('Escape'); ok('Escape dismisses the celebration, the bar stays', await ev(`document.querySelector('#party').hidden && !document.querySelector('#done').hidden`));
+  await ev(`location.reload(); 1`); await sleep(2500);
+  ok('after a reload the bar is shown, without a new celebration', await ev(`!document.querySelector('#done').hidden && document.querySelector('#party').hidden`));
+  await ev(`document.querySelector('input[data-key="${last}"]').click(); 1`); await sleep(500);
+  ok('unticking a box hides the bar again', await ev(`document.querySelector('#done').hidden`));
+  await ev(`document.querySelector('input[data-key="${last}"]').click(); 1`); await sleep(500);
+  ok('completing it again celebrates again', await ev(`!document.querySelector('#party').hidden`));
+  await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 700, deviceScaleFactor: 1, mobile: true }); await sleep(500);
+  ok('on a phone the celebration title fits the screen', await ev(`(() => { const r = document.querySelector('#party .party-t').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })()`));
+  await send('Emulation.clearDeviceMetricsOverride'); srv.kill(); }
+
 // ---- 100 players: a second server, same browser
 { const dir = join(TMP, 'many'); (await import('node:fs')).mkdirSync(dir);
   const names = Array.from({ length: 100 }, (_, i) => 'Player ' + (i + 1));
