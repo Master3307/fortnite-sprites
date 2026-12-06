@@ -124,7 +124,7 @@ function renderPpl() {
   $('#pplList').innerHTML = allPlayers().map(p => `<div class="pr${pplSeen.has(p) ? '' : ' new'}"><button type="button" class="pp" style="--c:${colorOf(p)}" data-p="${esc(p)}" aria-pressed="${shown.has(p)}" ${shown.has(p) && shown.size === 1 ? 'disabled' : ''}><i></i>${esc(p)}</button>${mem ? `<button type="button" class="pe-edit" data-edit="${esc(p)}" aria-label="${t('peEdit')}: ${esc(p)}" title="${t('peEdit')}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 14l.8-3.4L11 2.4a1.4 1.4 0 0 1 2 0l.6.6a1.4 1.4 0 0 1 0 2L5.4 13.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>` : ''}</div>`).join('');
   $('#pplBtn').querySelector('.lbl').textContent = shown.size < allPlayers().length ? `${t('ppl')} ${shown.size}/${allPlayers().length}` : t('ppl');
   pplSeen = new Set(allPlayers());
-  $('#pplAdd').hidden = !mem; $('#pplTrash').hidden = !mem; $('#pplTrash').textContent = `${t('trashBtn')} (${(D.trash || []).length})`;
+  $('#pplAdd').hidden = !mem; $('#pplTrash').hidden = !mem; $('#pplTrash span').textContent = `${t('trashBtn')} (${(D.trash || []).length})`;
 }
 function setHidden(next) {
   hidden = next; localStorage.setItem('hidden', JSON.stringify([...hidden]));
@@ -239,7 +239,7 @@ function renderTrash(keepTag) {
   const q = norm($('#trQ').value.trim()), f = tagSel.value;
   const list = all.filter(x => (!q || norm(x.name).includes(q) || (x.tags || []).some(g => norm(g).includes(q))) && (!f || (f === '__none__' ? !(x.tags || []).length : (x.tags || []).includes(f))))
     .sort((a, b) => String(b.removedAt).localeCompare(String(a.removedAt)));
-  $('#trList').innerHTML = list.length ? list.map(x => `<div class="pr tr-row${trSeen.has(x.name) ? '' : ' new'}" style="--c:${HEXRE.test(x.color) ? x.color : 'var(--dim)'}"><div class="tr-who"><b><i></i>${esc(x.name)}</b>${x.tags?.length ? `<div class="tags">${x.tags.map(g => `<em>${esc(g)}</em>`).join('')}</div>` : ''}<small>${t('trOn')} ${new Date(x.removedAt).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB')}</small></div><button type="button" class="solid" data-restore="${esc(x.name)}">${t('trRestore')}</button></div>`).join('')
+  $('#trList').innerHTML = list.length ? list.map(x => `<div class="pr tr-row${trSeen.has(x.name) ? '' : ' new'}" style="--c:${HEXRE.test(x.color) ? x.color : 'var(--dim)'}"><div class="tr-who"><b><i></i>${esc(x.name)}</b>${x.tags?.length ? `<div class="tags">${x.tags.map(g => `<em>${esc(g)}</em>`).join('')}</div>` : ''}<small>${t('trOn')} ${new Date(x.removedAt).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB')}</small></div><button type="button" class="solid" data-restore="${esc(x.name)}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8a5 5 0 1 1 1.6 3.7M3 3.8V8h4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('trRestore')}</button></div>`).join('')
     : `<p class="qr-note">${t(all.length ? 'trNoHit' : 'trEmpty')}</p>`;
   trSeen = new Set(list.map(x => x.name));
 }
@@ -405,6 +405,7 @@ function applyStaticText() {
   document.title = t('appTitle');
   document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
   $('#q').placeholder = t('search');
+  for (const [id, k] of [['#qrBtn', 'qr'], ['#actBtn', 'act']]) { $(id).title = t(k); $(id).setAttribute('aria-label', t(k)); } // icon-only buttons keep a name
   renderPpl();
   document.querySelectorAll('[data-lang]').forEach(b => { b.classList.toggle('on', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); });
 }

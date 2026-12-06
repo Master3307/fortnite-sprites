@@ -34,10 +34,10 @@
       <span class="live" id="live" role="status"></span>
       <p class="lang"><button data-lang="de">DE</button><span>/</span><button data-lang="en">EN</button></p>
       <button id="pplBtn" class="link ppl-open" type="button" aria-haspopup="dialog"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="6" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.5 14c0-3 2-4.6 4.5-4.6s4.5 1.6 4.5 4.6M11 3.2a2.4 2.4 0 0 1 0 4.4M12.2 9.6c1.5.6 2.3 2 2.3 4.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lbl"></span></button>
-      <button id="actBtn" class="link act-open" type="button" aria-haspopup="dialog" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.5 8h3l2-5.5 3 11 2-5.5h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl" data-i="act"></span></button>
-      <button id="qrBtn" class="link qr-open" type="button"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3zM9 9h2v2H9zM13 9h2v2h-2zM11 11h2v2h-2zM9 13h2v2H9zM13 13h2v2h-2z" fill="currentColor"/></svg><span class="lbl" data-i="qr"></span></button>
-      <button id="helpBtn" class="link help-open" type="button" aria-haspopup="dialog" data-i="helpBtn"></button>
-      <button id="logout" class="link" data-i="logout"></button>
+      <button id="actBtn" class="link act-open" type="button" aria-haspopup="dialog" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 1.8h9v12.4h-9zM5.7 5.2h4.6M5.7 8h4.6M5.7 10.8h2.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="qrBtn" class="link qr-open" type="button"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3zM9 9h2v2H9zM13 9h2v2h-2zM11 11h2v2h-2zM9 13h2v2H9zM13 13h2v2h-2z" fill="currentColor"/></svg></button>
+      <button id="helpBtn" class="link help-open" type="button" aria-haspopup="dialog"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="1.5" y="3.8" width="13" height="8.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 6.8h.01M6.7 6.8h.01M9.3 6.8h.01M11.8 6.8h.01M5 9.5h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="lbl" data-i="helpBtn"></span></button>
+      <button id="logout" class="link out-btn" type="button"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6.3 2.5H3v11h3.3M10 5l3 3-3 3M13 8H6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl" data-i="logout"></span></button>
     </div>
   </header>
 
@@ -83,9 +83,9 @@
     <p class="qr-note" data-i="pplNote"></p>
     <div id="pplList" class="ppl-list"></div>
     <div class="qr-actions">
-      <button id="pplAdd" class="solid" type="button" data-i="pplAdd" hidden></button>
-      <button id="pplTrash" class="solid" type="button" hidden></button>
-      <button id="pplAll" class="solid" type="button" data-i="pplAll"></button>
+      <button id="pplAdd" class="solid" type="button" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="pplAdd"></span></button>
+      <button id="pplTrash" class="solid" type="button" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 4.5h11M6.3 4.5V2.8h3.4v1.7M4 4.5l.6 8.7h6.8l.6-8.7M6.8 7v3.8M9.2 7v3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button>
+      <button id="pplAll" class="solid" type="button"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.3 8S3.7 3.6 8 3.6 14.7 8 14.7 8 12.3 12.4 8 12.4 1.3 8 1.3 8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span data-i="pplAll"></span></button>
       <button id="pplClose" class="solid" type="button" data-i="close"></button>
     </div>
   </div>
@@ -113,8 +113,8 @@
     </div>
     <div id="pePrev" class="pe-prev"></div>
     <p id="peErr" class="err" role="alert" hidden></p>
-    <div class="qr-actions"><button class="solid" id="peSave" data-i="peSave"></button><button id="peCancel" class="solid" type="button" data-i="peCancel"></button><button id="peRemove" class="solid danger" type="button" data-i="peRemove" hidden></button></div>
-    <div id="peSure" class="pe-sure" hidden role="alertdialog" aria-labelledby="peSureText"><p id="peSureText"></p><div class="qr-actions"><button id="peSureYes" class="solid danger" type="button" data-i="peSureYes"></button><button id="peSureNo" class="solid" type="button" data-i="peBack"></button></div></div>
+    <div class="qr-actions"><button class="solid" id="peSave"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.6l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="peSave"></span></button><button id="peCancel" class="solid" type="button" data-i="peCancel"></button><button id="peRemove" class="solid danger" type="button" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 4.5h11M6.3 4.5V2.8h3.4v1.7M4 4.5l.6 8.7h6.8l.6-8.7M6.8 7v3.8M9.2 7v3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="peRemove"></span></button></div>
+    <div id="peSure" class="pe-sure" hidden role="alertdialog" aria-labelledby="peSureText"><p id="peSureText"></p><div class="qr-actions"><button id="peSureYes" class="solid danger" type="button"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 4.5h11M6.3 4.5V2.8h3.4v1.7M4 4.5l.6 8.7h6.8l.6-8.7M6.8 7v3.8M9.2 7v3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="peSureYes"></span></button><button id="peSureNo" class="solid" type="button" data-i="peBack"></button></div></div>
   </form>
 </div>
 <div id="tr" class="qr" hidden role="dialog" aria-modal="true" aria-labelledby="trTitle">

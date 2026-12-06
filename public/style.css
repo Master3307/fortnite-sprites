@@ -83,7 +83,9 @@ input:hover { border-color: var(--faint); }
 /* with many players the list gets wider than the screen and the page scrolls sideways; these stay in view */
 #app:has(.ledger:not(.grid)) { min-width: calc(var(--name) + var(--n) * var(--col) + 2 * var(--gutter)); }
 .top, .bar, .done, .foot, .head { position: sticky; left: var(--gutter); width: min(var(--vw), 100%); }
-.top { display: flex; justify-content: space-between; align-items: center; padding: 28px 0 18px; gap: 16px; flex-wrap: wrap; }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 28px 0 18px; gap: 16px; } /* one row, never wraps: the actions stay beside the title, not between it and the tabs */
+.top h1 { min-width: 0; }
+.top-actions { flex: none; }
 .top h1 { font-size: 26px; letter-spacing: .02em; color: var(--yellow); }
 .top-actions { display: flex; gap: 22px; align-items: center; }
 .live { color: var(--dim); font-size: 13px; display: inline-flex; align-items: center; gap: 7px; }
@@ -209,7 +211,10 @@ input:hover { border-color: var(--faint); }
 .view-only .cell, .view-only .mark { cursor: default; }
 
 /* QR login */
-.act-open, .qr-open { display: inline-flex; align-items: center; gap: 6px; }
+.act-open, .qr-open, .help-open, .out-btn { display: inline-flex; align-items: center; gap: 6px; }
+.solid svg { margin-right: 7px; vertical-align: -2px; flex: none; }
+.solid { display: inline-flex; align-items: center; justify-content: center; }
+.tr-row .solid svg { margin-right: 6px; }
 .qr { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(7, 13, 42, .86); }
 .qr-card { width: min(360px, 100%); display: grid; justify-items: center; gap: 16px; padding: 22px 22px 24px; background: var(--card); border: 2px solid var(--yellow); box-shadow: 6px 6px 0 var(--edge); }
 .qr-card h2 { font-size: 24px; line-height: 1.1; text-align: center; color: var(--yellow); text-transform: uppercase; font-style: italic; font-weight: 800; font-stretch: 80%; letter-spacing: .02em; }
@@ -306,12 +311,14 @@ input:hover { border-color: var(--faint); }
   .vname { gap: 8px; }
   .vname .pic { width: 30px; height: 30px; }
   .jump { padding: 0 14px; }
-  .ppl-open .lbl, .act-open .lbl, .qr-open .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .live { font-size: 0; gap: 0; } /* just the dot on phones */
+  .out-btn .lbl, .help-open .lbl, .ppl-open .lbl, .act-open .lbl, .qr-open .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .jump .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* phones: icon only, text stays for screen readers */
 }
 /* very narrow phones: keep the tabs inside the screen */
 @media (max-width: 360px) {
-  .top-actions { gap: 6px 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .top-actions { gap: 9px; }
+  .top h1 { font-size: 18px; }
   .tabs { gap: 4px; }
   .tabs button { padding: 6px 9px; font-size: 11px; }
   .tabs small { margin-left: 2px; }
