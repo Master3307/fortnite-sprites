@@ -728,6 +728,38 @@ ok('info shown: id, rarity, how', true);
   ok('grid view on a phone with 100 players: no sideways scrolling', await ev(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`));
   await send('Emulation.clearDeviceMetricsOverride'); many.kill(); }
 
+// ---- mobile audit: touch phone, every window, tap sizes, no sideways scrolling
+for (const [w, h] of [[390, 844], [360, 740], [320, 568]]) {
+  await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: true });
+  await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  await send('Page.navigate', { url: B + '/' }); await sleep(1500);
+  await ev(`localStorage.setItem('lang', 'en'); localStorage.removeItem('hidden'); document.querySelector('#pw').value = 'testpw'; document.querySelector('#loginForm').requestSubmit(); 1`);
+  await waitFor(`document.querySelectorAll('.cols .pl').length === 4 && document.querySelectorAll('input[data-key]').length > 0`);
+  const noSide = () => ev(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`);
+  for (const v of ['grid', 'list']) {
+    await ev(`document.querySelector('#views [data-v="${v}"]').click(); 1`); await sleep(500);
+    ok(`${w}px ${v}: no sideways scrolling`, await noSide());
+  }
+  if (w >= 360) ok(`${w}px: header stays on one row beside the title`, await ev(`(() => { const t = document.querySelector('.top h1').getBoundingClientRect(), a = document.querySelector('.top-actions').getBoundingClientRect(); return a.left >= t.right - 1 && Math.abs((a.top + a.height / 2) - (t.top + t.height / 2)) < t.height; })()`));
+  const small = await ev(`(() => { const out = []; for (const el of document.querySelectorAll('.top button, .bar button, .bar select, #filter .dd-btn, .jump')) { const r = el.getBoundingClientRect(); if (r.width && r.height && (r.width < 34 || r.height < (el.closest('.top') ? 36 : 38)) && getComputedStyle(el).visibility !== 'hidden') out.push((el.id || el.className || el.textContent.trim()).toString().slice(0, 24) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); } return out.join(' | '); })()`);
+  ok(`${w}px: header buttons are at least 34x36 and bar buttons 38px tall`, small === '', small);
+  const boxes = await ev(`(() => { const l = document.querySelector('.cell, .mark'); const r = l.getBoundingClientRect(); return Math.min(r.width, r.height); })()`);
+  ok(`${w}px: tick boxes have a tap area of at least 32px`, boxes >= 32, String(boxes));
+  for (const [open, win, close] of [['#pplBtn', '#ppl', '#pplClose'], ['#actBtn', '#act', '#actClose'], ['#qrBtn', '#qr', '#qrClose']]) {
+    await ev(`document.querySelector('${open}').click(); 1`); await sleep(500);
+    ok(`${w}px: ${win} window fits the screen`, await ev(`(() => { const c = document.querySelector('${win} .qr-card').getBoundingClientRect(); return c.left >= 0 && c.right <= innerWidth && c.top >= 0 && c.bottom <= innerHeight; })()`) && await noSide());
+    await ev(`document.querySelector('${close}').click(); 1`); await sleep(250);
+  }
+  await ev(`document.querySelector('#pplBtn').click(); document.querySelector('#pplAdd').click(); 1`); await sleep(500);
+  ok(`${w}px: the person editor fits (it scrolls inside if the screen is short), save is reachable`, await ev(`(() => { const c = document.querySelector('#pe .qr-card'), r = c.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && (c.scrollHeight <= c.clientHeight || getComputedStyle(c).overflowY === 'auto'); })()`));
+  const fs = await ev(`[...document.querySelectorAll('#pe input:not([type=color]), #pe select')].filter(e => parseFloat(getComputedStyle(e).fontSize) < 16).map(e => e.id).join()`);
+  ok(`${w}px: text fields are 16px or bigger (iPhones zoom in on smaller ones)`, fs === '', fs);
+  const tiny = await ev(`[...document.querySelectorAll('#pe .sw, #pe .solid, #pe .chip button, #pe .pe-pick input')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.height < 34 || r.width < 34); }).map(e => (e.className || e.id) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)).join(' | ')`);
+  ok(`${w}px: editor buttons and swatches are big enough`, tiny === '', tiny);
+  await ev(`document.querySelector('#peCancel').click(); document.querySelector('#pplClose').click(); 1`); await sleep(250);
+}
+await send('Emulation.setTouchEmulationEnabled', { enabled: false }); await send('Emulation.clearDeviceMetricsOverride');
+
 ok('no JS errors in console', errors.length === 0, errors.join(' | '));
 ok('no failed network requests', failedReq.length === 0, failedReq.join(' | '));
 console.log(`\n${pass} passed, ${fail} failed`);

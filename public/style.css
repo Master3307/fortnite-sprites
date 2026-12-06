@@ -438,3 +438,28 @@ input:hover { border-color: var(--faint); }
 @media (max-width: 560px) { .feed { left: 10px; bottom: 76px; } }
 
 .act-more { display: grid; justify-items: center; padding: 8px 0 4px; }
+
+/* touch phones */
+html { -webkit-tap-highlight-color: transparent; }
+button, select, input, label, a { touch-action: manipulation; } /* no double-tap zoom delay */
+.qr { padding: 12px; }
+.qr-card { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; } /* a short screen scrolls inside the window instead of cutting it off */
+.jump { bottom: calc(22px + env(safe-area-inset-bottom)); right: calc(28px + env(safe-area-inset-right)); }
+.feed { bottom: calc(18px + env(safe-area-inset-bottom)); }
+.swatches { grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); }
+.sw { height: 38px; }
+@media (pointer: coarse), (max-width: 560px) {
+  input, select, textarea { font-size: 16px !important; } /* iPhones zoom into anything smaller */
+  .top h1 { font-size: 16px; line-height: 1.15; }
+  .top-actions { gap: 2px; }
+  .top-actions .link, .top-actions .lang button { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; min-height: 36px; padding: 0 6px; }
+  .top-actions .lang { display: flex; align-items: center; margin: 0 4px 0 2px; }
+  .tabs button, .views button, .dd-btn { min-height: 38px; }
+  .qr-link .solid, .pe-add .solid { min-height: 40px; }
+  .pe-edit { width: 44px; } .pp { min-height: 42px; }
+  .chip button { padding: 0 11px; min-height: 30px; }
+}
+@media (max-width: 340px) { /* the narrowest phones: the title gets its own line, the actions spread under it */
+  .top { flex-wrap: wrap; }
+  .top-actions { width: 100%; justify-content: space-between; }
+}
