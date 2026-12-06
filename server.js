@@ -2,7 +2,7 @@
 // Password login (cookie session), JSON state on disk, live updates over SSE.
 import http from 'node:http';
 import { createHmac, randomBytes, timingSafeEqual, createHash } from 'node:crypto';
-import { readFileSync, writeFileSync, renameSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, renameSync, existsSync, mkdirSync, openSync, writeSync, fsyncSync, closeSync, copyFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join, extname, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -55,10 +55,15 @@ function limited(ip) { const f = (fails.get(ip) || []).filter(t => Date.now() - 
 // ---- state ----
 const stateFile = join(DATA, 'state.json');
 let state = { rev: 0, have: {} };
-try { state = { ...state, ...JSON.parse(readFileSync(stateFile, 'utf8')) }; } catch {}
-function persist() {
-  writeFileSync(stateFile + '.tmp', JSON.stringify(state));
-  renameSync(stateFile + '.tmp', stateFile);
+try { state = { ...state, ...JSON.parse(readFileSync(stateFile, 'utf8')) }; }
+catch (e) { // keep an unreadable file instead of overwriting it with an empty state
+  if (existsSync(stateFile)) { renameSync(stateFile, `${stateFile}.corrupt-${Date.now()}`); console.error('state.json unreadable, moved aside:', e.message); }
+}
+function persist() { // write to a temp file, flush it to disk, keep the previous copy as .bak, then swap
+  const tmp = stateFile + '.tmp', fd = openSync(tmp, 'w');
+  try { writeSync(fd, JSON.stringify(state)); fsyncSync(fd); } finally { closeSync(fd); }
+  if (existsSync(stateFile)) copyFileSync(stateFile, stateFile + '.bak');
+  renameSync(tmp, stateFile);
 }
 
 const clients = new Set();
@@ -143,8 +148,14 @@ const server = http.createServer(async (req, res) => {
         const { key, player, value } = await readBody(req);
         if (!KEYS.has(key) || !PLAYERS.has(player) || typeof value !== 'boolean') return json(res, 400, { error: 'bad_request' });
         const k = `${key}|${player}`;
+        const was = state.have[k];
         if (value) state.have[k] = true; else delete state.have[k];
-        state.rev++; persist();
+        state.rev++;
+        try { persist(); } catch (e) { // not saved: undo the change so memory and disk agree
+          if (was) state.have[k] = true; else delete state.have[k];
+          state.rev--; console.error('persist failed:', e.message);
+          return json(res, 500, { error: 'save_failed' });
+        }
         broadcast({ type: 'have', key, player, value, rev: state.rev });
         return json(res, 200, { ok: true, rev: state.rev });
       }

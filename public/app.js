@@ -7,7 +7,7 @@ const I18N = {
     live: 'Live', offline: 'Getrennt',
     list: 'Liste', grid: 'Raster', search: 'Suchen …', all: 'Alle', new: 'Neu', returning: 'Zurückgekehrt',
     fAll: 'Alles anzeigen', fAny: 'Fehlt mindestens einem', fNone: 'Fehlt allen', fDone: 'Alle haben es', fMiss: 'Fehlt bei',
-    wrong: 'Falsches Passwort.', many: 'Zu viele Versuche. Bitte später erneut.', empty: 'Nichts gefunden.',
+    saveFail: 'Nicht gespeichert – bitte noch mal versuchen.', wrong: 'Falsches Passwort.', many: 'Zu viele Versuche. Bitte später erneut.', empty: 'Nichts gefunden.',
     from: 'ab', how: 'Fundort', cost: 'Kosten', rarity: { rare: 'Selten', epic: 'Episch', legendary: 'Legendär', mythic: 'Mythisch' }, foot: 'Sprites heißen im deutschen Spiel „Geister“. Änderungen erscheinen sofort bei allen.',
     v: { normal: 'Normal', infinite: 'Unendlich (Infinite)', outoftime: 'Out of Time', gold: 'Gold', gummi: 'Gummi', galaxy: 'Galaxy', holo: 'Holo', gem: 'Gem', cube: 'Cube', quack: 'Quack (Ente)' },
   },
@@ -16,7 +16,7 @@ const I18N = {
     live: 'Live', offline: 'Disconnected',
     list: 'List', grid: 'Grid', search: 'Search …', all: 'All', new: 'New', returning: 'Returning',
     fAll: 'Show everything', fAny: 'Missing for at least one', fNone: 'Missing for everyone', fDone: 'Everyone has it', fMiss: 'Missing for',
-    wrong: 'Wrong password.', many: 'Too many attempts. Try again later.', empty: 'Nothing found.',
+    saveFail: 'Not saved – please try again.', wrong: 'Wrong password.', many: 'Too many attempts. Try again later.', empty: 'Nothing found.',
     from: 'from', how: 'Where', cost: 'Cost', rarity: { rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' }, foot: 'In the German game, Sprites are called “Geister”. Changes show up for everyone instantly.',
     v: { normal: 'Normal', infinite: 'Infinite', outoftime: 'Out of Time', gold: 'Gold', gummi: 'Gummi', galaxy: 'Galaxy', holo: 'Holo', gem: 'Gem', cube: 'Cube', quack: 'Quack (Duck)' },
   },
@@ -52,13 +52,18 @@ $('#logout').addEventListener('click', async () => { await fetch('/api/logout', 
 function connect() {
   es?.close();
   es = new EventSource('/api/events');
-  es.onopen = () => { online = true; renderLive(); };
+  es.onopen = () => { online = true; renderLive(); resync(); };
   es.onerror = () => { online = false; renderLive(); };
   es.onmessage = m => {
     const e = JSON.parse(m.data);
     if (e.type === 'have') { const k = `${e.key}|${e.player}`; if (e.value) D.state.have[k] = true; else delete D.state.have[k]; popKey = k; render(); }
   };
 }
+async function resync() { // pick up anything missed while disconnected
+  try { const r = await fetch('/api/data'); if (r.ok) { D.state = (await r.json()).state; render(); } } catch {}
+}
+let toastTimer;
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 4000); }
 function renderLive() { const el = $('#live'); el.classList.toggle('on', online); el.textContent = online ? t('live') : t('offline'); }
 
 async function start() {
@@ -204,7 +209,8 @@ $('#board').addEventListener('change', e => {
   const key = c.dataset.key, player = c.dataset.p, value = c.checked, k = `${key}|${player}`;
   if (value) D.state.have[k] = true; else delete D.state.have[k]; // optimistic
   popKey = k; render();
-  post('/api/have', { key, player, value });
+  const undo = () => { if (value) delete D.state.have[k]; else D.state.have[k] = true; render(); toast(t('saveFail')); };
+  post('/api/have', { key, player, value }).then(r => { if (!r.ok && r.status !== 401) undo(); }, undo);
 });
 $('#groups').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { tab = b.dataset.g; anim = true; render(); } });
 $('#views').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; localStorage.setItem('view', view); anim = true; render(); } });
@@ -216,4 +222,5 @@ document.addEventListener('click', e => {
 });
 
 applyStaticText();
+new ResizeObserver(() => document.documentElement.style.setProperty('--barh', `${$('.bar').offsetHeight}px`)).observe($('.bar'));
 start();
