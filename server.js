@@ -92,6 +92,8 @@ function readBody(req) {
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.webp': 'image/webp', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 
+const BUILD = Date.now().toString(36); // new on every restart, so a deploy busts the proxy/browser cache of app.js and style.css
+
 async function serveStatic(req, res, pathname) {
   const rel = pathname === '/' ? '/index.html' : pathname;
   const file = resolve(join(PUBLIC, normalize(decodeURIComponent(rel))));
@@ -100,7 +102,7 @@ async function serveStatic(req, res, pathname) {
     const buf = await readFile(file);
     const ext = extname(file);
     res.writeHead(200, { 'content-type': MIME[ext] || 'application/octet-stream', 'cache-control': ext === '.webp' || ext === '.woff2' ? 'public, max-age=86400' : 'no-cache', 'x-content-type-options': 'nosniff' });
-    res.end(buf);
+    res.end(ext === '.html' ? buf.toString().replace(/(\/(?:app\.js|style\.css))"/g, `$1?v=${BUILD}"`) : buf);
   } catch { res.writeHead(404); res.end('Not found'); }
 }
 
