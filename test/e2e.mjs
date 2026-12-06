@@ -44,7 +44,8 @@ ok('login screen shown when logged out', await waitFor(`!document.querySelector(
 await ev(`localStorage.setItem('lang','en'); document.querySelector('#pw').value='wrong'; document.querySelector('#loginForm').requestSubmit(); 1`);
 ok('wrong password shows an error', await waitFor(`!document.querySelector('#loginErr').hidden && document.querySelector('#loginErr').textContent.includes('Wrong')`));
 await ev(`document.querySelector('#pw').value='testpw'; document.querySelector('#loginForm').requestSubmit(); 1`);
-ok('right password opens the app', await waitFor(`!document.querySelector('#app').hidden && document.querySelectorAll('.sprite').length > 0`));
+ok('right password opens the app, in grid view by default', await waitFor(`!document.querySelector('#app').hidden && document.querySelectorAll('.tile').length > 0 && document.querySelector('#ledger').classList.contains('grid')`));
+await ev(`document.querySelector('[data-v="list"]').click(); 1`); await waitFor(`document.querySelectorAll('.sprite').length > 0 && !document.querySelector('.tile')`);
 
 // ---- list view content
 ok('17 sprites in list view', await ev(`document.querySelectorAll('.sprite').length`) === 17);
@@ -316,14 +317,35 @@ ok('sprite pictures cannot be dragged', await ev(`[...document.querySelectorAll(
 
 ok('each player has their label chips under the name', await ev(`[...document.querySelectorAll('.cols .pl')].map(p => [...p.querySelectorAll('.tags em')].map(e => e.textContent).join('+')).join('|') === 'Alpha+Beta|Gamma|Delta|Epsilon'`));
 
-// ---- the labels switch: hides the chips in this browser only, and is remembered
-ok('labels switch is shown and chips are visible by default', await ev(`!document.querySelector('#tagsBtn').hidden && getComputedStyle(document.querySelector('.tags')).display !== 'none'`));
-await ev(`document.querySelector('#tagsBtn').click(); 1`); await sleep(200);
-ok('switching labels off hides the chips and remembers it', await ev(`getComputedStyle(document.querySelector('.tags')).display === 'none' && localStorage.getItem('tags') === 'off' && document.querySelector('#tagsBtn').getAttribute('aria-pressed') === 'false'`));
-await ev(`location.reload(); 1`); await sleep(2500);
-ok('labels stay off after a reload', await ev(`getComputedStyle(document.querySelector('.tags')).display === 'none'`));
-await ev(`document.querySelector('#tagsBtn').click(); 1`); await sleep(200);
-ok('switching labels on shows them again', await ev(`getComputedStyle(document.querySelector('.tags')).display !== 'none' && localStorage.getItem('tags') === 'on'`));
+// ---- People menu: hides players in this browser only, remembered; no labels switch any more
+ok('labels switch is gone and chips are always visible', await ev(`!document.querySelector('#tagsBtn') && getComputedStyle(document.querySelector('.tags')).display !== 'none'`));
+await ev(`document.querySelector('#pplBtn').click(); 1`); await sleep(200);
+ok('People menu lists every player, all shown', await ev(`!document.querySelector('#ppl').hidden && document.querySelectorAll('#pplList .pp').length === 4 && [...document.querySelectorAll('#pplList .pp')].every(b => b.getAttribute('aria-pressed') === 'true')`));
+await ev(`document.querySelector('#pplList .pp[data-p="Justus"]').click(); 1`); await sleep(300);
+ok('hiding a player removes column, boxes and filter option; the button counts', await ev(`document.querySelectorAll('.cols .pl').length === 3 && !document.querySelector('.cols').textContent.includes('Justus') && !document.querySelector('input[data-p="Justus"]') && document.querySelector('#pplBtn .lbl').textContent.includes('3/4') && getComputedStyle(document.documentElement).getPropertyValue('--n').trim() === '3'`));
+ok('hidden players are remembered after a reload', await (async () => { await ev(`location.reload(); 1`); await sleep(2500); return ev(`document.querySelectorAll('.cols .pl').length === 3 && JSON.parse(localStorage.getItem('hidden')).includes('Justus')`); })());
+ok('the data of a hidden player is untouched on the server', (await (await api('/api/data', null, ck)).json()).catalog.players.includes('Justus'));
+await ev(`document.querySelector('#pplBtn').click(); for (let i = 0; i < 2; i++) document.querySelector('#pplList .pp[aria-pressed=true]').click(); 1`); await sleep(300);
+ok('the last visible player cannot be hidden', await ev(`document.querySelectorAll('.cols .pl').length === 1 && [...document.querySelectorAll('#pplList .pp')].find(b => b.getAttribute('aria-pressed') === 'true').disabled`));
+await ev(`document.querySelector('#pplAll').click(); 1`); await sleep(300);
+ok('Show all brings everyone back', await ev(`document.querySelectorAll('.cols .pl').length === 4 && document.querySelector('#pplBtn .lbl').textContent.trim().length > 0 && !document.querySelector('#pplBtn .lbl').textContent.includes('/')`));
+await ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); 1`); await sleep(200);
+ok('Escape closes the People menu', await ev(`document.querySelector('#ppl').hidden`));
+
+
+// ---- keyboard shortcuts
+const key = (k, extra = '') => ev(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: '${k}', bubbles: true${extra} })); 1`);
+await ev(`document.activeElement.blur(); 1`);
+await key('/'); ok('"/" focuses the search box', await ev(`document.activeElement.id === 'q'`));
+await key('v'); ok('typing a letter in the search box does not trigger shortcuts', await ev(`localStorage.getItem('view') === ${JSON.stringify(await ev(`localStorage.getItem('view')`))}`));
+await key('Escape'); ok('Escape leaves the search box', await ev(`document.activeElement.id !== 'q'`));
+const v0 = await ev(`localStorage.getItem('view') || 'grid'`); await key('v'); await sleep(300);
+ok('"v" switches list and grid', await ev(`(localStorage.getItem('view') || 'grid') !== '${v0}'`)); await key('v'); await sleep(300);
+await key('2'); await sleep(200); ok('"2" opens the New tab', await ev(`document.querySelector('#groups .on').dataset.g === 'new'`)); await key('1'); await sleep(200);
+ok('"1" opens All', await ev(`document.querySelector('#groups .on').dataset.g === 'all'`));
+await key('p'); ok('"p" opens the People menu', await ev(`!document.querySelector('#ppl').hidden`)); await key('v'); ok('shortcuts are off while a menu is open', await ev(`(localStorage.getItem('view') || 'grid') === '${v0}'`)); await key('Escape');
+const l0 = await ev(`document.documentElement.lang`); await key('l'); await sleep(200); ok('"l" switches the language', await ev(`document.documentElement.lang !== '${l0}'`)); await key('l'); await sleep(200);
+await key('/', ', ctrlKey: true'); ok('shortcuts ignore Ctrl combinations', await ev(`document.activeElement.id !== 'q'`));
 
 // ---- visitors: read-only, no labels, no member QR
 { const bad = await api('/api/login', { password: 'visitorpw ' }); ok('almost-right visitor password rejected (401)', bad.status === 401);
@@ -344,7 +366,7 @@ ok('switching labels on shows them again', await ev(`getComputedStyle(document.q
   ok('visitor link signs in', await ev(`!document.querySelector('#app').hidden`));
   ok('visitor boxes are all disabled', await ev(`(() => { const b = [...document.querySelectorAll('input[data-key]')]; return b.length > 0 && b.every(i => i.disabled); })()`));
   ok('visitor sees no label chips, no QR button, and a view-only chip', await ev(`document.querySelectorAll('.tags em').length === 0 && document.querySelector('#qrBtn').hidden && !document.querySelector('#roBadge').hidden`));
-  ok('visitor labels switch is hidden (nothing to switch)', await ev(`document.querySelector('#tagsBtn').hidden`)); }
+  ok('visitor can use the People menu', await ev(`!document.querySelector('#pplBtn').hidden`)); }
 
 // ---- colours come from people.json, and any number of players fits
 ok('player colours are taken from people.json (header, boxes, chips)', await ev(`(() => { const col = ${JSON.stringify(COL)}; const hs = [...document.querySelectorAll('.cols .pl')]; const cells = [...document.querySelector('.row').querySelectorAll('.cell')]; const norm = s => s.trim().toLowerCase(); return hs.length === 4 && hs.every((h, i) => norm(h.style.getPropertyValue('--c')) === col[['Master','evilhan','Justus','Kilian'][i]]) && cells.every((c, i) => norm(getComputedStyle(c).getPropertyValue('--c')) === col[['Master','evilhan','Justus','Kilian'][i]]); })()`));
@@ -418,8 +440,8 @@ ok('info shown: id, rarity, how', true);
   ok('a given colour is kept; an invalid one is replaced by a generated one', dd.catalog.colors['Player 1'] === '#00e5ff' && /^#[0-9a-f]{6}$/.test(dd.catalog.colors['Player 2']) && dd.catalog.colors['Player 2'] !== 'nonsense');
   ok('labels are never dropped or shortened (8 chips, one over 100 characters)', dd.catalog.tags['Player 1'].length === 8 && dd.catalog.tags['Player 1'][7].length > 100 && dd.catalog.tags['Player 1'][7].endsWith('y'.repeat(60)));
   await send('Page.navigate', { url: M + '/' }); await sleep(1500);
-  await ev(`localStorage.setItem('view', 'list'); 1`);
   await ev(`document.querySelector('#pw').value = 'many'; document.querySelector('#loginForm').requestSubmit(); 1`);
+  await waitFor(`document.querySelectorAll('.cols .pl').length === 100`, 15000); await ev(`document.querySelector('#views [data-v="list"]').click(); 1`); await sleep(1500);
   ok('100 players: the page renders, 100 columns, 100 boxes in every row', await waitFor(`document.querySelectorAll('.cols .pl').length === 100 && document.querySelectorAll('.row').length === 61 && document.querySelector('.row').querySelectorAll('.cell').length === 100`, 15000));
   await send('Emulation.setDeviceMetricsOverride', { width: 1100, height: 800, deviceScaleFactor: 1, mobile: false }); await sleep(500);
   ok('every chip shows its whole text inside its column, however long', await ev(`(() => { const pl = document.querySelectorAll('.cols .pl')[0], chips = [...pl.querySelectorAll('.tags em')]; return chips.length === 8 && chips[7].textContent.length > 100 && chips.every(c => c.scrollWidth <= c.clientWidth + 1 && c.scrollHeight <= c.clientHeight + 1 && c.offsetWidth <= pl.clientWidth); })()`));

@@ -3,18 +3,18 @@ const colorOf = p => D.catalog.colors[p]; // #rrggbb per player, from people.jso
 
 const I18N = {
   de: {
-    appTitle: 'Infinite Sprite Tracker', login: 'Anmelden', pw: 'Passwort', logout: 'Abmelden', tagsOn: 'Labels an', viewOnly: 'Nur ansehen', qrMember: 'Mitglieder', qrVisitor: 'Besucher', qrNoteVisitor: 'Nur ansehen: Besucher können nichts ändern und sehen keine Labels.', tagsOff: 'Labels aus', qr: 'QR-Login', qrTitle: 'Mit QR-Code anmelden', qrNote: 'Mit dem Handy scannen, schon bist du drin. Enthält das Passwort, nur an die Gruppe weitergeben.', close: 'Schließen', copy: 'Bild kopieren', copied: 'Kopiert', copyFail: 'Kopieren hat nicht geklappt. Rechtsklick auf den Code geht auch.',
+    appTitle: 'Infinite Sprite Tracker', login: 'Anmelden', pw: 'Passwort', logout: 'Abmelden', pplTitle: 'Personen', pplNote: 'Nur in diesem Browser ausblenden. Ihre Daten bleiben gespeichert.', pplAll: 'Alle zeigen', ppl: 'Personen', viewOnly: 'Nur ansehen', qrMember: 'Mitglieder', qrVisitor: 'Besucher', qrNoteVisitor: 'Nur ansehen: Besucher können nichts ändern und sehen keine Labels.', qr: 'QR-Login', qrTitle: 'Mit QR-Code anmelden', qrNote: 'Mit dem Handy scannen, schon bist du drin. Enthält das Passwort, nur an die Gruppe weitergeben.', close: 'Schließen', copy: 'Bild kopieren', copied: 'Kopiert', copyFail: 'Kopieren hat nicht geklappt. Rechtsklick auf den Code geht auch.',
     live: 'Live', offline: 'Getrennt',
-    list: 'Liste', grid: 'Raster', search: 'Suchen …', all: 'Alle', new: 'Neu', returning: 'Zurückgekehrt',
+    list: 'Liste', grid: 'Raster', search: 'Suchen … ( / )', all: 'Alle', new: 'Neu', returning: 'Zurückgekehrt',
     fAll: 'Alles', fAny: 'Fehlt irgendwo', fNone: 'Fehlt allen', fDone: 'Komplett', fMiss: 'Fehlt bei',
     saveFail: 'Nicht gespeichert – bitte noch mal versuchen.', wrong: 'Falsches Passwort.', many: 'Zu viele Versuche. Bitte später erneut.', empty: 'Nichts gefunden.',
     from: 'ab', complete: 'Komplett', toTop: 'Nach oben', how: 'Fundort', cost: 'Kosten', rarity: { rare: 'Selten', epic: 'Episch', legendary: 'Legendär', mythic: 'Mythisch' }, foot: 'Sprites heißen im deutschen Spiel „Geister“. Änderungen erscheinen sofort bei allen.',
     v: { normal: 'Normal', infinite: 'Unendlich (Infinite)', outoftime: 'Out of Time', gold: 'Gold', gummi: 'Gummi', galaxy: 'Galaxy', holo: 'Holo', gem: 'Gem', cube: 'Cube', quack: 'Quack (Ente)' },
   },
   en: {
-    appTitle: 'Infinite Sprite Tracker', login: 'Sign in', pw: 'Password', logout: 'Sign out', tagsOn: 'Labels on', viewOnly: 'View only', qrMember: 'Members', qrVisitor: 'Visitors', qrNoteVisitor: 'View only: visitors cannot change anything and see no labels.', tagsOff: 'Labels off', qr: 'QR login', qrTitle: 'Log in with a QR code', qrNote: 'Scan it with your phone and you are in. It contains the password, so only share it with the group.', close: 'Close', copy: 'Copy image', copied: 'Copied', copyFail: 'Copy failed. Right-click the code works too.',
+    appTitle: 'Infinite Sprite Tracker', login: 'Sign in', pw: 'Password', logout: 'Sign out', pplTitle: 'People', pplNote: 'Hidden in this browser only. Their data stays saved.', pplAll: 'Show all', ppl: 'People', viewOnly: 'View only', qrMember: 'Members', qrVisitor: 'Visitors', qrNoteVisitor: 'View only: visitors cannot change anything and see no labels.', qr: 'QR login', qrTitle: 'Log in with a QR code', qrNote: 'Scan it with your phone and you are in. It contains the password, so only share it with the group.', close: 'Close', copy: 'Copy image', copied: 'Copied', copyFail: 'Copy failed. Right-click the code works too.',
     live: 'Live', offline: 'Disconnected',
-    list: 'List', grid: 'Grid', search: 'Search …', all: 'All', new: 'New', returning: 'Returning',
+    list: 'List', grid: 'Grid', search: 'Search … ( / )', all: 'All', new: 'New', returning: 'Returning',
     fAll: 'All', fAny: 'Missing somewhere', fNone: 'Missing for all', fDone: 'Complete', fMiss: 'Missing for',
     saveFail: 'Not saved – please try again.', wrong: 'Wrong password.', many: 'Too many attempts. Try again later.', empty: 'Nothing found.',
     from: 'from', complete: 'Complete', toTop: 'To top', how: 'Where', cost: 'Cost', rarity: { rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' }, foot: 'In the German game, Sprites are called “Geister”. Changes show up for everyone instantly.',
@@ -22,10 +22,12 @@ const I18N = {
   },
 };
 
-let showTags = localStorage.getItem('tags') !== 'off'; // per browser
+let hidden = new Set(JSON.parse(localStorage.getItem('hidden') || '[]')); // people hidden in this browser
+const allPlayers = () => D.catalog.players;
+const shownPlayers = () => { const s = allPlayers().filter(p => !hidden.has(p)); return s.length ? s : allPlayers(); }; // never show nobody
 let lang = localStorage.getItem('lang') || (navigator.language.startsWith('de') ? 'de' : 'en');
 let tab = 'all', filter = 'all', query = '', online = false;
-let view = localStorage.getItem('view') === 'grid' ? 'grid' : 'list';
+let view = localStorage.getItem('view') === 'list' ? 'list' : 'grid';
 let pending = 0; // saves in flight
 let popKey = null, ddOpen = false; // popKey: the box that just changed
 let D = null; // { catalog, icons, state }
@@ -101,7 +103,22 @@ async function copyQr() {
 }
 const closeQr = () => { $('#qr').hidden = true; $('#qrCode').innerHTML = ''; $('#qrBtn').focus(); };
 $('#qrBtn').addEventListener('click', openQr);
-$('#tagsBtn').addEventListener('click', () => { showTags = !showTags; localStorage.setItem('tags', showTags ? 'on' : 'off'); renderTagsBtn(); });
+function renderPpl() {
+  if (!D) return; // before the first load
+  const shown = new Set(shownPlayers());
+  $('#pplList').innerHTML = allPlayers().map(p => `<button type="button" class="pp" style="--c:${colorOf(p)}" data-p="${esc(p)}" aria-pressed="${shown.has(p)}" ${shown.has(p) && shown.size === 1 ? 'disabled' : ''}><i></i>${esc(p)}</button>`).join('');
+  $('#pplBtn').querySelector('.lbl').textContent = shown.size < allPlayers().length ? `${t('ppl')} ${shown.size}/${allPlayers().length}` : t('ppl');
+}
+function setHidden(next) {
+  hidden = next; localStorage.setItem('hidden', JSON.stringify([...hidden]));
+  if (filter.startsWith('m:') && !shownPlayers().includes(filter.slice(2))) filter = 'all';
+  renderPpl(); render();
+}
+const closePpl = () => { $('#ppl').hidden = true; $('#pplBtn').focus(); };
+$('#pplBtn').addEventListener('click', () => { renderPpl(); $('#ppl').hidden = false; $('#pplClose').focus(); });
+$('#pplClose').addEventListener('click', closePpl);
+$('#ppl').addEventListener('click', e => { if (e.target === $('#ppl')) return closePpl(); const b = e.target.closest('.pp'); if (b) setHidden(new Set(hidden.has(b.dataset.p) ? [...hidden].filter(x => x !== b.dataset.p) : [...hidden, b.dataset.p])); });
+$('#pplAll').addEventListener('click', () => setHidden(new Set()));
 $('#qrClose').addEventListener('click', closeQr);
 $('#qrCopy').addEventListener('click', copyQr);
 $('#qrKinds').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b && qrData) showQr(b.dataset.k); });
@@ -176,7 +193,7 @@ function matchVariants(s, q) {
 // ---------- render ----------
 const has = (key, p) => !!D.state.have[`${key}|${p}`];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const isComplete = s => s.variants.every(v => D.catalog.players.every(p => has(`${s.id}:${v}`, p)));
+const isComplete = s => s.variants.every(v => shownPlayers().every(p => has(`${s.id}:${v}`, p)));
 const inTab = s => tab === 'all' || (tab === 'returning') === !!s.returning;
 
 const metaOf = s => {
@@ -191,16 +208,12 @@ function pic(sp, v) {
   return `<div class="pic" title="${esc(label)}">${src ? `<img src="${src}" alt="${esc(label)}" loading="lazy" draggable="false">` : `<div class="ph" role="img" aria-label="${esc(label)}">${esc(sp.name[0])}</div>`}</div>`;
 }
 
-function renderTagsBtn() { // the small switch that hides the label chips in this browser
-  document.documentElement.classList.toggle('no-tags', !showTags);
-  const b = $('#tagsBtn'); b.setAttribute('aria-pressed', showTags); b.querySelector('.lbl').textContent = t(showTags ? 'tagsOn' : 'tagsOff');
-}
 function applyStaticText() {
   document.documentElement.lang = lang;
   document.title = t('appTitle');
   document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
   $('#q').placeholder = t('search');
-  renderTagsBtn();
+  renderPpl();
   document.querySelectorAll('[data-lang]').forEach(b => { b.classList.toggle('on', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); });
 }
 
@@ -209,14 +222,13 @@ addEventListener('resize', syncTall);
 
 // progress follows the active tab only
 function renderCols() {
-  const { players, sprites } = D.catalog;
+  const { sprites } = D.catalog, players = shownPlayers();
   document.documentElement.style.setProperty('--n', players.length); // number of player columns, drives the layout
   $('#ledger').classList.toggle('many', players.length > 4); // many players: tick marks wrap in grid view
   $('#ledger').classList.toggle('dense', players.length > 8); // very many: names run vertically in the list header
   syncTall();
   const visitor = D.role === 'visitor';
   document.documentElement.classList.toggle('view-only', visitor); $('#roBadge').hidden = !visitor; $('#qrBtn').hidden = visitor;
-  $('#tagsBtn').hidden = !Object.keys(D.catalog.tags || {}).length; // nothing to switch if nobody has labels
   const scope = sprites.filter(inTab);
   const total = scope.reduce((n, s) => n + s.variants.length, 0);
   $('#cols').innerHTML = '<div></div>' + players.map((p, i) => {
@@ -265,14 +277,14 @@ function renderBar() { // tabs and view buttons are built once per language; aft
 }
 
 function renderDropdown() {
-  const { players } = D.catalog;
+  const players = shownPlayers();
   const opts = [['all', t('fAll')], ['any', t('fAny')], ['none', t('fNone')], ['done', t('fDone')], ...players.map(p => [`m:${p}`, `${t('fMiss')} ${p}`])];
   $('#filter').innerHTML = `<button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="${ddOpen}">${esc(opts.find(o => o[0] === filter)?.[1] || '')}</button>` +
     `<div class="dd-list" role="listbox" ${ddOpen ? '' : 'hidden'}>${opts.map(([v, l]) => `<button type="button" role="option" data-v="${esc(v)}" aria-selected="${v === filter}" class="${v === filter ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
 }
 
 function renderBoard(animate = false) {
-  const { players, sprites } = D.catalog, board = $('#board');
+  const { sprites } = D.catalog, players = shownPlayers(), board = $('#board');
   const q = query.trim();
   const list = sprites.filter(inTab).map(s => ({ ...s, variants: matchVariants(s, q), complete: isComplete(s) })).filter(s => {
     if (!s.variants.length) return false;
@@ -305,7 +317,7 @@ function render() { // everything, e.g. after a language change or a resync
 }
 
 function sprite(s) {
-  const { players } = D.catalog;
+  const players = shownPlayers();
   const name = lang === 'de' ? s.nameDe : s.name, alt = lang === 'de' ? s.name : s.nameDe;
   const meta = metaOf(s);
   return `<section class="sprite ${s.rarity || ''} ${s.complete ? 'complete' : ''}" data-id="${s.id}">
@@ -323,7 +335,7 @@ function sprite(s) {
 }
 
 function gridSprite(s) {
-  const { players } = D.catalog;
+  const players = shownPlayers();
   const name = lang === 'de' ? s.nameDe : s.name, alt = lang === 'de' ? s.name : s.nameDe;
   const meta = metaOf(s);
   return `<section class="sprite g ${s.rarity || ''} ${s.complete ? 'complete' : ''}" data-id="${s.id}">
@@ -361,7 +373,20 @@ $('#filter').addEventListener('click', e => {
   if (e.target.closest('.dd-btn')) { ddOpen = !ddOpen; renderDropdown(); }
 });
 document.addEventListener('click', e => { if (ddOpen && !e.composedPath().includes($('#filter'))) { ddOpen = false; renderDropdown(); } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#qr').hidden) closeQr(); else if (e.key === 'Escape' && ddOpen) { ddOpen = false; renderDropdown(); $('#filter .dd-btn').focus(); } });
+// Shortcuts (not while typing, in a menu, or with Ctrl/Alt/Meta): / search, v list/grid, 1-3 tabs, l language, p people, q QR, t to top
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.altKey || e.metaKey || $('#app').hidden || !$('#qr').hidden || !$('#ppl').hidden) return;
+  if (e.target.closest('input, textarea, select')) { if (e.key === 'Escape' && e.target.id === 'q') e.target.blur(); return; }
+  const go = sel => { $(sel)?.click(); e.preventDefault(); };
+  if (e.key === '/') { $('#q').focus(); e.preventDefault(); }
+  else if (e.key === 'v') go(`#views [data-v="${view === 'grid' ? 'list' : 'grid'}"]`);
+  else if ('123'.includes(e.key) && e.key) go(`#groups [data-g="${['all', 'new', 'returning'][e.key - 1]}"]`);
+  else if (e.key === 'l') go(`.top [data-lang="${lang === 'de' ? 'en' : 'de'}"]`);
+  else if (e.key === 'p') go('#pplBtn');
+  else if (e.key === 'q' && !$('#qrBtn').hidden) go('#qrBtn');
+  else if (e.key === 't') scrollTo({ top: 0, behavior: 'smooth' });
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#ppl').hidden) closePpl(); else if (e.key === 'Escape' && !$('#qr').hidden) closeQr(); else if (e.key === 'Escape' && ddOpen) { ddOpen = false; renderDropdown(); $('#filter .dd-btn').focus(); } });
 $('#q').addEventListener('input', e => { query = e.target.value; renderBoard(); });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-lang]'); if (!b) return;
