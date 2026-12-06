@@ -25,26 +25,34 @@ const I18N = {
 let lang = localStorage.getItem('lang') || (navigator.language.startsWith('de') ? 'de' : 'en');
 let tab = 'all', filter = 'all', query = '', online = false;
 let view = localStorage.getItem('view') === 'grid' ? 'grid' : 'list';
-let anim = true, popKey = null, cheer = null, ddOpen = false; // anim: fade the list in once; popKey: the box that just changed
+let pending = 0; // saves in flight
+let anim = true, popKey = null, ddOpen = false; // anim: fade the list in once; popKey: the box that just changed
 let D = null; // { catalog, icons, state }
 let es = null;
 const t = k => I18N[lang][k];
 
 // ---------- api ----------
 async function post(path, body) {
-  const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-  if (r.status === 401) showLogin();
-  return r;
+  pending++; $('#saving').hidden = false;
+  try {
+    const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    if (r.status === 401) showLogin();
+    return r;
+  } finally { if (--pending === 0) $('#saving').hidden = true; }
 }
 
 // ---------- login ----------
-function showLogin() { es?.close(); $('#app').hidden = true; $('#login').hidden = false; $('#pw').focus(); }
+function showLogin() { $('#boot').hidden = true; es?.close(); $('#app').hidden = true; $('#login').hidden = false; $('#pw').focus(); }
 $('#loginForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const r = await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: $('#pw').value }) });
-  if (r.ok) { $('#pw').value = ''; $('#loginErr').hidden = true; start(); return; }
-  $('#loginErr').textContent = r.status === 429 ? t('many') : t('wrong');
-  $('#loginErr').hidden = false;
+  const btn = $('#loginForm .solid'); btn.disabled = true; btn.classList.add('busy');
+  try {
+    const r = await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: $('#pw').value }) });
+    if (r.ok) { $('#pw').value = ''; $('#loginErr').hidden = true; await start(); return; }
+    $('#loginErr').textContent = r.status === 429 ? t('many') : t('wrong');
+    $('#loginErr').hidden = false;
+  } catch { $('#loginErr').textContent = t('saveFail'); $('#loginErr').hidden = false; }
+  finally { btn.disabled = false; btn.classList.remove('busy'); }
 });
 $('#logout').addEventListener('click', async () => { await fetch('/api/logout', { method: 'POST' }); showLogin(); });
 
@@ -56,7 +64,7 @@ function connect() {
   es.onerror = () => { online = false; renderLive(); };
   es.onmessage = m => {
     const e = JSON.parse(m.data);
-    if (e.type === 'have') { const k = `${e.key}|${e.player}`; if (has(e.key, e.player) === e.value) return; /* echo of our own change */ if (e.value) D.state.have[k] = true; else delete D.state.have[k]; popKey = k; render(); }
+    if (e.type === 'have') { const k = `${e.key}|${e.player}`; if (has(e.key, e.player) === e.value) return; /* echo of our own change */ if (e.value) D.state.have[k] = true; else delete D.state.have[k]; refresh(e.key, e.player); }
   };
 }
 async function resync() { // pick up anything missed while disconnected
@@ -67,12 +75,18 @@ function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = 
 function renderLive() { const el = $('#live'); el.classList.toggle('on', online); el.textContent = online ? t('live') : t('offline'); }
 
 async function start() {
-  const r = await fetch('/api/data');
-  if (r.status === 401) return showLogin();
-  D = await r.json();
-  $('#login').hidden = true; $('#app').hidden = false;
-  connect(); render();
+  $('#boot').hidden = false;
+  try {
+    const r = await fetch('/api/data');
+    if (r.status === 401) return showLogin();
+    D = await r.json();
+    $('#login').hidden = true; $('#app').hidden = false;
+    connect(); render();
+  } catch (e) { console.error(e); showLogin(); }
+  finally { $('#boot').hidden = true; }
 }
+// a picture shows a spinner until it has loaded (load/error do not bubble, so listen while capturing)
+for (const ev of ['load', 'error']) document.addEventListener(ev, e => { if (e.target.tagName === 'IMG') e.target.parentNode.classList.add('ok'); }, true);
 
 // ---------- search ----------
 const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -128,6 +142,35 @@ function applyStaticText() {
   document.querySelectorAll('[data-lang]').forEach(b => { b.classList.toggle('on', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); });
 }
 
+// progress follows the active tab only
+function renderCols() {
+  const { players, sprites } = D.catalog;
+  const scope = sprites.filter(inTab);
+  const total = scope.reduce((n, s) => n + s.variants.length, 0);
+  $('#cols').innerHTML = '<div></div>' + players.map((p, i) => {
+    const n = scope.reduce((a, s) => a + s.variants.filter(v => has(`${s.id}:${v}`, p)).length, 0);
+    return `<div class="pl" style="--c:${COLORS[i]}"><b>${esc(p)}</b><span>${n} / ${total}</span><i style="--w:${total ? (100 * n / total).toFixed(1) : 0}%"></i></div>`;
+  }).join('');
+}
+
+// One box changed: update just that box, its card, the Complete mark and the counters, so pictures are never rebuilt.
+// With an active filter the list itself may change, so that case still re-renders.
+function refresh(key, player) {
+  if (filter !== 'all') { popKey = `${key}|${player}`; return render(); }
+  renderCols();
+  const input = document.querySelector(`input[data-key="${key}"][data-p="${player}"]`); if (!input) return;
+  input.checked = has(key, player);
+  const card = input.closest('.row, .tile'); card.classList.toggle('all', [...card.querySelectorAll('input')].every(i => i.checked));
+  const sec = input.closest('.sprite'), sp = D.catalog.sprites.find(x => x.id === sec.dataset.id);
+  const done = isComplete(sp), was = sec.classList.contains('complete'), h2 = sec.querySelector('h2'), badge = h2.querySelector('.badge');
+  sec.classList.toggle('complete', done);
+  if (done && !badge) h2.insertAdjacentHTML('beforeend', `<em class="badge">${t('complete')}</em>`);
+  if (!done && badge) badge.remove();
+  const once = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); el.addEventListener('animationend', () => el.classList.remove(cls), { once: true }); };
+  once(input, 'pop');
+  if (done && !was) once(sec, 'cheer');
+}
+
 function render() {
   applyStaticText();
   if (!D) return;
@@ -145,13 +188,8 @@ function render() {
   $('#filter').innerHTML = `<button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="${ddOpen}">${esc(opts.find(o => o[0] === filter)?.[1] || '')}</button>` +
     `<div class="dd-list" role="listbox" ${ddOpen ? '' : 'hidden'}>${opts.map(([v, l]) => `<button type="button" role="option" data-v="${esc(v)}" aria-selected="${v === filter}" class="${v === filter ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
 
-  // progress follows the active tab only
+  renderCols();
   const scope = sprites.filter(inTab);
-  const total = scope.reduce((n, s) => n + s.variants.length, 0);
-  $('#cols').innerHTML = '<div></div>' + players.map((p, i) => {
-    const n = scope.reduce((a, s) => a + s.variants.filter(v => has(`${s.id}:${v}`, p)).length, 0);
-    return `<div class="pl" style="--c:${COLORS[i]}"><b>${esc(p)}</b><span>${n} / ${total}</span><i style="--w:${total ? (100 * n / total).toFixed(1) : 0}%"></i></div>`;
-  }).join('');
 
   const q = query.trim();
   const list = scope.map(s => ({ ...s, variants: matchVariants(s, q), complete: isComplete(s) })).filter(s => {
@@ -166,7 +204,6 @@ function render() {
   });
   $('#board').classList.toggle('enter', anim); anim = false;
   $('#board').innerHTML = list.length ? list.map(view === 'grid' ? gridSprite : sprite).join('') : `<p class="empty">${t('empty')}</p>`;
-  if (cheer) { document.querySelector(`.sprite[data-id="${cheer}"]`)?.classList.add('cheer'); cheer = null; }
   if (popKey) { const [k, pl] = popKey.split('|'); document.querySelector(`input[data-key="${k}"][data-p="${pl}"]`)?.classList.add('pop'); popKey = null; }
 }
 
@@ -198,7 +235,7 @@ function gridSprite(s) {
     <p class="ability">${esc(s.ability[lang])}</p>${howOf(s)}
     <div class="tiles">${s.variants.map(v => {
       const key = `${s.id}:${v}`, all = players.every(p => has(key, p)), vl = t('v')[v] || v;
-      return `<div class="tile ${all ? 'all' : ''}">${pic(s, v)}<div class="tl" title="${esc(vl)}">${esc(vl)}</div><div class="marks">${players.map((p, i) =>
+      return `<div class="tile ${all ? 'all' : ''}">${pic(s, v)}<div class="tl" title="${esc(vl)}">${esc(v === 'infinite' ? vl.split(' (')[0] : vl)}</div><div class="marks">${players.map((p, i) =>
         `<label class="mark" style="--c:${COLORS[i]}"><input type="checkbox" data-key="${key}" data-p="${esc(p)}" ${has(key, p) ? 'checked' : ''} aria-label="${esc(`${p}: ${name} – ${vl}`)}"><span aria-hidden="true">${esc(p[0].toUpperCase())}</span></label>`).join('')}</div></div>`;
     }).join('')}</div>
   </section>`;
@@ -208,11 +245,9 @@ function gridSprite(s) {
 $('#board').addEventListener('change', e => {
   const c = e.target.closest('input[data-key]'); if (!c) return;
   const key = c.dataset.key, player = c.dataset.p, value = c.checked, k = `${key}|${player}`;
-  const sp = D.catalog.sprites.find(x => x.id === key.split(':')[0]), was = isComplete(sp);
   if (value) D.state.have[k] = true; else delete D.state.have[k]; // optimistic
-  if (!was && isComplete(sp)) cheer = sp.id;
-  popKey = k; render();
-  const undo = () => { if (value) delete D.state.have[k]; else D.state.have[k] = true; render(); toast(t('saveFail')); };
+  refresh(key, player);
+  const undo = () => { if (value) delete D.state.have[k]; else D.state.have[k] = true; refresh(key, player); toast(t('saveFail')); };
   post('/api/have', { key, player, value }).then(r => { if (!r.ok && r.status !== 401) undo(); }, undo);
 });
 $('#groups').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { tab = b.dataset.g; anim = true; render(); } });

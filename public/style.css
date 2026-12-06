@@ -307,12 +307,12 @@ body { background: #0a1238; }
 .row .vname .pic { background: color-mix(in srgb, var(--r) 30%, #0a1238); border: 0; }
 
 /* shop-style tile: rarity-coloured card, picture on top, dark name bar at the bottom */
-.tile { padding: 0; gap: 0; background: color-mix(in srgb, var(--r) 34%, #0a1238); border: 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); }
+.tile { padding: 0; gap: 0; background: color-mix(in srgb, var(--r) 34%, #0a1238); border: 0; }
 .tile .pic { border: 0; background: transparent; border-radius: 0; padding: 6px 6px 0; }
 .tile .pic img { filter: drop-shadow(0 6px 0 rgba(0, 0, 0, .18)); }
 .tl { background: #070d2a; padding: 9px 12px 4px; font-size: 15px; font-style: italic; font-weight: 800; text-transform: uppercase; font-stretch: 80%; letter-spacing: .02em; }
 .marks { background: #070d2a; padding: 4px 12px 14px; }
-.tile.all { box-shadow: none; outline: 3px solid var(--yellow); outline-offset: -3px; }
+.tile.all { box-shadow: 0 0 0 3px var(--yellow); }
 .tile.all .tl { color: var(--yellow); }
 .tile:hover { transform: translateY(-4px); }
 .mark input { background: rgba(255, 255, 255, .06); }
@@ -325,3 +325,19 @@ body { background: #0a1238; }
 .badge { font-size: 13px; padding: 3px 12px; box-shadow: 2px 2px 0 #ff9d00; }
 :root { --backdrop: #0a1238; }
 body, .bar, .cols { background: var(--backdrop); }
+
+/* loading wheels */
+.spin { display: inline-block; width: 22px; height: 22px; border: 3px solid rgba(255, 255, 255, .15); border-top-color: var(--yellow); border-radius: 50%; animation: spin .8s linear infinite; }
+.spin.sm { width: 14px; height: 14px; border-width: 2px; align-self: center; }
+.spin.lg { width: 56px; height: 56px; border-width: 5px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.boot { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: var(--bg); }
+.solid.busy { position: relative; color: transparent; }
+.solid.busy::after { content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 3px solid rgba(10, 18, 56, .25); border-top-color: #0a1238; border-radius: 50%; animation: spin .7s linear infinite; }
+.pic { position: relative; }
+.pic:not(.ok):has(img)::before { content: ""; position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 3px solid rgba(255, 255, 255, .15); border-top-color: var(--yellow); border-radius: 50%; animation: spin .8s linear infinite; z-index: 1; }
+.vname .pic:not(.ok):has(img)::before, .row .pic:not(.ok):has(img)::before { width: 14px; height: 14px; margin: -7px 0 0 -7px; border-width: 2px; }
+
+/* picture spinner only appears if loading actually takes a moment, so cached pictures never flash it */
+.pic:not(.ok):has(img)::before { opacity: 0; animation: spin .8s linear infinite, show 0s linear .35s forwards; }
+@keyframes show { to { opacity: 1; } }
