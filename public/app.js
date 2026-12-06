@@ -44,6 +44,7 @@ let pending = 0; // saves in flight
 let popKey = null, ddOpen = false; // popKey: the box that just changed
 let D = null; // { catalog, icons, state }
 let es = null;
+window.SPRITES_LOCAL?.tweak?.(I18N); // the serverless build adjusts a few texts
 const t = k => I18N[lang][k];
 
 // ---------- api ----------
@@ -632,9 +633,9 @@ document.addEventListener('keydown', e => {
   else if ('123'.includes(e.key) && e.key) go(`#groups [data-g="${['all', 'new', 'returning'][e.key - 1]}"]`);
   else if (e.key === 'l') go(`.top [data-lang="${lang === 'de' ? 'en' : 'de'}"]`);
   else if (e.key === 'p') go('#pplBtn');
-  else if (e.key === 'a' && !$('#actBtn').hidden) go('#actBtn');
+  else if (e.key === 'a' && $('#actBtn').offsetParent) go('#actBtn');
   else if (e.key === '?') go('#helpBtn');
-  else if (e.key === 'q' && !$('#qrBtn').hidden) go('#qrBtn');
+  else if (e.key === 'q' && $('#qrBtn').offsetParent) go('#qrBtn');
   else if (e.key === 't') scrollTo({ top: 0, behavior: 'smooth' });
 });
 document.addEventListener('keydown', e => {

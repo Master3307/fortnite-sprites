@@ -14,3 +14,4 @@ data/state.json.corrupt-*
 data/people*.json.*
 data/people*.json.bak
 data/activity.json*
+brand/

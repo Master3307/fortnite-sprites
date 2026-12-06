@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="de" class="local">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Infinite Sprite Tracker – free Fortnite Sprites collection tracker</title>
+<meta name="description" content="Free Fortnite Infinite Sprites tracker: tick which Sprite variants you and your friends own. No login, no server, your data stays in your browser. Open source, self-hostable. German and English.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://sprites.master3307.org/">
+<link rel="alternate" hreflang="en" href="https://sprites.master3307.org/"><link rel="alternate" hreflang="de" href="https://sprites.master3307.org/"><link rel="alternate" hreflang="x-default" href="https://sprites.master3307.org/">
+<meta name="theme-color" content="#0a1238">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Infinite Sprite Tracker"><meta property="og:title" content="Infinite Sprite Tracker – free Fortnite Sprites collection tracker"><meta property="og:description" content="Free Fortnite Infinite Sprites tracker: tick which Sprite variants you and your friends own. No login, no server, your data stays in your browser. Open source, self-hostable. German and English."><meta property="og:url" content="https://sprites.master3307.org/"><meta property="og:image" content="https://sprites.master3307.org/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Infinite Sprite Tracker: tick every Sprite you own">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Infinite Sprite Tracker – free Fortnite Sprites collection tracker"><meta name="twitter:description" content="Free Fortnite Infinite Sprites tracker: tick which Sprite variants you and your friends own. No login, no server, your data stays in your browser. Open source, self-hostable. German and English."><meta name="twitter:image" content="https://sprites.master3307.org/og-image.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Infinite Sprite Tracker","url":"https://sprites.master3307.org/","description":"Free Fortnite Infinite Sprites tracker: tick which Sprite variants you and your friends own. No login, no server, your data stays in your browser. Open source, self-hostable. German and English.","applicationCategory":"GameApplication","operatingSystem":"Any","inLanguage":["en","de"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"image":"https://sprites.master3307.org/og-image.png","codeRepository":"https://github.com/Master3307/fortnite-sprites"}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=5f729d5f"><link rel="stylesheet" href="/local.css?v=c1fbe459">
+</head>
+<body>
+<a class="skip" href="#board" data-i="skip"></a>
+<div class="sr-only"><h1>Infinite Sprite Tracker</h1><p>Free Fortnite Infinite Sprites tracker: tick which Sprite variants you and your friends own. No login, no server, your data stays in your browser. Open source, self-hostable. German and English.</p><h2>Sprites</h2><ul><li>Water (Wasser), rare: 7 variants</li><li>Ghost (Spukgeist), epic: 5 variants</li><li>Peeky Peely (Banane), legendary: 5 variants</li><li>Nox (Nox), legendary: 3 variants</li><li>Specks (Specks), rare: 2 variants</li><li>Stitchup (Stitchup): 2 variants</li><li>Fixem (Fixem): 2 variants</li><li>Burdie (Burdie), epic: 2 variants</li><li>Maddival (Maddival), epic: 2 variants</li><li>Durrry (Durrry), epic: 2 variants</li><li>Cammo (Cammo), legendary: 2 variants</li><li>Dirk (Dirk), legendary: 2 variants</li><li>Fin (Fin): 2 variants</li><li>Air (Luft), rare: 5 variants</li><li>Seven (Seven), legendary: 5 variants</li><li>Aura (Aura), epic: 5 variants</li><li>Zero Point (Nullpunkt), mythic: 8 variants</li></ul><p><a href="https://github.com/Master3307/fortnite-sprites">Source code and self-hosting guide on GitHub</a></p></div>
+<noscript><p style="padding:24px;color:#fff">Infinite Sprite Tracker needs JavaScript. Free Fortnite Infinite Sprites tracker: tick which Sprite variants you and your friends own. No login, no server, your data stays in your browser. Open source, self-hostable. German and English.</p></noscript>
+<div id="boot" class="boot" role="status" aria-label="Loading"><span class="spin lg"></span></div>
+<main id="login" class="login" hidden>
+  <form id="loginForm">
+    <h1 data-i="appTitle"></h1>
+    <label for="pw" data-i="pw"></label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button class="solid" data-i="login"></button>
+    <p id="loginErr" class="err" role="alert" hidden></p>
+    <p class="lang"><button type="button" data-lang="de">DE</button><span>/</span><button type="button" data-lang="en">EN</button></p>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <header class="top">
+    <h1 data-i="appTitle"></h1>
+    <div class="top-actions">
+      <span class="spin sm" id="saving" role="status" aria-label="Saving" hidden></span>
+      <span class="ro" id="roBadge" data-i="viewOnly" hidden></span>
+      <span class="live" id="live" role="status"></span>
+      <p class="lang"><button data-lang="de">DE</button><span>/</span><button data-lang="en">EN</button></p>
+      <button id="pplBtn" class="link ppl-open" type="button" aria-haspopup="dialog"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="6" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.5 14c0-3 2-4.6 4.5-4.6s4.5 1.6 4.5 4.6M11 3.2a2.4 2.4 0 0 1 0 4.4M12.2 9.6c1.5.6 2.3 2 2.3 4.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lbl"></span></button>
+      <button id="actBtn" class="link act-open" type="button" aria-haspopup="dialog" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 1.8h9v12.4h-9zM5.7 5.2h4.6M5.7 8h4.6M5.7 10.8h2.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="qrBtn" class="link qr-open" type="button"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3zM9 9h2v2H9zM13 9h2v2h-2zM11 11h2v2h-2zM9 13h2v2H9zM13 13h2v2h-2z" fill="currentColor"/></svg></button>
+      <button id="helpBtn" class="link help-open" type="button" aria-haspopup="dialog"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="1.5" y="3.8" width="13" height="8.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 6.8h.01M6.7 6.8h.01M9.3 6.8h.01M11.8 6.8h.01M5 9.5h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="lbl" data-i="helpBtn"></span></button>
+      <button id="logout" class="link out-btn" type="button"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6.3 2.5H3v11h3.3M10 5l3 3-3 3M13 8H6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl" data-i="logout"></span></button>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div id="groups" class="tabs" role="tablist"></div>
+    <div class="find">
+      <div id="views" class="views" role="group"></div>
+      <input id="q" type="search">
+      <div id="filter" class="dd"></div>
+    </div>
+  </div>
+
+  <div id="done" class="done" role="status" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.5 9.5l6.6-.8z" fill="currentColor"/></svg><div><b></b><span></span></div></div>
+
+  <div class="ledger" id="ledger">
+    <div class="cols" id="cols"></div>
+    <div id="board" tabindex="-1"></div>
+  </div>
+  <p class="foot" data-i="foot"></p>
+</div>
+<div id="qr" class="qr" hidden role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+  <div class="qr-card">
+    <h2 id="qrTitle" data-i="qrTitle"></h2>
+    <div id="qrKinds" class="views" role="group" hidden><button type="button" data-k="member"><span data-i="qrMember"></span></button><button type="button" data-k="visitor"><span data-i="qrVisitor"></span></button></div>
+    <div id="qrCode" class="qr-code"></div>
+    <div class="qr-link"><input id="qrLink" readonly spellcheck="false" aria-label="Link"><button id="qrCopyLink" class="solid" type="button" disabled><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6.8 9.2a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-.9.9M9.2 6.8a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l.9-.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span data-i="copyLink"></span></button></div>
+    <p class="qr-note" id="qrNote"></p>
+    <div class="qr-actions">
+      <button id="qrCopy" class="solid" type="button" disabled><span id="qrCopyIcon" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 10V2M5 4.8L8 2l3 2.8M3.5 8v5.5h9V8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="qrCopyLabel"></span></button>
+      <button id="qrClose" class="solid" type="button" data-i="close"></button>
+    </div>
+  </div>
+</div>
+<div id="help" class="qr" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="qr-card">
+    <h2 id="helpTitle" data-i="helpTitle"></h2>
+    <dl id="helpList" class="keys"></dl>
+    <div class="qr-actions"><button id="helpClose" class="solid" type="button" data-i="close"></button></div>
+  </div>
+</div>
+<div id="ppl" class="qr" hidden role="dialog" aria-modal="true" aria-labelledby="pplTitle">
+  <div class="qr-card">
+    <h2 id="pplTitle" data-i="pplTitle"></h2>
+    <p class="qr-note" data-i="pplNote"></p>
+    <div id="pplList" class="ppl-list"></div>
+    <div class="qr-actions">
+      <button id="pplAdd" class="solid" type="button" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="pplAdd"></span></button>
+      <button id="pplTrash" class="solid" type="button" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 4.5h11M6.3 4.5V2.8h3.4v1.7M4 4.5l.6 8.7h6.8l.6-8.7M6.8 7v3.8M9.2 7v3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button>
+      <button id="pplAll" class="solid" type="button"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.3 8S3.7 3.6 8 3.6 14.7 8 14.7 8 12.3 12.4 8 12.4 1.3 8 1.3 8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span data-i="pplAll"></span></button>
+      <button id="pplClose" class="solid" type="button" data-i="close"></button>
+    </div>
+  </div>
+</div>
+<div id="act" class="qr" hidden role="dialog" aria-modal="true" aria-labelledby="actTitle">
+  <div class="qr-card act-card">
+    <h2 id="actTitle"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path d="M3.5 1.8h9v12.4h-9zM5.7 5.2h4.6M5.7 8h4.6M5.7 10.8h2.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="act"></span></h2>
+    <p class="qr-note" data-i="actNote"></p>
+    <ul id="actList" class="act-list"></ul>
+    <div class="qr-actions"><button id="actClose" class="solid" type="button" data-i="close"></button></div>
+  </div>
+</div>
+<div id="pe" class="qr" hidden role="dialog" aria-modal="true" aria-labelledby="peTitle">
+  <form class="qr-card pe-card" id="peForm" autocomplete="off">
+    <h2 id="peTitle"></h2>
+    <label class="pe-f"><span data-i="peName"></span><input id="peName" maxlength="30" required><small id="peNote" class="pe-note" data-i="peNameNote" hidden></small></label>
+    <div class="pe-f"><span id="peColorL" data-i="peColor"></span>
+      <div id="peSwatches" class="swatches" role="radiogroup" aria-labelledby="peColorL"></div>
+      <div class="pe-custom"><label class="pe-pick"><span data-i="peCustom"></span><input id="peColorIn" type="color" value="#ffe600"></label><input id="peHex" class="pe-hex" maxlength="7" placeholder="#rrggbb" spellcheck="false" aria-label="Hex"></div>
+    </div>
+    <div class="pe-f"><span data-i="peTags"></span>
+      <div id="peChips" class="pe-chips"></div>
+      <small class="pe-note" data-i="peTagHint"></small>
+      <div class="pe-add"><input id="peTagIn" aria-label="Label"><button id="peTagAdd" class="solid" type="button" data-i="peTagAdd"></button></div>
+    </div>
+    <div id="pePrev" class="pe-prev"></div>
+    <p id="peErr" class="err" role="alert" hidden></p>
+    <div class="qr-actions"><button class="solid" id="peSave"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.6l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="peSave"></span></button><button id="peCancel" class="solid" type="button" data-i="peCancel"></button><button id="peRemove" class="solid danger" type="button" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 4.5h11M6.3 4.5V2.8h3.4v1.7M4 4.5l.6 8.7h6.8l.6-8.7M6.8 7v3.8M9.2 7v3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="peRemove"></span></button></div>
+    <div id="peSure" class="pe-sure" hidden role="alertdialog" aria-labelledby="peSureText"><p id="peSureText"></p><div class="qr-actions"><button id="peSureYes" class="solid danger" type="button"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 4.5h11M6.3 4.5V2.8h3.4v1.7M4 4.5l.6 8.7h6.8l.6-8.7M6.8 7v3.8M9.2 7v3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="peSureYes"></span></button><button id="peSureNo" class="solid" type="button" data-i="peBack"></button></div></div>
+  </form>
+</div>
+<div id="tr" class="qr" hidden role="dialog" aria-modal="true" aria-labelledby="trTitle">
+  <div class="qr-card tr-card">
+    <h2 id="trTitle" data-i="trTitle"></h2>
+    <p class="qr-note" data-i="trNote"></p>
+    <div class="tr-find"><input id="trQ" type="search" aria-label="Search"><select id="trTag" aria-label="Filter"></select></div>
+    <div id="trList" class="ppl-list"></div>
+    <div class="qr-actions"><button id="trClose" class="solid" type="button" data-i="close"></button></div>
+  </div>
+</div>
+<div id="party" class="party" aria-hidden="true" hidden></div>
+<button id="jump" class="jump" type="button" tabindex="-1"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"/></svg><span class="lbl" data-i="toTop"></span></button>
+<div id="feed" class="feed" role="log" aria-live="polite" aria-relevant="additions"></div>
+<p id="toast" class="toast" role="alert" hidden></p>
+<script src="/local-api.js?v=c8a62865"></script>
+<script type="module" src="/app.js?v=7a863f65"></script>
+</body>
+</html>

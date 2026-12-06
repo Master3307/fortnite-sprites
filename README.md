@@ -61,3 +61,14 @@ Members see small toasts for what others do (sign-ins and sign-outs, ticks, labe
 Ticks: 40 per 10 seconds per client address, then a 15 second cooldown (HTTP 429 with `Retry-After`; the page puts the box back and says so). People changes: 20 per minute, then 30 seconds. Tune with `SPRITES_TICK_LIMIT`, `SPRITES_TICK_WINDOW_MS`, `SPRITES_TICK_COOLDOWN_MS`, `SPRITES_PEOPLE_LIMIT`, `SPRITES_PEOPLE_COOLDOWN_MS`. Reading and logging in have their own limits.
 
 On phones the QR window's image button is **Share** (the system share sheet gets the PNG); where the browser cannot share files it stays **Copy image**. **Copy link** works everywhere.
+
+## Public version (GitHub Pages)
+
+`docs/` is a serverless build of the same app, published at https://sprites.master3307.org. No login: it keeps your players and ticks in the browser's localStorage (with backup export/import). Build it with `node pages/build.mjs` and commit `docs/`; `node pages/build.mjs --check` fails if `docs/` is stale. Pages serves the `docs/` folder of `master`.
+
+## Self-hosting
+
+Two ways:
+
+- **Static, no server:** copy the `docs/` folder to any static host (Pages, Netlify, nginx). Data stays per browser.
+- **Shared with friends (live sync, password):** run the Node server as described under [Run](#run), ideally behind HTTPS.
