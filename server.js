@@ -48,7 +48,9 @@ const secure = req => TRUST_PROXY && req.headers['x-forwarded-proto'] === 'https
 
 // ---- login rate limit: 8 failures / 10 min per IP ----
 const fails = new Map();
-const ipOf = req => (TRUST_PROXY && req.headers['x-forwarded-for']?.split(',')[0].trim()) || req.socket.remoteAddress;
+// Behind a proxy use the address the proxy itself appended (Cloudflare's header, else the LAST
+// X-Forwarded-For entry); the first entry is client-controlled and spoofable.
+const ipOf = req => (TRUST_PROXY && (req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for']?.split(',').pop().trim())) || req.socket.remoteAddress;
 function limited(ip) { const f = (fails.get(ip) || []).filter(t => Date.now() - t < 600000); fails.set(ip, f); return f.length >= 8; }
 
 // ---- state ----
