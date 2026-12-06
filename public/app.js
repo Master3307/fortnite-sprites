@@ -31,26 +31,39 @@ let es = null;
 const t = k => I18N[lang][k];
 
 // ---------- sound: tiny synthesized blips (no audio files), quiet and short ----------
-let ac, muted = localStorage.getItem('mute') === '1';
-function note(freq, at, dur, { type = 'triangle', vol = .06, to = 0 } = {}) {
-  const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + at;
-  o.type = type; o.frequency.setValueAtTime(freq, t0);
-  if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + dur);
-  g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
-  o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + dur + .02);
+let ac, bus, muted = localStorage.getItem('mute') === '1';
+function setup() { // one shared output: a limiter so stacked or quick sounds never jump in volume
+  ac = new AudioContext();
+  const comp = ac.createDynamicsCompressor();
+  comp.threshold.value = -26; comp.knee.value = 12; comp.ratio.value = 14; comp.attack.value = .002; comp.release.value = .12;
+  const master = ac.createGain(); master.gain.value = .9;
+  comp.connect(master).connect(ac.destination); bus = comp;
+}
+// vol is the loudness we want to hear: low notes need more gain than high ones to sound equally loud
+function note(freq, at, dur, { type = 'triangle', vol = .06, to = 0, bell = false } = {}) {
+  const t0 = ac.currentTime + at, level = vol * Math.min(1.7, Math.max(.45, Math.sqrt(520 / freq)));
+  const g = ac.createGain();
+  g.gain.setValueAtTime(.0001, t0); g.gain.linearRampToValueAtTime(level, t0 + .006); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  g.connect(bus);
+  for (const [mul, share] of bell ? [[1, 1], [2, .3]] : [[1, 1]]) {
+    const o = ac.createOscillator(), og = ac.createGain();
+    o.type = bell ? 'sine' : type; o.frequency.setValueAtTime(freq * mul, t0);
+    if (to) o.frequency.exponentialRampToValueAtTime(to * mul, t0 + dur);
+    og.gain.value = share; o.connect(og).connect(g); o.start(t0); o.stop(t0 + dur + .03);
+  }
 }
 const SOUNDS = {
-  tick: () => { note(660, 0, .08); note(990, .06, .12, { vol: .07 }); },
-  untick: () => note(320, 0, .09, { type: 'sine', vol: .05, to: 200 }),
-  complete: () => { [523, 659, 784, 1047].forEach((f, i) => note(f, i * .08, .16, { vol: .07 })); note(1568, .34, .3, { type: 'sine', vol: .05 }); },
-  tab: () => note(520, 0, .05, { vol: .04 }),
-  open: () => note(380, 0, .08, { type: 'sine', vol: .04, to: 700 }),
-  pick: () => note(880, 0, .06, { vol: .045 }),
-  error: () => note(170, 0, .16, { type: 'sawtooth', vol: .04, to: 120 }),
+  tick: () => { note(784, 0, .16, { bell: true, vol: .07 }); note(1175, .07, .22, { bell: true, vol: .07 }); },
+  untick: () => note(330, 0, .1, { type: 'sine', vol: .06, to: 220 }),
+  complete: () => { [523, 659, 784, 1047].forEach((f, i) => note(f, i * .09, .22, { bell: true, vol: .08 })); note(1568, .38, .4, { bell: true, vol: .06 }); },
+  tab: () => note(560, 0, .06, { vol: .05 }),
+  open: () => note(400, 0, .09, { type: 'sine', vol: .05, to: 720 }),
+  pick: () => note(880, 0, .07, { vol: .05 }),
+  error: () => note(180, 0, .18, { type: 'sawtooth', vol: .05, to: 125 }),
 };
 function sfx(name) {
   if (muted) return;
-  try { ac ??= new AudioContext(); if (ac.state === 'suspended') ac.resume(); SOUNDS[name](); } catch {}
+  try { if (!ac) setup(); if (ac.state === 'suspended') ac.resume(); SOUNDS[name](); } catch {}
 }
 
 // ---------- api ----------
