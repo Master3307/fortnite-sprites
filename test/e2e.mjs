@@ -259,6 +259,15 @@ await ev(`document.querySelector('[data-lang="en"]').click(); window.scrollTo(0,
 { const { readdirSync } = await import('node:fs');
   ok('a dated state backup is written', readdirSync(TMP).some(f => /^state\.json\.\d{4}-\d\d-\d\d$/.test(f)), readdirSync(TMP).join(',')); }
 
+// ---- pictures stay hidden until fully loaded
+await ev(`window.__d = document.createElement('div'); window.__d.className = 'pic'; window.__d.innerHTML = '<img alt="">'; document.body.append(window.__d); 1`);
+const hiddenFirst = await ev(`getComputedStyle(window.__d.firstChild).opacity === '0'`);
+await ev(`window.__d.classList.add('ok'); 1`); await sleep(500);
+ok('a picture that has not loaded is invisible, and shows once marked loaded', hiddenFirst && await ev(`getComputedStyle(window.__d.firstChild).opacity === '1'`));
+await ev(`window.__d.remove(); 1`);
+ok('every loaded sprite picture on the page is visible', await ev(`[...document.querySelectorAll('.pic.ok img')].length > 0 && [...document.querySelectorAll('.pic.ok img')].every(i => getComputedStyle(i).opacity !== '0')`));
+ok('no picture is shown while still loading', await ev(`[...document.querySelectorAll('.pic:not(.ok) img')].every(i => getComputedStyle(i).opacity === '0')`));
+
 // ---- security
 const anon = await fetch(B + '/api/data'); ok('API requires login (401)', anon.status === 401);
 const anonImg = await fetch(B + '/icons/fin__normal.webp'); ok('icons require login (401)', anonImg.status === 401);
