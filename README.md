@@ -5,7 +5,7 @@
 <p align="center"><b>Tick every Fortnite Infinite Sprite you and your friends own.</b><br>
 Free, open source, no dependencies. German and English.</p>
 
-<p align="center"><a href="https://sprites.master3307.org"><b>Open the app</b></a> · <a href="#self-hosting">Self-host it</a> · <a href="#features">Features</a></p>
+<p align="center"><a href="https://sprites.master3307.org"><b>Open the app</b></a> ・ <a href="#self-hosting">Self-host it</a> ・ <a href="#features">Features</a></p>
 
 Sprites are called "Geister" in the German game; the app shows both names (e.g. Banane / Peeky Peely). Unofficial fan tool, not affiliated with Epic Games. Fortnite and Infinite Sprites are trademarks of Epic Games.
 

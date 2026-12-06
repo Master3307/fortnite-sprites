@@ -286,7 +286,7 @@ function actText(e) {
   switch (e.kind) {
     case 'login': return `${t(e.role === 'visitor' ? 'roleVisitor' : 'roleMember')} ${t('aLogin')}`;
     case 'logout': return `${t(e.role === 'visitor' ? 'roleVisitor' : 'roleMember')} ${t('aLogout')}`;
-    case 'tick': { const [s, v] = e.key.split(':'); return `${e.player}: ${nm(s)} · ${t('v')[v] || v} ${e.value ? '✓' : '✗'}`; }
+    case 'tick': { const [s, v] = e.key.split(':'); return `${e.player}: ${nm(s)} ・ ${t('v')[v] || v} ${e.value ? '✓' : '✗'}`; }
     case 'person_add': return `${t('aAdd')}: ${e.name}`;
     case 'person_rename': return `${t('aRename')}: ${e.from} → ${e.to}`;
     case 'person_remove': return `${t('aRemove')}: ${e.name}`;
@@ -448,7 +448,7 @@ function syncDone() {
   const done = players.length > 0 && scope.length > 0 && scope.every(s => s.variants.every(v => players.every(p => has(`${s.id}:${v}`, p))));
   const total = scope.reduce((n, s) => n + s.variants.length, 0);
   $('#done').hidden = !done;
-  if (done) { $('#done b').textContent = t('allDone'); $('#done span').textContent = `${t(tab)} · ${players.length} ${t('ppl')} · ${total} / ${total}`; }
+  if (done) { $('#done b').textContent = t('allDone'); $('#done span').textContent = `${t(tab)} ・ ${players.length} ${t('ppl')} ・ ${total} / ${total}`; }
   if (done && !allDone && celebrateNext) celebrate(players);
   allDone = done; celebrateNext = false;
 }
