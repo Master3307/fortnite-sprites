@@ -8,7 +8,7 @@ const I18N = {
     list: 'Liste', grid: 'Raster', search: 'Suchen …', all: 'Alle', new: 'Neu', returning: 'Zurückgekehrt',
     fAll: 'Alles', fAny: 'Fehlt irgendwo', fNone: 'Fehlt allen', fDone: 'Komplett', fMiss: 'Fehlt bei',
     saveFail: 'Nicht gespeichert – bitte noch mal versuchen.', wrong: 'Falsches Passwort.', many: 'Zu viele Versuche. Bitte später erneut.', empty: 'Nichts gefunden.',
-    from: 'ab', complete: 'Komplett', soundOn: 'Ton: an', soundOff: 'Ton: aus', how: 'Fundort', cost: 'Kosten', rarity: { rare: 'Selten', epic: 'Episch', legendary: 'Legendär', mythic: 'Mythisch' }, foot: 'Sprites heißen im deutschen Spiel „Geister“. Änderungen erscheinen sofort bei allen.',
+    from: 'ab', complete: 'Komplett', how: 'Fundort', cost: 'Kosten', rarity: { rare: 'Selten', epic: 'Episch', legendary: 'Legendär', mythic: 'Mythisch' }, foot: 'Sprites heißen im deutschen Spiel „Geister“. Änderungen erscheinen sofort bei allen.',
     v: { normal: 'Normal', infinite: 'Unendlich (Infinite)', outoftime: 'Out of Time', gold: 'Gold', gummi: 'Gummi', galaxy: 'Galaxy', holo: 'Holo', gem: 'Gem', cube: 'Cube', quack: 'Quack (Ente)' },
   },
   en: {
@@ -17,7 +17,7 @@ const I18N = {
     list: 'List', grid: 'Grid', search: 'Search …', all: 'All', new: 'New', returning: 'Returning',
     fAll: 'Everything', fAny: 'Missing somewhere', fNone: 'Missing for all', fDone: 'Complete', fMiss: 'Missing for',
     saveFail: 'Not saved – please try again.', wrong: 'Wrong password.', many: 'Too many attempts. Try again later.', empty: 'Nothing found.',
-    from: 'from', complete: 'Complete', soundOn: 'Sound: on', soundOff: 'Sound: off', how: 'Where', cost: 'Cost', rarity: { rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' }, foot: 'In the German game, Sprites are called “Geister”. Changes show up for everyone instantly.',
+    from: 'from', complete: 'Complete', how: 'Where', cost: 'Cost', rarity: { rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' }, foot: 'In the German game, Sprites are called “Geister”. Changes show up for everyone instantly.',
     v: { normal: 'Normal', infinite: 'Infinite', outoftime: 'Out of Time', gold: 'Gold', gummi: 'Gummi', galaxy: 'Galaxy', holo: 'Holo', gem: 'Gem', cube: 'Cube', quack: 'Quack (Duck)' },
   },
 };
@@ -29,42 +29,6 @@ let anim = true, popKey = null, cheer = null, ddOpen = false; // anim: fade the 
 let D = null; // { catalog, icons, state }
 let es = null;
 const t = k => I18N[lang][k];
-
-// ---------- sound: tiny synthesized blips (no audio files), quiet and short ----------
-let ac, bus, muted = localStorage.getItem('mute') === '1';
-function setup() { // one shared output: a limiter so stacked or quick sounds never jump in volume
-  ac = new AudioContext();
-  const comp = ac.createDynamicsCompressor();
-  comp.threshold.value = -26; comp.knee.value = 12; comp.ratio.value = 14; comp.attack.value = .002; comp.release.value = .12;
-  const master = ac.createGain(); master.gain.value = .9;
-  comp.connect(master).connect(ac.destination); bus = comp;
-}
-// vol is the loudness we want to hear: low notes need more gain than high ones to sound equally loud
-function note(freq, at, dur, { type = 'triangle', vol = .06, to = 0, bell = false } = {}) {
-  const t0 = ac.currentTime + at, level = vol * Math.min(1.7, Math.max(.45, Math.sqrt(520 / freq)));
-  const g = ac.createGain();
-  g.gain.setValueAtTime(.0001, t0); g.gain.linearRampToValueAtTime(level, t0 + .006); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
-  g.connect(bus);
-  for (const [mul, share] of bell ? [[1, 1], [2, .3]] : [[1, 1]]) {
-    const o = ac.createOscillator(), og = ac.createGain();
-    o.type = bell ? 'sine' : type; o.frequency.setValueAtTime(freq * mul, t0);
-    if (to) o.frequency.exponentialRampToValueAtTime(to * mul, t0 + dur);
-    og.gain.value = share; o.connect(og).connect(g); o.start(t0); o.stop(t0 + dur + .03);
-  }
-}
-const SOUNDS = {
-  tick: () => { note(784, 0, .16, { bell: true, vol: .07 }); note(1175, .07, .22, { bell: true, vol: .07 }); },
-  untick: () => note(330, 0, .1, { type: 'sine', vol: .06, to: 220 }),
-  complete: () => { [523, 659, 784, 1047].forEach((f, i) => note(f, i * .09, .22, { bell: true, vol: .08 })); note(1568, .38, .4, { bell: true, vol: .06 }); },
-  tab: () => note(560, 0, .06, { vol: .05 }),
-  open: () => note(400, 0, .09, { type: 'sine', vol: .05, to: 720 }),
-  pick: () => note(880, 0, .07, { vol: .05 }),
-  error: () => note(180, 0, .18, { type: 'sawtooth', vol: .05, to: 125 }),
-};
-function sfx(name) {
-  if (muted) return;
-  try { if (!ac) setup(); if (ac.state === 'suspended') ac.resume(); SOUNDS[name](); } catch {}
-}
 
 // ---------- api ----------
 async function post(path, body) {
@@ -156,9 +120,7 @@ function pic(sp, v) {
   return `<div class="pic" title="${esc(label)}">${src ? `<img src="${src}" alt="${esc(label)}" loading="lazy">` : `<div class="ph" role="img" aria-label="${esc(label)}">${esc(sp.name[0])}</div>`}</div>`;
 }
 
-function renderMute() { const b = $('#mute'); b.textContent = t(muted ? 'soundOff' : 'soundOn'); b.setAttribute('aria-pressed', String(!muted)); }
 function applyStaticText() {
-  renderMute();
   document.documentElement.lang = lang;
   document.title = t('appTitle');
   document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
@@ -248,18 +210,17 @@ $('#board').addEventListener('change', e => {
   const key = c.dataset.key, player = c.dataset.p, value = c.checked, k = `${key}|${player}`;
   const sp = D.catalog.sprites.find(x => x.id === key.split(':')[0]), was = isComplete(sp);
   if (value) D.state.have[k] = true; else delete D.state.have[k]; // optimistic
-  const done = !was && isComplete(sp); if (done) cheer = sp.id;
-  sfx(done ? 'complete' : value ? 'tick' : 'untick');
+  if (!was && isComplete(sp)) cheer = sp.id;
   popKey = k; render();
-  const undo = () => { if (value) delete D.state.have[k]; else D.state.have[k] = true; render(); toast(t('saveFail')); sfx('error'); };
+  const undo = () => { if (value) delete D.state.have[k]; else D.state.have[k] = true; render(); toast(t('saveFail')); };
   post('/api/have', { key, player, value }).then(r => { if (!r.ok && r.status !== 401) undo(); }, undo);
 });
-$('#groups').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { tab = b.dataset.g; anim = true; sfx('tab'); render(); } });
-$('#views').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; localStorage.setItem('view', view); anim = true; sfx('tab'); render(); } });
+$('#groups').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { tab = b.dataset.g; anim = true; render(); } });
+$('#views').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; localStorage.setItem('view', view); anim = true; render(); } });
 $('#filter').addEventListener('click', e => {
   const o = e.target.closest('[data-v]');
-  if (o) { filter = o.dataset.v; ddOpen = false; anim = true; sfx('pick'); render(); return; }
-  if (e.target.closest('.dd-btn')) { ddOpen = !ddOpen; if (ddOpen) sfx('open'); render(); }
+  if (o) { filter = o.dataset.v; ddOpen = false; anim = true; render(); return; }
+  if (e.target.closest('.dd-btn')) { ddOpen = !ddOpen; render(); }
 });
 document.addEventListener('click', e => { if (ddOpen && !e.composedPath().includes($('#filter'))) { ddOpen = false; render(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && ddOpen) { ddOpen = false; render(); $('#filter .dd-btn').focus(); } });
@@ -269,7 +230,6 @@ document.addEventListener('click', e => {
   lang = b.dataset.lang; localStorage.setItem('lang', lang); render();
 });
 
-$('#mute').addEventListener('click', () => { muted = !muted; localStorage.setItem('mute', muted ? '1' : '0'); renderMute(); sfx('pick'); });
 applyStaticText();
 new ResizeObserver(() => document.documentElement.style.setProperty('--barh', `${$('.bar').offsetHeight}px`)).observe($('.bar'));
 start();
