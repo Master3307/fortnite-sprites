@@ -201,10 +201,10 @@ await sleep(400);
 
 // ---- back to top
 await ev(`window.scrollTo(0, 2000); 1`); await sleep(400);
-ok('back-to-top shows after scrolling down', await ev(`document.querySelector('#totop').classList.contains('show') && document.querySelector('#totop').tabIndex === 0`));
-await ev(`document.querySelector('#totop').click(); 1`);
+ok('back-to-top shows after scrolling down', await ev(`document.querySelector('#jump').classList.contains('show') && document.querySelector('#jump').tabIndex === 0`));
+await ev(`document.querySelector('#jump').click(); 1`);
 ok('back-to-top scrolls to the very top', await waitFor(`window.scrollY === 0`, 5000));
-ok('back-to-top hides again at the top', await waitFor(`!document.querySelector('#totop').classList.contains('show')`, 2000));
+ok('back-to-top hides again at the top', await waitFor(`!document.querySelector('#jump').classList.contains('show')`, 2000));
 
 await ev(`document.querySelector('[data-v="list"]').click(); 1`);
 
@@ -238,16 +238,16 @@ for (const w of [1400, 1000, 700]) {
 }
 await send('Emulation.clearDeviceMetricsOverride'); await ev(`document.querySelector('[data-lang="en"]').click(); 1`); await sleep(300);
 await ev(`window.scrollTo(0, 2000); 1`); await sleep(400);
-ok('back-to-top sits at the screen edge with room to spare', await ev(`window.innerWidth - document.querySelector('#totop').getBoundingClientRect().right >= 24`));
+ok('back-to-top sits at the screen edge with room to spare', await ev(`window.innerWidth - document.querySelector('#jump').getBoundingClientRect().right >= 24`));
 await ev(`window.scrollTo(0, 0); 1`);
 
 // ---- back-to-top re-checks after a rebuild, in both languages
 for (const l of ['en', 'de']) {
   await ev(`document.querySelector('[data-lang="${l}"]').click(); window.scrollTo(0, 2500); 1`); await sleep(500);
-  ok(`back-to-top visible in ${l} after scrolling`, await ev(`document.querySelector('#totop').classList.contains('show') && getComputedStyle(document.querySelector('#totop')).opacity === '1'`));
+  ok(`back-to-top visible in ${l} after scrolling`, await ev(`document.querySelector('#jump').classList.contains('show') && getComputedStyle(document.querySelector('#jump')).opacity === '1'`));
   await ev(`window.scrollTo(0, 2500); document.querySelector('#q').value = 'a'; document.querySelector('#q').dispatchEvent(new Event('input')); document.querySelector('#q').value = ''; document.querySelector('#q').dispatchEvent(new Event('input')); window.scrollTo(0, 2500); 1`); await sleep(400);
-  ok(`back-to-top still visible in ${l} after the list was rebuilt`, await ev(`document.querySelector('#totop').classList.contains('show')`));
-  ok(`back-to-top label in ${l}`, await ev(`document.querySelector('#totop .lbl').textContent`) === (l === 'en' ? 'Back to top' : 'Nach oben'));
+  ok(`back-to-top still visible in ${l} after the list was rebuilt`, await ev(`document.querySelector('#jump').classList.contains('show')`));
+  ok(`back-to-top label in ${l}`, await ev(`document.querySelector('#jump .lbl').textContent`) === (l === 'en' ? 'To top' : 'Nach oben'));
 }
 await ev(`document.querySelector('[data-lang="en"]').click(); window.scrollTo(0, 0); 1`); await sleep(300);
 

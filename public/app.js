@@ -17,7 +17,7 @@ const I18N = {
     list: 'List', grid: 'Grid', search: 'Search …', all: 'All', new: 'New', returning: 'Returning',
     fAll: 'All', fAny: 'Missing somewhere', fNone: 'Missing for all', fDone: 'Complete', fMiss: 'Missing for',
     saveFail: 'Not saved – please try again.', wrong: 'Wrong password.', many: 'Too many attempts. Try again later.', empty: 'Nothing found.',
-    from: 'from', complete: 'Complete', toTop: 'Back to top', how: 'Where', cost: 'Cost', rarity: { rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' }, foot: 'In the German game, Sprites are called “Geister”. Changes show up for everyone instantly.',
+    from: 'from', complete: 'Complete', toTop: 'To top', how: 'Where', cost: 'Cost', rarity: { rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' }, foot: 'In the German game, Sprites are called “Geister”. Changes show up for everyone instantly.',
     v: { normal: 'Normal', infinite: 'Infinite', outoftime: 'Out of Time', gold: 'Gold', gummi: 'Gummi', galaxy: 'Galaxy', holo: 'Holo', gem: 'Gem', cube: 'Cube', quack: 'Quack (Duck)' },
   },
 };
@@ -135,7 +135,6 @@ function pic(sp, v) {
 }
 
 function applyStaticText() {
-  $('#totop').title = $('#totop').ariaLabel = t('toTop');
   document.documentElement.lang = lang;
   document.title = t('appTitle');
   document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
@@ -297,11 +296,11 @@ let topShown = false;
 const syncTop = () => {
   const show = window.scrollY > 420;
   if (show === topShown) return;
-  topShown = show; $('#totop').classList.toggle('show', show); $('#totop').tabIndex = show ? 0 : -1;
+  topShown = show; $('#jump').classList.toggle('show', show); $('#jump').tabIndex = show ? 0 : -1;
 };
 addEventListener('scroll', syncTop, { passive: true });
 addEventListener('resize', syncTop);
-$('#totop').addEventListener('click', () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+$('#jump').addEventListener('click', () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
 applyStaticText();
 new ResizeObserver(() => document.documentElement.style.setProperty('--barh', `${$('.bar').offsetHeight}px`)).observe($('.bar'));
 start();
