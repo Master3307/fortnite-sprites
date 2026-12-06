@@ -3,7 +3,7 @@ const COLORS = ['var(--p0)', 'var(--p1)', 'var(--p2)'];
 
 const I18N = {
   de: {
-    appTitle: 'Infinite Sprite Tracker', login: 'Anmelden', pw: 'Passwort', logout: 'Abmelden', qr: 'QR-Login', qrTitle: 'Mit QR-Code anmelden', qrNote: 'Mit dem Handy scannen, schon bist du drin. Enthält das Passwort, nur an die Gruppe weitergeben.', close: 'Schließen', copy: 'Bild kopieren', copied: 'Kopiert', copyFail: 'Kopieren hat nicht geklappt. Rechtsklick auf den Code geht auch.',
+    appTitle: 'Infinite Sprite Tracker', login: 'Anmelden', pw: 'Passwort', logout: 'Abmelden', tagsOn: 'Labels an', tagsOff: 'Labels aus', qr: 'QR-Login', qrTitle: 'Mit QR-Code anmelden', qrNote: 'Mit dem Handy scannen, schon bist du drin. Enthält das Passwort, nur an die Gruppe weitergeben.', close: 'Schließen', copy: 'Bild kopieren', copied: 'Kopiert', copyFail: 'Kopieren hat nicht geklappt. Rechtsklick auf den Code geht auch.',
     live: 'Live', offline: 'Getrennt',
     list: 'Liste', grid: 'Raster', search: 'Suchen …', all: 'Alle', new: 'Neu', returning: 'Zurückgekehrt',
     fAll: 'Alles', fAny: 'Fehlt irgendwo', fNone: 'Fehlt allen', fDone: 'Komplett', fMiss: 'Fehlt bei',
@@ -12,7 +12,7 @@ const I18N = {
     v: { normal: 'Normal', infinite: 'Unendlich (Infinite)', outoftime: 'Out of Time', gold: 'Gold', gummi: 'Gummi', galaxy: 'Galaxy', holo: 'Holo', gem: 'Gem', cube: 'Cube', quack: 'Quack (Ente)' },
   },
   en: {
-    appTitle: 'Infinite Sprite Tracker', login: 'Sign in', pw: 'Password', logout: 'Sign out', qr: 'QR login', qrTitle: 'Log in with a QR code', qrNote: 'Scan it with your phone and you are in. It contains the password, so only share it with the group.', close: 'Close', copy: 'Copy image', copied: 'Copied', copyFail: 'Copy failed. Right-click the code works too.',
+    appTitle: 'Infinite Sprite Tracker', login: 'Sign in', pw: 'Password', logout: 'Sign out', tagsOn: 'Labels on', tagsOff: 'Labels off', qr: 'QR login', qrTitle: 'Log in with a QR code', qrNote: 'Scan it with your phone and you are in. It contains the password, so only share it with the group.', close: 'Close', copy: 'Copy image', copied: 'Copied', copyFail: 'Copy failed. Right-click the code works too.',
     live: 'Live', offline: 'Disconnected',
     list: 'List', grid: 'Grid', search: 'Search …', all: 'All', new: 'New', returning: 'Returning',
     fAll: 'All', fAny: 'Missing somewhere', fNone: 'Missing for all', fDone: 'Complete', fMiss: 'Missing for',
@@ -22,6 +22,7 @@ const I18N = {
   },
 };
 
+let showTags = localStorage.getItem('tags') !== 'off'; // per browser
 let lang = localStorage.getItem('lang') || (navigator.language.startsWith('de') ? 'de' : 'en');
 let tab = 'all', filter = 'all', query = '', online = false;
 let view = localStorage.getItem('view') === 'grid' ? 'grid' : 'list';
@@ -88,6 +89,7 @@ async function copyQr() {
 }
 const closeQr = () => { $('#qr').hidden = true; $('#qrCode').innerHTML = ''; $('#qrBtn').focus(); };
 $('#qrBtn').addEventListener('click', openQr);
+$('#tagsBtn').addEventListener('click', () => { showTags = !showTags; localStorage.setItem('tags', showTags ? 'on' : 'off'); renderTagsBtn(); });
 $('#qrClose').addEventListener('click', closeQr);
 $('#qrCopy').addEventListener('click', copyQr);
 $('#qr').addEventListener('click', e => { if (e.target === $('#qr')) closeQr(); });
@@ -176,17 +178,23 @@ function pic(sp, v) {
   return `<div class="pic" title="${esc(label)}">${src ? `<img src="${src}" alt="${esc(label)}" loading="lazy" draggable="false">` : `<div class="ph" role="img" aria-label="${esc(label)}">${esc(sp.name[0])}</div>`}</div>`;
 }
 
+function renderTagsBtn() { // the small switch that hides the label chips in this browser
+  document.documentElement.classList.toggle('no-tags', !showTags);
+  const b = $('#tagsBtn'); b.setAttribute('aria-pressed', showTags); b.querySelector('.lbl').textContent = t(showTags ? 'tagsOn' : 'tagsOff');
+}
 function applyStaticText() {
   document.documentElement.lang = lang;
   document.title = t('appTitle');
   document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
   $('#q').placeholder = t('search');
+  renderTagsBtn();
   document.querySelectorAll('[data-lang]').forEach(b => { b.classList.toggle('on', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); });
 }
 
 // progress follows the active tab only
 function renderCols() {
   const { players, sprites } = D.catalog;
+  $('#tagsBtn').hidden = !Object.keys(D.catalog.tags || {}).length; // nothing to switch if nobody has labels
   const scope = sprites.filter(inTab);
   const total = scope.reduce((n, s) => n + s.variants.length, 0);
   $('#cols').innerHTML = '<div></div>' + players.map((p, i) => {

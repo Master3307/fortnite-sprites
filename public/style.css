@@ -120,6 +120,9 @@ input:hover { border-color: var(--faint); }
 .cols { position: sticky; top: var(--barh, 56px); z-index: 2; background: var(--bg); padding: 10px 0 9px; }
 .pl { text-align: center; padding: 0 6px; display: flex; flex-direction: column; align-self: stretch; }
 .pl b { display: block; color: var(--c); font-size: 15px; overflow: hidden; text-overflow: ellipsis; }
+.no-tags .tags { display: none; }
+.tags-btn { display: inline-flex; align-items: center; gap: 6px; }
+.tags-btn[aria-pressed=false] svg { opacity: .45; }
 .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 3px; }
 .tags em { font-style: italic; font-weight: 800; font-stretch: 80%; text-transform: uppercase; letter-spacing: .03em; font-size: 10px; line-height: 1; padding: 3px 7px 2px; background: var(--c); color: var(--bg); transform: skewX(-8deg); box-shadow: 2px 2px 0 rgba(0, 0, 0, .35); }
 .pl span { display: block; color: var(--dim); font-size: 12px; margin: 1px 0 5px; }
@@ -282,6 +285,7 @@ input:hover { border-color: var(--faint); }
   .vname { gap: 8px; }
   .vname .pic { width: 30px; height: 30px; }
   .jump { padding: 0 14px; }
+  .tags-btn .lbl, .qr-open .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .jump .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* phones: icon only, text stays for screen readers */
 }
 /* very narrow phones: keep the tabs inside the screen */

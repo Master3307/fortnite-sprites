@@ -307,6 +307,15 @@ ok('sprite pictures cannot be dragged', await ev(`[...document.querySelectorAll(
 
 ok('each player has their label chips under the name', await ev(`[...document.querySelectorAll('.cols .pl')].map(p => [...p.querySelectorAll('.tags em')].map(e => e.textContent).join('+')).join('|') === 'Alpha+Beta|Gamma|Delta'`));
 
+// ---- the labels switch: hides the chips in this browser only, and is remembered
+ok('labels switch is shown and chips are visible by default', await ev(`!document.querySelector('#tagsBtn').hidden && getComputedStyle(document.querySelector('.tags')).display !== 'none'`));
+await ev(`document.querySelector('#tagsBtn').click(); 1`); await sleep(200);
+ok('switching labels off hides the chips and remembers it', await ev(`getComputedStyle(document.querySelector('.tags')).display === 'none' && localStorage.getItem('tags') === 'off' && document.querySelector('#tagsBtn').getAttribute('aria-pressed') === 'false'`));
+await ev(`location.reload(); 1`); await sleep(2500);
+ok('labels stay off after a reload', await ev(`getComputedStyle(document.querySelector('.tags')).display === 'none'`));
+await ev(`document.querySelector('#tagsBtn').click(); 1`); await sleep(200);
+ok('switching labels on shows them again', await ev(`getComputedStyle(document.querySelector('.tags')).display !== 'none' && localStorage.getItem('tags') === 'on'`));
+
 // ---- security
 const anon = await fetch(B + '/api/data'); ok('API requires login (401)', anon.status === 401);
 const anonImg = await fetch(B + '/icons/fin__normal.webp'); ok('icons require login (401)', anonImg.status === 401);
