@@ -8,16 +8,16 @@ const I18N = {
     list: 'Liste', grid: 'Raster', search: 'Suchen …', all: 'Alle', new: 'Neu', returning: 'Zurückgekehrt',
     fAll: 'Alles', fAny: 'Fehlt irgendwo', fNone: 'Fehlt allen', fDone: 'Komplett', fMiss: 'Fehlt bei',
     saveFail: 'Nicht gespeichert – bitte noch mal versuchen.', wrong: 'Falsches Passwort.', many: 'Zu viele Versuche. Bitte später erneut.', empty: 'Nichts gefunden.',
-    from: 'ab', complete: 'Komplett', how: 'Fundort', cost: 'Kosten', rarity: { rare: 'Selten', epic: 'Episch', legendary: 'Legendär', mythic: 'Mythisch' }, foot: 'Sprites heißen im deutschen Spiel „Geister“. Änderungen erscheinen sofort bei allen.',
+    from: 'ab', complete: 'Komplett', toTop: 'Nach oben', how: 'Fundort', cost: 'Kosten', rarity: { rare: 'Selten', epic: 'Episch', legendary: 'Legendär', mythic: 'Mythisch' }, foot: 'Sprites heißen im deutschen Spiel „Geister“. Änderungen erscheinen sofort bei allen.',
     v: { normal: 'Normal', infinite: 'Unendlich (Infinite)', outoftime: 'Out of Time', gold: 'Gold', gummi: 'Gummi', galaxy: 'Galaxy', holo: 'Holo', gem: 'Gem', cube: 'Cube', quack: 'Quack (Ente)' },
   },
   en: {
     appTitle: 'Sprite Tracker', login: 'Sign in', pw: 'Password', logout: 'Sign out',
     live: 'Live', offline: 'Disconnected',
     list: 'List', grid: 'Grid', search: 'Search …', all: 'All', new: 'New', returning: 'Returning',
-    fAll: 'Everything', fAny: 'Missing somewhere', fNone: 'Missing for all', fDone: 'Complete', fMiss: 'Missing for',
+    fAll: 'All', fAny: 'Missing somewhere', fNone: 'Missing for all', fDone: 'Complete', fMiss: 'Missing for',
     saveFail: 'Not saved – please try again.', wrong: 'Wrong password.', many: 'Too many attempts. Try again later.', empty: 'Nothing found.',
-    from: 'from', complete: 'Complete', how: 'Where', cost: 'Cost', rarity: { rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' }, foot: 'In the German game, Sprites are called “Geister”. Changes show up for everyone instantly.',
+    from: 'from', complete: 'Complete', toTop: 'Back to top', how: 'Where', cost: 'Cost', rarity: { rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' }, foot: 'In the German game, Sprites are called “Geister”. Changes show up for everyone instantly.',
     v: { normal: 'Normal', infinite: 'Infinite', outoftime: 'Out of Time', gold: 'Gold', gummi: 'Gummi', galaxy: 'Galaxy', holo: 'Holo', gem: 'Gem', cube: 'Cube', quack: 'Quack (Duck)' },
   },
 };
@@ -26,7 +26,7 @@ let lang = localStorage.getItem('lang') || (navigator.language.startsWith('de') 
 let tab = 'all', filter = 'all', query = '', online = false;
 let view = localStorage.getItem('view') === 'grid' ? 'grid' : 'list';
 let pending = 0; // saves in flight
-let anim = true, popKey = null, ddOpen = false; // anim: fade the list in once; popKey: the box that just changed
+let popKey = null, ddOpen = false; // popKey: the box that just changed
 let D = null; // { catalog, icons, state }
 let es = null;
 const t = k => I18N[lang][k];
@@ -135,6 +135,7 @@ function pic(sp, v) {
 }
 
 function applyStaticText() {
+  $('#totop').title = $('#totop').ariaLabel = t('toTop');
   document.documentElement.lang = lang;
   document.title = t('appTitle');
   document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
@@ -156,7 +157,7 @@ function renderCols() {
 // One box changed: update just that box, its card, the Complete mark and the counters, so pictures are never rebuilt.
 // With an active filter the list itself may change, so that case still re-renders.
 function refresh(key, player) {
-  if (filter !== 'all') { popKey = `${key}|${player}`; return render(); }
+  if (filter !== 'all') { popKey = `${key}|${player}`; renderCols(); return renderBoard(); }
   renderCols();
   const input = document.querySelector(`input[data-key="${key}"][data-p="${player}"]`); if (!input) return;
   input.checked = has(key, player);
@@ -166,33 +167,38 @@ function refresh(key, player) {
   sec.classList.toggle('complete', done);
   if (done && !badge) h2.insertAdjacentHTML('beforeend', `<em class="badge">${t('complete')}</em>`);
   if (!done && badge) badge.remove();
-  const once = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); el.addEventListener('animationend', () => el.classList.remove(cls), { once: true }); };
   once(input, 'pop');
   if (done && !was) once(sec, 'cheer');
 }
 
-function render() {
-  applyStaticText();
-  if (!D) return;
-  renderLive();
-  const { players, sprites } = D.catalog;
+const once = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); el.addEventListener('animationend', () => el.classList.remove(cls), { once: true }); };
 
+// Each part renders on its own, so a click only touches what it changes.
+let barLang = null;
+function renderBar() { // tabs and view buttons are built once per language; afterwards only their highlight changes
+  const { sprites } = D.catalog;
+  if (barLang !== lang) {
+    barLang = lang;
+    $('#views').innerHTML = ['list', 'grid'].map(k => `<button data-v="${k}">${t(k)}</button>`).join('');
+    const count = k => sprites.filter(s => k === 'all' || (k === 'returning') === !!s.returning).length;
+    $('#groups').innerHTML = ['all', 'new', 'returning'].map(k => `<button role="tab" data-g="${k}">${t(k)}<small>${count(k)}</small></button>`).join('');
+  }
   $('#ledger').classList.toggle('grid', view === 'grid');
-  $('#views').innerHTML = ['list', 'grid'].map(k => `<button data-v="${k}" aria-pressed="${k === view}" class="${k === view ? 'on' : ''}">${t(k)}</button>`).join('');
+  $('#views').querySelectorAll('[data-v]').forEach(b => { const on = b.dataset.v === view; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $('#groups').querySelectorAll('[data-g]').forEach(b => { const on = b.dataset.g === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+}
 
-  const count = k => sprites.filter(s => k === 'all' || (k === 'returning') === !!s.returning).length;
-  $('#groups').innerHTML = ['all', 'new', 'returning'].map(k =>
-    `<button role="tab" aria-selected="${k === tab}" data-g="${k}" class="${k === tab ? 'on' : ''}">${t(k)}<small>${count(k)}</small></button>`).join('');
-
+function renderDropdown() {
+  const { players } = D.catalog;
   const opts = [['all', t('fAll')], ['any', t('fAny')], ['none', t('fNone')], ['done', t('fDone')], ...players.map(p => [`m:${p}`, `${t('fMiss')} ${p}`])];
   $('#filter').innerHTML = `<button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="${ddOpen}">${esc(opts.find(o => o[0] === filter)?.[1] || '')}</button>` +
     `<div class="dd-list" role="listbox" ${ddOpen ? '' : 'hidden'}>${opts.map(([v, l]) => `<button type="button" role="option" data-v="${esc(v)}" aria-selected="${v === filter}" class="${v === filter ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
+}
 
-  renderCols();
-  const scope = sprites.filter(inTab);
-
+function renderBoard(animate = false) {
+  const { players, sprites } = D.catalog, board = $('#board');
   const q = query.trim();
-  const list = scope.map(s => ({ ...s, variants: matchVariants(s, q), complete: isComplete(s) })).filter(s => {
+  const list = sprites.filter(inTab).map(s => ({ ...s, variants: matchVariants(s, q), complete: isComplete(s) })).filter(s => {
     if (!s.variants.length) return false;
     const rows = s.variants.map(v => players.map(p => has(`${s.id}:${v}`, p)));
     const gaps = rows.some(r => !r.every(Boolean));
@@ -202,9 +208,23 @@ function render() {
     if (filter.startsWith('m:')) return rows.some(r => !r[players.indexOf(filter.slice(2))]);
     return true;
   });
-  $('#board').classList.toggle('enter', anim); anim = false;
-  $('#board').innerHTML = list.length ? list.map(view === 'grid' ? gridSprite : sprite).join('') : `<p class="empty">${t('empty')}</p>`;
+  // keep the picture elements that already exist (already loaded and decoded) instead of letting new ones load again
+  const old = new Map();
+  board.querySelectorAll('.pic img').forEach(i => { const s = i.getAttribute('src'); if (!old.has(s)) old.set(s, []); old.get(s).push(i); });
+  board.classList.toggle('enter', animate);
+  board.innerHTML = list.length ? list.map(view === 'grid' ? gridSprite : sprite).join('') : `<p class="empty">${t('empty')}</p>`;
+  board.querySelectorAll('.pic img').forEach(n => {
+    const o = old.get(n.getAttribute('src'))?.pop(); if (!o) return;
+    o.alt = n.alt; if (o.complete && o.naturalWidth) n.parentNode.classList.add('ok');
+    n.replaceWith(o);
+  });
   if (popKey) { const [k, pl] = popKey.split('|'); document.querySelector(`input[data-key="${k}"][data-p="${pl}"]`)?.classList.add('pop'); popKey = null; }
+}
+
+function render() { // everything, e.g. after a language change or a resync
+  applyStaticText();
+  if (!D) return;
+  renderLive(); renderBar(); renderDropdown(); renderCols(); renderBoard();
 }
 
 function sprite(s) {
@@ -250,21 +270,36 @@ $('#board').addEventListener('change', e => {
   const undo = () => { if (value) delete D.state.have[k]; else D.state.have[k] = true; refresh(key, player); toast(t('saveFail')); };
   post('/api/have', { key, player, value }).then(r => { if (!r.ok && r.status !== 401) undo(); }, undo);
 });
-$('#groups').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { tab = b.dataset.g; anim = true; render(); } });
-$('#views').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; localStorage.setItem('view', view); anim = true; render(); } });
+$('#groups').addEventListener('click', e => {
+  const b = e.target.closest('[data-g]'); if (!b || b.dataset.g === tab) return;
+  tab = b.dataset.g; renderBar(); once($('#groups [data-g].on'), 'slam'); renderCols(); renderBoard(true);
+});
+$('#views').addEventListener('click', e => {
+  const b = e.target.closest('[data-v]'); if (!b || b.dataset.v === view) return;
+  view = b.dataset.v; localStorage.setItem('view', view); renderBar(); renderBoard(true);
+});
 $('#filter').addEventListener('click', e => {
   const o = e.target.closest('[data-v]');
-  if (o) { filter = o.dataset.v; ddOpen = false; anim = true; render(); return; }
-  if (e.target.closest('.dd-btn')) { ddOpen = !ddOpen; render(); }
+  if (o) { filter = o.dataset.v; ddOpen = false; renderDropdown(); renderBoard(true); return; }
+  if (e.target.closest('.dd-btn')) { ddOpen = !ddOpen; renderDropdown(); }
 });
-document.addEventListener('click', e => { if (ddOpen && !e.composedPath().includes($('#filter'))) { ddOpen = false; render(); } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && ddOpen) { ddOpen = false; render(); $('#filter .dd-btn').focus(); } });
-$('#q').addEventListener('input', e => { query = e.target.value; render(); });
+document.addEventListener('click', e => { if (ddOpen && !e.composedPath().includes($('#filter'))) { ddOpen = false; renderDropdown(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && ddOpen) { ddOpen = false; renderDropdown(); $('#filter .dd-btn').focus(); } });
+$('#q').addEventListener('input', e => { query = e.target.value; renderBoard(); });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-lang]'); if (!b) return;
   lang = b.dataset.lang; localStorage.setItem('lang', lang); render();
 });
 
+// back-to-top: fades in once you have scrolled down, fades out at the top
+let topShown = false;
+const syncTop = () => {
+  const show = window.scrollY > 420;
+  if (show === topShown) return;
+  topShown = show; $('#totop').classList.toggle('show', show); $('#totop').tabIndex = show ? 0 : -1;
+};
+addEventListener('scroll', syncTop, { passive: true });
+$('#totop').addEventListener('click', () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
 applyStaticText();
 new ResizeObserver(() => document.documentElement.style.setProperty('--barh', `${$('.bar').offsetHeight}px`)).observe($('.bar'));
 start();
