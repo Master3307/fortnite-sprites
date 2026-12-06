@@ -24,7 +24,7 @@ Put it behind Caddy/nginx/Cloudflare Tunnel for HTTPS before exposing it to the 
 
 ## QR login
 
-The **QR login** button (top right) shows a QR code with a one-time login link (`/#qr=<token>`). The token lives 10 minutes in server memory, works once, and is traded for the normal session cookie; the password is never in the code. `public/qrcode.js` is the MIT-licensed [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4, unchanged.
+The **QR login** button (top right) shows one permanent QR code for the group. It holds `/#pw=<password>`. The part after `#` never reaches the server or its logs; the page logs in with it through the normal login and removes it from the address bar. The code never expires and contains the real password, so share it only with the group. Changing `SPRITES_PASSWORD` makes old codes stop working. `public/qrcode.js` is the MIT-licensed [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4, unchanged.
 
 ## Data
 

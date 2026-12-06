@@ -268,33 +268,25 @@ await ev(`window.__d.remove(); 1`);
 ok('every loaded sprite picture on the page is visible', await ev(`[...document.querySelectorAll('.pic.ok img')].length > 0 && [...document.querySelectorAll('.pic.ok img')].every(i => getComputedStyle(i).opacity !== '0')`));
 ok('no picture is shown while still loading', await ev(`[...document.querySelectorAll('.pic:not(.ok) img')].every(i => getComputedStyle(i).opacity === '0')`));
 
-// ---- QR login
-{ const noAuth = await api('/api/qr', {}); ok('QR token needs a login (401)', noAuth.status === 401);
-  const tok = (await (await api('/api/qr', {}, ck)).json()).token;
-  ok('QR token is long and random', typeof tok === 'string' && tok.length >= 30);
-  const bogus = await api('/api/qr-login', { token: 'nope' }); ok('wrong QR token rejected (401)', bogus.status === 401);
-  const good = await api('/api/qr-login', { token: tok });
-  ok('QR token logs in and sets a session', good.status === 200 && /sprite_session=/.test(good.headers.get('set-cookie') || ''));
-  const again = await api('/api/qr-login', { token: tok }); ok('QR token works only once (401)', again.status === 401);
-  const viaCookie = await api('/api/data', null, good.headers.get('set-cookie').split(';')[0]); ok('session from QR token can read data', viaCookie.status === 200); }
+// ---- QR login: one permanent code that holds the password
+{ const noAuth = await api('/api/qr', {}); ok('QR data needs a login (401)', noAuth.status === 401);
+  const pw = (await (await api('/api/qr', {}, ck)).json()).password;
+  ok('QR data is the password', pw === 'testpw'); }
 await ev(`window.scrollTo(0, 0); document.querySelector('#qrBtn').click(); 1`); await sleep(700);
 ok('QR dialog shows a code', await ev(`!!document.querySelector('#qr:not([hidden]) #qrCode svg path')`));
 { const r = JSON.parse(await ev(`(() => { const b = document.querySelector('#qrCode').getBoundingClientRect(); return JSON.stringify({ x: b.x, y: b.y, width: b.width, height: b.height }); })()`));
   const shot = await send('Page.captureScreenshot', { format: 'png', clip: { ...r, scale: 3 } });
   writeFileSync(TMP + '/qr.png', Buffer.from(shot.result.data, 'base64'));
   let decoded = ''; try { decoded = execSync(`zbarimg -q --raw ${TMP}/qr.png`).toString().trim(); } catch { decoded = 'unreadable'; }
-  ok('the QR code can be scanned and holds a login link', decoded.startsWith(`${B}/#qr=`), decoded);
-  const link = decoded.split('#qr=')[1] || '';
-  const viaScan = await api('/api/qr-login', { token: link }); ok('the scanned link logs in', viaScan.status === 200); }
+  ok('the QR code can be scanned and holds the login link', decoded === `${B}/#pw=testpw`, decoded); }
 await ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); 1`); await sleep(200);
 ok('Escape closes the QR dialog', await ev(`document.querySelector('#qr').hidden`));
 
-// ---- opening the scanned link on a signed-out browser logs it in and removes the token from the address bar
-{ const tok = (await (await api('/api/qr', {}, ck)).json()).token;
-  await ev(`fetch('/api/logout', { method: 'POST' }).then(() => 1)`);
-  await send('Page.navigate', { url: `${B}/?phone=1#qr=${tok}` }); await sleep(2500);
+// ---- opening the scanned link on a signed-out browser logs it in and removes the password from the address bar
+{ await ev(`fetch('/api/logout', { method: 'POST' }).then(() => 1)`);
+  await send('Page.navigate', { url: `${B}/?phone=1#pw=testpw` }); await sleep(2500);
   ok('scanned link signs the browser in', await ev(`!document.querySelector('#app').hidden && document.querySelector('#login').hidden`));
-  ok('the token is removed from the address bar', await ev(`location.hash === '' && location.search === '?phone=1'`)); }
+  ok('the password is removed from the address bar', await ev(`location.hash === '' && location.search === '?phone=1'`)); }
 
 // ---- security
 const anon = await fetch(B + '/api/data'); ok('API requires login (401)', anon.status === 401);

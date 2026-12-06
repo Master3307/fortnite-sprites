@@ -3,7 +3,7 @@ const COLORS = ['var(--p0)', 'var(--p1)', 'var(--p2)'];
 
 const I18N = {
   de: {
-    appTitle: 'Infinite Sprite Tracker', login: 'Anmelden', pw: 'Passwort', logout: 'Abmelden', qr: 'QR-Login', qrTitle: 'Mit QR-Code anmelden', qrNote: 'Mit dem Handy scannen. Gilt 10 Minuten und nur für ein Gerät.', close: 'Schließen',
+    appTitle: 'Infinite Sprite Tracker', login: 'Anmelden', pw: 'Passwort', logout: 'Abmelden', qr: 'QR-Login', qrTitle: 'Mit QR-Code anmelden', qrNote: 'Mit dem Handy scannen, schon bist du drin. Enthält das Passwort, nur an die Gruppe weitergeben.', close: 'Schließen',
     live: 'Live', offline: 'Getrennt',
     list: 'Liste', grid: 'Raster', search: 'Suchen …', all: 'Alle', new: 'Neu', returning: 'Zurückgekehrt',
     fAll: 'Alles', fAny: 'Fehlt irgendwo', fNone: 'Fehlt allen', fDone: 'Komplett', fMiss: 'Fehlt bei',
@@ -12,7 +12,7 @@ const I18N = {
     v: { normal: 'Normal', infinite: 'Unendlich (Infinite)', outoftime: 'Out of Time', gold: 'Gold', gummi: 'Gummi', galaxy: 'Galaxy', holo: 'Holo', gem: 'Gem', cube: 'Cube', quack: 'Quack (Ente)' },
   },
   en: {
-    appTitle: 'Infinite Sprite Tracker', login: 'Sign in', pw: 'Password', logout: 'Sign out', qr: 'QR login', qrTitle: 'Log in with a QR code', qrNote: 'Scan it with your phone. Valid for 10 minutes, one device only.', close: 'Close',
+    appTitle: 'Infinite Sprite Tracker', login: 'Sign in', pw: 'Password', logout: 'Sign out', qr: 'QR login', qrTitle: 'Log in with a QR code', qrNote: 'Scan it with your phone and you are in. It contains the password, so only share it with the group.', close: 'Close',
     live: 'Live', offline: 'Disconnected',
     list: 'List', grid: 'Grid', search: 'Search …', all: 'All', new: 'New', returning: 'Returning',
     fAll: 'All', fAny: 'Missing somewhere', fNone: 'Missing for all', fDone: 'Complete', fMiss: 'Missing for',
@@ -70,18 +70,18 @@ async function openQr() {
   try {
     const r = await fetch('/api/qr', { method: 'POST' });
     if (!r.ok) throw new Error(r.status);
-    $('#qrCode').innerHTML = qrSvg(`${location.origin}/#qr=${(await r.json()).token}`);
+    $('#qrCode').innerHTML = qrSvg(`${location.origin}/#pw=${encodeURIComponent((await r.json()).password)}`);
   } catch { $('#qrCode').textContent = t('saveFail'); }
 }
 const closeQr = () => { $('#qr').hidden = true; $('#qrCode').innerHTML = ''; $('#qrBtn').focus(); };
 $('#qrBtn').addEventListener('click', openQr);
 $('#qrClose').addEventListener('click', closeQr);
 $('#qr').addEventListener('click', e => { if (e.target === $('#qr')) closeQr(); });
-// opened from a QR code: trade the one-time token in the link for a session, then drop it from the address bar
+// opened from the QR code: the password is in the part after #, which never reaches the server; log in with it and clear the address bar
 async function qrSignIn() {
-  const m = location.hash.match(/^#qr=([\w-]+)$/); if (!m) return;
+  const m = location.hash.match(/^#pw=(.+)$/); if (!m) return;
   history.replaceState(null, '', location.pathname + location.search);
-  try { await fetch('/api/qr-login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: m[1] }) }); } catch {}
+  try { await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: decodeURIComponent(m[1]) }) }); } catch {}
 }
 
 // ---------- live updates ----------

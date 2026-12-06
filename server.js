@@ -46,18 +46,6 @@ const authed = req => validToken(cookieOf(req).sprite_session);
 const secure = req => TRUST_PROXY && req.headers['x-forwarded-proto'] === 'https';
 const sessionCookie = req => `sprite_session=${makeToken()}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_MS / 1000}${secure(req) ? '; Secure' : ''}`;
 
-// ---- QR login: a signed-in member creates a one-time token (valid 10 minutes, kept in memory only) ----
-const QR_MS = 10 * 60 * 1000;
-const qrTokens = new Map(); // token -> expiry time
-function newQrToken() {
-  const now = Date.now();
-  for (const [t, exp] of qrTokens) if (exp < now) qrTokens.delete(t);
-  if (qrTokens.size >= 50) qrTokens.delete(qrTokens.keys().next().value); // cap: drop the oldest
-  const token = randomBytes(24).toString('base64url');
-  qrTokens.set(token, now + QR_MS);
-  return token;
-}
-
 // ---- login rate limit: 8 failures / 10 min per IP ----
 const fails = new Map();
 // Behind a proxy use the address the proxy itself appended (Cloudflare's header, else the LAST
@@ -156,22 +144,13 @@ const server = http.createServer(async (req, res) => {
       if (!ok) { fails.get(ip).push(Date.now()); return json(res, 401, { error: 'wrong_password' }); }
       return json(res, 200, { ok: true }, { 'set-cookie': sessionCookie(req) });
     }
-    if (p === '/api/qr-login' && req.method === 'POST') { // a phone trades the one-time token from the QR code for a session
-      const ip = ipOf(req);
-      if (limited(ip)) return json(res, 429, { error: 'too_many' });
-      const { token } = await readBody(req);
-      const exp = typeof token === 'string' ? qrTokens.get(token) : undefined;
-      if (!exp || exp < Date.now()) { fails.get(ip).push(Date.now()); return json(res, 401, { error: 'bad_token' }); }
-      qrTokens.delete(token); // single use
-      return json(res, 200, { ok: true }, { 'set-cookie': sessionCookie(req) });
-    }
     if (p === '/api/logout' && req.method === 'POST') {
       return json(res, 200, { ok: true }, { 'set-cookie': 'sprite_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0' });
     }
     if (p.startsWith('/api/')) {
       if (!authed(req)) return json(res, 401, { error: 'unauthorized' });
 
-      if (p === '/api/qr' && req.method === 'POST') return json(res, 200, { token: newQrToken(), minutes: QR_MS / 60000 });
+      if (p === '/api/qr' && req.method === 'POST') return json(res, 200, { password: PASSWORD }) // members only: the page turns it into the permanent QR code;
 
       if (p === '/api/data' && req.method === 'GET') return json(res, 200, { catalog, icons: iconList(), state });
 
