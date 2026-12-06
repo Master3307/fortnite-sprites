@@ -6,226 +6,6 @@
   ],
   "sprites": [
     {
-      "id": "fin",
-      "name": "Fin",
-      "release": "2026-12-05",
-      "hue": "#22d3ee",
-      "accent": "#7c5cff",
-      "variants": [
-        "normal",
-        "infinite"
-      ],
-      "ability": {
-        "en": "At max level 5, equip two Infinite Rarity items while you are an Infinite. Eliminate Infinites to max Fin, auto-extract, and earn an Infinite-tier weapon.",
-        "de": "Auf Höchststufe kannst du als Infinite zwei Gegenstände der Seltenheit Infinite ausrüsten."
-      },
-      "nameDe": "Fin",
-      "how": {
-        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
-        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
-      }
-    },
-    {
-      "id": "nox",
-      "name": "Nox",
-      "release": "2026-12-05",
-      "hue": "#a78bfa",
-      "accent": "#5b38eb",
-      "variants": [
-        "normal",
-        "infinite",
-        "outoftime"
-      ],
-      "ability": {
-        "en": "Shortens all cooldowns and recharge times.",
-        "de": "Verkürzt alle Abklingzeiten und Aufladezeiten; mehr mit jeder Stufe."
-      },
-      "nameDe": "Nox",
-      "rarity": "legendary",
-      "cost": 100,
-      "how": {
-        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
-        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
-      },
-      "number": 70
-    },
-    {
-      "id": "stitchup",
-      "name": "Stitchup",
-      "release": "2026-12-05",
-      "hue": "#4ade80",
-      "accent": "#16a34a",
-      "variants": [
-        "normal",
-        "infinite"
-      ],
-      "ability": {
-        "en": "All healing consumables restore more Health/Shield.",
-        "de": "Heil-Verbrauchsgegenstände stellen mehr wieder her; der Bonus steigt mit jeder Stufe."
-      },
-      "nameDe": "Stitchup",
-      "how": {
-        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
-        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
-      },
-      "number": 72
-    },
-    {
-      "id": "fixem",
-      "name": "Fixem",
-      "release": "2026-12-05",
-      "hue": "#60a5fa",
-      "accent": "#2563eb",
-      "variants": [
-        "normal",
-        "infinite"
-      ],
-      "ability": {
-        "en": "Vehicles you ride gain extra Health and consume fuel more slowly.",
-        "de": "Fahrzeuge, in denen du fährst, bekommen zusätzliche Lebenspunkte und verbrauchen Treibstoff langsamer."
-      },
-      "nameDe": "Fixem",
-      "how": {
-        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
-        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
-      }
-    },
-    {
-      "id": "dirk",
-      "name": "Dirk",
-      "release": "2026-12-05",
-      "hue": "#f87171",
-      "accent": "#b91c1c",
-      "variants": [
-        "normal",
-        "infinite"
-      ],
-      "ability": {
-        "en": "Crouch for a few seconds to become cloaked for a duration.",
-        "de": "Bleibst du ein paar Sekunden in der Hocke, wirst du getarnt; die Dauer steigt mit jeder Stufe."
-      },
-      "nameDe": "Dirk",
-      "rarity": "legendary",
-      "cost": 1750,
-      "how": {
-        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
-        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
-      },
-      "number": 78
-    },
-    {
-      "id": "maddival",
-      "name": "Maddival",
-      "release": "2026-12-05",
-      "hue": "#fb923c",
-      "accent": "#c2410c",
-      "variants": [
-        "normal",
-        "infinite"
-      ],
-      "ability": {
-        "en": "Spawns a Shield Bubble Jr. whenever your Shield breaks.",
-        "de": "Bricht dein Schild, erscheint eine Schildblase Jr.; die Dauer steigt mit jeder Stufe."
-      },
-      "nameDe": "Maddival",
-      "rarity": "epic",
-      "cost": 1500,
-      "how": {
-        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
-        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
-      },
-      "number": 75
-    },
-    {
-      "id": "specks",
-      "name": "Specks",
-      "release": "2026-12-05",
-      "hue": "#38bdf8",
-      "accent": "#0284c7",
-      "variants": [
-        "normal",
-        "infinite"
-      ],
-      "ability": {
-        "en": "Sprites in your inventory gain a percentage of the Sprite XP you earn.",
-        "de": "Gibt einen Teil der Geister-EP, die du verdienst, an die Geister in deinem Inventar weiter."
-      },
-      "nameDe": "Specks",
-      "rarity": "rare",
-      "cost": 1250,
-      "how": {
-        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
-        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
-      },
-      "number": 71
-    },
-    {
-      "id": "burdie",
-      "name": "Burdie",
-      "release": "2026-12-05",
-      "hue": "#fde047",
-      "accent": "#d97706",
-      "variants": [
-        "normal",
-        "infinite"
-      ],
-      "ability": {
-        "en": "Nearby squadmates receive a portion of any healing consumable you use.",
-        "de": "Verbündete in der Nähe bekommen einen Teil jeder Heilung ab, wenn du einen Heil-Verbrauchsgegenstand benutzt."
-      },
-      "nameDe": "Burdie",
-      "rarity": "epic",
-      "cost": 1500,
-      "how": {
-        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
-        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
-      },
-      "number": 74
-    },
-    {
-      "id": "durrry",
-      "name": "Durrry",
-      "release": "2026-12-05",
-      "hue": "#fbbf24",
-      "accent": "#b45309",
-      "variants": [
-        "normal",
-        "infinite"
-      ],
-      "ability": {
-        "en": "Find food when looting containers; food heals you for more.",
-        "de": "Chance, in Behältern Essen zu finden; Essen heilt stärker."
-      },
-      "nameDe": "Durrry",
-      "rarity": "epic",
-      "how": {
-        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
-        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
-      }
-    },
-    {
-      "id": "cammo",
-      "name": "Cammo",
-      "release": "2026-12-05",
-      "hue": "#34d399",
-      "accent": "#065f46",
-      "variants": [
-        "normal",
-        "infinite"
-      ],
-      "ability": {
-        "en": "Gain ammo with each level up; at max level, every elimination grants ammo.",
-        "de": "Gibt bei jedem Stufenaufstieg Munition; auf Höchststufe bei jedem Ausschalten."
-      },
-      "nameDe": "Cammo",
-      "rarity": "legendary",
-      "cost": 1750,
-      "how": {
-        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
-        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
-      }
-    },
-    {
       "id": "water",
       "name": "Water",
       "release": "2026-12-05",
@@ -250,7 +30,8 @@
       "how": {
         "de": "Läuft frei herum: Geistertruhen (Seen, Flüsse, Küsten und Strände)",
         "en": "Roams free: Sprite chests (lakes, rivers, coasts and beaches)"
-      }
+      },
+      "number": 1
     },
     {
       "id": "ghost",
@@ -301,6 +82,230 @@
       "how": {
         "de": "Nur aus Behältern: Geistertruhen, Angelstellen, Tausch (kein garantierter Fundort)",
         "en": "Containers only: Sprite chests, fishing spots, trading (no guaranteed location)"
+      },
+      "number": 24
+    },
+    {
+      "id": "nox",
+      "name": "Nox",
+      "release": "2026-12-05",
+      "hue": "#a78bfa",
+      "accent": "#5b38eb",
+      "variants": [
+        "normal",
+        "infinite",
+        "outoftime"
+      ],
+      "ability": {
+        "en": "Shortens all cooldowns and recharge times.",
+        "de": "Verkürzt alle Abklingzeiten und Aufladezeiten; mehr mit jeder Stufe."
+      },
+      "nameDe": "Nox",
+      "rarity": "legendary",
+      "cost": 100,
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
+        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
+      },
+      "number": 70
+    },
+    {
+      "id": "specks",
+      "name": "Specks",
+      "release": "2026-12-05",
+      "hue": "#38bdf8",
+      "accent": "#0284c7",
+      "variants": [
+        "normal",
+        "infinite"
+      ],
+      "ability": {
+        "en": "Sprites in your inventory gain a percentage of the Sprite XP you earn.",
+        "de": "Gibt einen Teil der Geister-EP, die du verdienst, an die Geister in deinem Inventar weiter."
+      },
+      "nameDe": "Specks",
+      "rarity": "rare",
+      "cost": 1250,
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
+        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
+      },
+      "number": 71
+    },
+    {
+      "id": "stitchup",
+      "name": "Stitchup",
+      "release": "2026-12-05",
+      "hue": "#4ade80",
+      "accent": "#16a34a",
+      "variants": [
+        "normal",
+        "infinite"
+      ],
+      "ability": {
+        "en": "All healing consumables restore more Health/Shield.",
+        "de": "Heil-Verbrauchsgegenstände stellen mehr wieder her; der Bonus steigt mit jeder Stufe."
+      },
+      "nameDe": "Stitchup",
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
+        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
+      },
+      "number": 72
+    },
+    {
+      "id": "fixem",
+      "name": "Fixem",
+      "release": "2026-12-05",
+      "hue": "#60a5fa",
+      "accent": "#2563eb",
+      "variants": [
+        "normal",
+        "infinite"
+      ],
+      "ability": {
+        "en": "Vehicles you ride gain extra Health and consume fuel more slowly.",
+        "de": "Fahrzeuge, in denen du fährst, bekommen zusätzliche Lebenspunkte und verbrauchen Treibstoff langsamer."
+      },
+      "nameDe": "Fixem",
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
+        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
+      },
+      "number": 73
+    },
+    {
+      "id": "burdie",
+      "name": "Burdie",
+      "release": "2026-12-05",
+      "hue": "#fde047",
+      "accent": "#d97706",
+      "variants": [
+        "normal",
+        "infinite"
+      ],
+      "ability": {
+        "en": "Nearby squadmates receive a portion of any healing consumable you use.",
+        "de": "Verbündete in der Nähe bekommen einen Teil jeder Heilung ab, wenn du einen Heil-Verbrauchsgegenstand benutzt."
+      },
+      "nameDe": "Burdie",
+      "rarity": "epic",
+      "cost": 1500,
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
+        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
+      },
+      "number": 74
+    },
+    {
+      "id": "maddival",
+      "name": "Maddival",
+      "release": "2026-12-05",
+      "hue": "#fb923c",
+      "accent": "#c2410c",
+      "variants": [
+        "normal",
+        "infinite"
+      ],
+      "ability": {
+        "en": "Spawns a Shield Bubble Jr. whenever your Shield breaks.",
+        "de": "Bricht dein Schild, erscheint eine Schildblase Jr.; die Dauer steigt mit jeder Stufe."
+      },
+      "nameDe": "Maddival",
+      "rarity": "epic",
+      "cost": 1500,
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
+        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
+      },
+      "number": 75
+    },
+    {
+      "id": "durrry",
+      "name": "Durrry",
+      "release": "2026-12-05",
+      "hue": "#fbbf24",
+      "accent": "#b45309",
+      "variants": [
+        "normal",
+        "infinite"
+      ],
+      "ability": {
+        "en": "Find food when looting containers; food heals you for more.",
+        "de": "Chance, in Behältern Essen zu finden; Essen heilt stärker."
+      },
+      "nameDe": "Durrry",
+      "rarity": "epic",
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
+        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
+      },
+      "number": 76
+    },
+    {
+      "id": "cammo",
+      "name": "Cammo",
+      "release": "2026-12-05",
+      "hue": "#34d399",
+      "accent": "#065f46",
+      "variants": [
+        "normal",
+        "infinite"
+      ],
+      "ability": {
+        "en": "Gain ammo with each level up; at max level, every elimination grants ammo.",
+        "de": "Gibt bei jedem Stufenaufstieg Munition; auf Höchststufe bei jedem Ausschalten."
+      },
+      "nameDe": "Cammo",
+      "rarity": "legendary",
+      "cost": 1750,
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
+        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
+      },
+      "number": 77
+    },
+    {
+      "id": "dirk",
+      "name": "Dirk",
+      "release": "2026-12-05",
+      "hue": "#f87171",
+      "accent": "#b91c1c",
+      "variants": [
+        "normal",
+        "infinite"
+      ],
+      "ability": {
+        "en": "Crouch for a few seconds to become cloaked for a duration.",
+        "de": "Bleibst du ein paar Sekunden in der Hocke, wirst du getarnt; die Dauer steigt mit jeder Stufe."
+      },
+      "nameDe": "Dirk",
+      "rarity": "legendary",
+      "cost": 1750,
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
+        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
+      },
+      "number": 78
+    },
+    {
+      "id": "fin",
+      "name": "Fin",
+      "release": "2026-12-05",
+      "hue": "#22d3ee",
+      "accent": "#7c5cff",
+      "variants": [
+        "normal",
+        "infinite"
+      ],
+      "ability": {
+        "en": "At max level 5, equip two Infinite Rarity items while you are an Infinite. Eliminate Infinites to max Fin, auto-extract, and earn an Infinite-tier weapon.",
+        "de": "Auf Höchststufe kannst du als Infinite zwei Gegenstände der Seltenheit Infinite ausrüsten."
+      },
+      "nameDe": "Fin",
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
+        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
       }
     },
     {
