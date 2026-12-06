@@ -59,3 +59,5 @@ Members see small toasts for what others do (sign-ins and sign-outs, ticks, labe
 ## Rate limits
 
 Ticks: 40 per 10 seconds per client address, then a 15 second cooldown (HTTP 429 with `Retry-After`; the page puts the box back and says so). People changes: 20 per minute, then 30 seconds. Tune with `SPRITES_TICK_LIMIT`, `SPRITES_TICK_WINDOW_MS`, `SPRITES_TICK_COOLDOWN_MS`, `SPRITES_PEOPLE_LIMIT`, `SPRITES_PEOPLE_COOLDOWN_MS`. Reading and logging in have their own limits.
+
+On phones the QR window's image button is **Share** (the system share sheet gets the PNG); where the browser cannot share files it stays **Copy image**. **Copy link** works everywhere.

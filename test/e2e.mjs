@@ -290,7 +290,7 @@ await send('Browser.grantPermissions', { origin: B, permissions: ['clipboardRead
 { const bb = JSON.parse(await ev(`(() => { const b = document.querySelector('#qrCopy').getBoundingClientRect(); return JSON.stringify({ x: b.x + b.width / 2, y: b.y + b.height / 2 }); })()`));
   for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: bb.x, y: bb.y, button: 'left', clickCount: 1 });
   await sleep(600);
-  ok('Copy button confirms', await ev(`document.querySelector('#qrCopy').textContent === 'Copied'`));
+  ok('Copy button confirms', await ev(`document.querySelector('#qrCopy').textContent.trim() === 'Copied'`));
   const b64 = await ev(`navigator.clipboard.read().then(async items => { const blob = await items[0].getType('image/png'); const buf = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (const b of buf) s += String.fromCharCode(b); return btoa(s); })`);
   writeFileSync(TMP + '/clip.png', Buffer.from(b64 || '', 'base64'));
   let clip = ''; try { clip = execSync(`zbarimg -q --raw ${TMP}/clip.png`).toString().trim(); } catch { clip = 'unreadable'; }
@@ -307,6 +307,19 @@ await ev(`document.querySelector('#qrKinds [data-k="visitor"]').click(); 1`); aw
   let dec = ''; try { dec = execSync(`zbarimg -q --raw ${TMP}/qrv.png`).toString().trim(); } catch { dec = 'unreadable'; }
   ok('the visitor QR code scans to the visitor link', dec === `${B}/#pw=visitorpw`, dec); }
 ok('the visitor link is shown as text too', await ev(`document.querySelector('#qrLink').value === '${B}/#pw=visitorpw'`));
+// where the browser has a share sheet (phones), the image button becomes Share and hands over the PNG
+await ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); 1`); await sleep(200);
+ok('without a share sheet the button stays "Copy image"', await ev(`document.querySelector('#qrBtn').click(), true`) && await waitFor(`document.querySelector('#qrCopyLabel').textContent.trim() === 'Copy image'`));
+await ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); navigator.canShare = () => true; navigator.share = async d => { window.__shared = d; }; 1`); await sleep(200);
+await ev(`document.querySelector('#qrBtn').click(); 1`);
+ok('with a share sheet the image button becomes Share (with an icon)', await waitFor(`document.querySelector('#qrCopyLabel').textContent.trim() === 'Share' && !document.querySelector('#qrCopyIcon').hidden`));
+await ev(`document.querySelector('#qrCopy').click(); 1`); await sleep(400);
+ok('Share hands the QR code as a PNG file to the share sheet', await ev(`!!window.__shared && window.__shared.files.length === 1 && window.__shared.files[0].type === 'image/png' && window.__shared.files[0].size > 200 && window.__shared.files[0].name.endsWith('.png')`));
+await ev(`navigator.share = async () => { throw new DOMException('closed', 'AbortError'); }; document.querySelector('#toast').hidden = true; document.querySelector('#qrCopy').click(); 1`); await sleep(400);
+ok('closing the share sheet without choosing shows no error', await ev(`document.querySelector('#toast').hidden`));
+await ev(`navigator.share = async () => { throw new Error('nope'); }; document.querySelector('#qrCopy').click(); 1`); await sleep(400);
+ok('a real share failure shows an error', await ev(`!document.querySelector('#toast').hidden`));
+await ev(`delete navigator.share; delete navigator.canShare; 1`);
 await ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); 1`); await sleep(200);
 ok('Escape closes the QR dialog', await ev(`document.querySelector('#qr').hidden`));
 

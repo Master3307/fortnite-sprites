@@ -9,7 +9,7 @@ const I18N = {
     err_bad_name: 'Name: 1 bis 30 Buchstaben, Ziffern, Leerzeichen oder _ . - ( ) & \'', err_exists: 'Dieser Name ist schon vergeben (oder hat gespeicherten Fortschritt).', err_in_trash: 'Dieser Name liegt im Papierkorb. Hol ihn von dort zurück.', err_full: 'Mehr als 100 Personen gehen nicht.', err_last_player: 'Die letzte Person kann nicht entfernt werden.', err_bad_color: 'Ungültige Farbe, so: #00e5ff', err_bad_tags: 'Ungültige Labels.', err_generic: 'Das hat nicht geklappt.',
     trTitle: 'Papierkorb', trNote: 'Entfernte Personen bleiben mit all ihren Daten gespeichert. Der Papierkorb lässt sich nicht leeren.', trSearch: 'Suchen …', trAll: 'Alle Labels', trNone: 'Ohne Labels', trEmpty: 'Der Papierkorb ist leer.', trNoHit: 'Nichts gefunden.', trRestore: 'Zurückholen', trOn: 'entfernt am',
     allDone: 'Sammlung komplett', allDoneSub: 'Alle haben alle Geister!', act: 'Aktivität', actNote: 'Einträge werden nach 7 Tagen automatisch gelöscht.', actEmpty: 'Noch nichts passiert.', you: 'du', roleMember: 'Ein Mitglied', roleVisitor: 'Ein Besucher', aLogin: 'hat sich angemeldet', aLogout: 'hat sich abgemeldet', aAdd: 'Person hinzugefügt', aRename: 'Umbenannt', aRemove: 'In den Papierkorb', aRestore: 'Zurückgeholt', aTags: 'Labels', aReorder: 'neu sortiert', aColor: 'Farbe geändert',
-    copyLink: 'Link kopieren', today: 'Heute', yesterday: 'Gestern', slow: s => `Zu schnell geklickt – kurze Pause (${s} s).`, actOlder: 'Ältere laden', pplTitle: 'Personen', pplNote: 'Nur in diesem Browser ausblenden. Ihre Daten bleiben gespeichert.', pplAll: 'Alle zeigen', ppl: 'Personen', viewOnly: 'Nur ansehen', qrMember: 'Mitglieder', qrVisitor: 'Besucher', qrNoteVisitor: 'Nur ansehen: Besucher können nichts ändern und sehen keine Labels.', qr: 'QR-Login', qrTitle: 'Mit QR-Code anmelden', qrNote: 'Mit dem Handy scannen, schon bist du drin. Enthält das Passwort, nur an die Gruppe weitergeben.', close: 'Schließen', copy: 'Bild kopieren', copied: 'Kopiert', copyFail: 'Kopieren hat nicht geklappt. Rechtsklick auf den Code geht auch.',
+    copyLink: 'Link kopieren', share: 'Teilen', today: 'Heute', yesterday: 'Gestern', slow: s => `Zu schnell geklickt – kurze Pause (${s} s).`, actOlder: 'Ältere laden', pplTitle: 'Personen', pplNote: 'Nur in diesem Browser ausblenden. Ihre Daten bleiben gespeichert.', pplAll: 'Alle zeigen', ppl: 'Personen', viewOnly: 'Nur ansehen', qrMember: 'Mitglieder', qrVisitor: 'Besucher', qrNoteVisitor: 'Nur ansehen: Besucher können nichts ändern und sehen keine Labels.', qr: 'QR-Login', qrTitle: 'Mit QR-Code anmelden', qrNote: 'Mit dem Handy scannen, schon bist du drin. Enthält das Passwort, nur an die Gruppe weitergeben.', close: 'Schließen', copy: 'Bild kopieren', copied: 'Kopiert', copyFail: 'Kopieren hat nicht geklappt. Rechtsklick auf den Code geht auch.',
     live: 'Live', offline: 'Getrennt',
     list: 'Liste', grid: 'Raster', search: 'Suchen … ( / )', all: 'Alle', new: 'Neu', returning: 'Zurückgekehrt',
     fAll: 'Alles', fAny: 'Fehlt irgendwo', fNone: 'Fehlt allen', fDone: 'Komplett', fMiss: 'Fehlt bei',
@@ -24,7 +24,7 @@ const I18N = {
     err_bad_name: 'Name: 1 to 30 letters, digits, spaces or _ . - ( ) & \'', err_exists: 'That name is taken (or has saved progress).', err_in_trash: 'That name is in the trash. Restore it from there.', err_full: 'No more than 100 people.', err_last_player: 'The last person cannot be removed.', err_bad_color: 'Invalid colour, like #00e5ff', err_bad_tags: 'Invalid labels.', err_generic: 'That did not work.',
     trTitle: 'Trash', trNote: 'Removed people keep all their data. The trash cannot be emptied.', trSearch: 'Search …', trAll: 'All labels', trNone: 'No labels', trEmpty: 'The trash is empty.', trNoHit: 'Nothing found.', trRestore: 'Restore', trOn: 'removed on',
     allDone: 'Collection complete', allDoneSub: 'Everyone has every sprite!', act: 'Activity', actNote: 'Entries are deleted automatically after 7 days.', actEmpty: 'Nothing yet.', you: 'you', roleMember: 'A member', roleVisitor: 'A visitor', aLogin: 'signed in', aLogout: 'signed out', aAdd: 'Person added', aRename: 'Renamed', aRemove: 'Moved to trash', aRestore: 'Restored', aTags: 'Labels', aReorder: 'reordered', aColor: 'colour changed',
-    copyLink: 'Copy link', today: 'Today', yesterday: 'Yesterday', slow: s => `Too many clicks too fast – short cooldown (${s} s).`, actOlder: 'Load older', pplTitle: 'People', pplNote: 'Hidden in this browser only. Their data stays saved.', pplAll: 'Show all', ppl: 'People', viewOnly: 'View only', qrMember: 'Members', qrVisitor: 'Visitors', qrNoteVisitor: 'View only: visitors cannot change anything and see no labels.', qr: 'QR login', qrTitle: 'Log in with a QR code', qrNote: 'Scan it with your phone and you are in. It contains the password, so only share it with the group.', close: 'Close', copy: 'Copy image', copied: 'Copied', copyFail: 'Copy failed. Right-click the code works too.',
+    copyLink: 'Copy link', share: 'Share', today: 'Today', yesterday: 'Yesterday', slow: s => `Too many clicks too fast – short cooldown (${s} s).`, actOlder: 'Load older', pplTitle: 'People', pplNote: 'Hidden in this browser only. Their data stays saved.', pplAll: 'Show all', ppl: 'People', viewOnly: 'View only', qrMember: 'Members', qrVisitor: 'Visitors', qrNoteVisitor: 'View only: visitors cannot change anything and see no labels.', qr: 'QR login', qrTitle: 'Log in with a QR code', qrNote: 'Scan it with your phone and you are in. It contains the password, so only share it with the group.', close: 'Close', copy: 'Copy image', copied: 'Copied', copyFail: 'Copy failed. Right-click the code works too.',
     live: 'Live', offline: 'Disconnected',
     list: 'List', grid: 'Grid', search: 'Search … ( / )', all: 'All', new: 'New', returning: 'Returning',
     fAll: 'All', fAny: 'Missing somewhere', fNone: 'Missing for all', fDone: 'Complete', fMiss: 'Missing for',
@@ -78,7 +78,10 @@ document.addEventListener('dragstart', e => e.preventDefault()); // nothing on t
 // ---------- QR login ----------
 // Yellow panel, navy modules: normal polarity, so every phone scanner reads it. Drawn as a PNG picture,
 // so the browser's right-click "Copy image" works as well as the Copy button.
-let qrCanvas = null;
+let qrCanvas = null, qrFile = null;
+// Phones cannot copy an image to the clipboard reliably, but have a share sheet: where the browser can share a PNG the button becomes Share
+const canShareQr = () => !!(qrFile && navigator.share && navigator.canShare?.({ files: [qrFile] }));
+const qrCopyLabel = () => { const s = canShareQr(); $('#qrCopyIcon').hidden = !s; $('#qrCopyLabel').textContent = t(s ? 'share' : 'copy'); };
 function qrPng(text) {
   const q = qrcode(0, 'M'); q.addData(text); q.make();
   const n = q.getModuleCount(), m = 3, k = 12, size = (n + 2 * m) * k;
@@ -92,13 +95,14 @@ function showQr(kind) {
   qrKind = kind;
   const url = `${location.origin}/#pw=${encodeURIComponent(kind === 'visitor' ? qrData.visitor : qrData.password)}`;
   qrCanvas = qrPng(url);
+  qrFile = null; qrCanvas.toBlob(b => { qrFile = new File([b], 'sprite-tracker-login.png', { type: 'image/png' }); qrCopyLabel(); }, 'image/png'); // built ahead, so sharing can start straight from the tap
   const img = new Image(); img.src = qrCanvas.toDataURL('image/png'); img.alt = t('qr');
   $('#qrCode').replaceChildren(img); $('#qrCopy').disabled = false; $('#qrLink').value = url; $('#qrCopyLink').disabled = false;
   $('#qrNote').textContent = t(kind === 'visitor' ? 'qrNoteVisitor' : 'qrNote');
   $('#qrKinds').querySelectorAll('[data-k]').forEach(b => { const on = b.dataset.k === kind; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
 }
 async function openQr() {
-  $('#qr').hidden = false; $('#qrClose').focus(); qrCanvas = null; $('#qrCopy').disabled = true; $('#qrCopyLink').disabled = true; $('#qrLink').value = ''; $('#qrKinds').hidden = true;
+  $('#qr').hidden = false; $('#qrClose').focus(); qrCanvas = null; qrFile = null; qrCopyLabel(); $('#qrCopy').disabled = true; $('#qrCopyLink').disabled = true; $('#qrLink').value = ''; $('#qrKinds').hidden = true;
   $('#qrCode').innerHTML = '<span class="spin lg"></span>';
   try {
     const r = await fetch('/api/qr', { method: 'POST' });
@@ -110,9 +114,13 @@ async function openQr() {
 }
 async function copyQr() {
   if (!qrCanvas) return;
+  if (canShareQr()) { // the share sheet; closing it without choosing is not an error
+    try { await navigator.share({ files: [qrFile], title: t('appTitle') }); } catch (e) { if (e?.name !== 'AbortError') toast(t('copyFail')); }
+    return;
+  }
   try {
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': new Promise(res => qrCanvas.toBlob(res, 'image/png')) })]);
-    $('#qrCopy').textContent = t('copied'); setTimeout(() => { $('#qrCopy').textContent = t('copy'); }, 1800);
+    $('#qrCopyLabel').textContent = t('copied'); setTimeout(qrCopyLabel, 1800);
   } catch { toast(t('copyFail')); }
 }
 async function copyLink() { // the same link the QR code holds, as text
@@ -425,7 +433,7 @@ function applyStaticText() {
   document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
   $('#q').placeholder = t('search');
   for (const [id, k] of [['#qrBtn', 'qr'], ['#actBtn', 'act']]) { $(id).title = t(k); $(id).setAttribute('aria-label', t(k)); } // icon-only buttons keep a name
-  renderPpl();
+  renderPpl(); qrCopyLabel();
   document.querySelectorAll('[data-lang]').forEach(b => { b.classList.toggle('on', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); });
 }
 
