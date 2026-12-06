@@ -2,8 +2,15 @@
   "players": [
     "Player 1",
     "Player 2",
-    "Player 3"
+    "Player 3",
+    "Player 4"
   ],
+  "colors": {
+    "Player 1": "#a98be3",
+    "Player 2": "#6cc07f",
+    "Player 3": "#e8953d",
+    "Player 4": "#00e5ff"
+  },
   "tags": {
     "Player 1": [
       "Label"

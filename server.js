@@ -32,7 +32,38 @@ mkdirSync(DATA, { recursive: true });
 let people;
 try { people = JSON.parse(readFileSync(join(DATA, 'people.json'), 'utf8')); if (!Array.isArray(people.players) || !people.players.length) throw new Error('"players" must be a non-empty list'); }
 catch (e) { console.error(`Cannot use ${join(DATA, 'people.json')}: ${e.message}\nCopy data/people.example.json there and fill it in.`); process.exit(1); }
-const catalog = { ...JSON.parse(readFileSync(join(ROOT, 'sprites.json'), 'utf8')), players: people.players, tags: people.tags || {} };
+// Players: 1 to 100 unique names. Names end up in state keys and page selectors, so only plain characters are allowed.
+const MAX_PLAYERS = 100, NAME_OK = /^[\p{L}\p{N} _.\-()&']{1,30}$/u, HEX = /^#[0-9a-f]{6}$/i;
+{
+  const bad = [];
+  if (people.players.length > MAX_PLAYERS) bad.push(`at most ${MAX_PLAYERS} players (found ${people.players.length})`);
+  for (const p of people.players) if (typeof p !== 'string' || !NAME_OK.test(p)) bad.push(`invalid player name ${JSON.stringify(p)} (1-30 letters, digits, spaces or _ . - ( ) & ')`);
+  if (new Set(people.players).size !== people.players.length) bad.push('player names must be unique');
+  if (bad.length) { console.error(`Cannot use people.json: ${bad.join('; ')}`); process.exit(1); }
+}
+// Colours: "colors" in people.json (#rrggbb per player). Anyone without a valid one gets a colour generated from their name,
+// so it is stable across restarts and order changes. Two names that land on the same colour are nudged apart.
+function hslHex(hue, s = 0.72, l = 0.62) {
+  const f = n => { const k = (n + hue / 30) % 12, a = s * Math.min(l, 1 - l); return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+  return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join('');
+}
+const colors = {}, usedColors = new Set();
+for (const p of people.players) {
+  const c = people.colors?.[p];
+  if (c === undefined) continue;
+  if (HEX.test(c)) { colors[p] = c.toLowerCase(); usedColors.add(colors[p]); } else console.error(`people.json: colour for ${p} must look like #00e5ff, generating one from the name`);
+}
+for (const p of people.players) {
+  if (colors[p]) continue;
+  let h = 2166136261; for (const ch of p) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0; // FNV-1a hash of the name
+  let hue = h % 360, hex;
+  while (usedColors.has(hex = hslHex(hue))) hue = (hue + 11) % 360;
+  colors[p] = hex; usedColors.add(hex);
+}
+// Labels: up to 5 short chips per player
+const tags = Object.fromEntries(Object.entries(people.tags || {}).filter(([p]) => people.players.includes(p))
+  .map(([p, l]) => [p, (Array.isArray(l) ? l : []).map(x => String(x).trim().slice(0, 24)).filter(Boolean).slice(0, 5)]));
+const catalog = { ...JSON.parse(readFileSync(join(ROOT, 'sprites.json'), 'utf8')), players: people.players, tags, colors };
 const PLAYERS = new Set(catalog.players);
 const KEYS = new Set(catalog.sprites.flatMap(s => s.variants.map(v => `${s.id}:${v}`)));
 

@@ -1,5 +1,5 @@
 const $ = s => document.querySelector(s);
-const COLORS = ['var(--p0)', 'var(--p1)', 'var(--p2)'];
+const colorOf = p => D.catalog.colors[p]; // #rrggbb per player, from people.json (checked by the server)
 
 const I18N = {
   de: {
@@ -204,9 +204,16 @@ function applyStaticText() {
   document.querySelectorAll('[data-lang]').forEach(b => { b.classList.toggle('on', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); });
 }
 
+const syncTall = () => $('#ledger').classList.toggle('tall', $('#cols').offsetHeight > innerHeight / 3); // stacked header too big to pin
+addEventListener('resize', syncTall);
+
 // progress follows the active tab only
 function renderCols() {
   const { players, sprites } = D.catalog;
+  document.documentElement.style.setProperty('--n', players.length); // number of player columns, drives the layout
+  $('#ledger').classList.toggle('many', players.length > 4); // many players: tick marks wrap in grid view
+  $('#ledger').classList.toggle('dense', players.length > 8); // very many: names run vertically in the list header
+  syncTall();
   const visitor = D.role === 'visitor';
   document.documentElement.classList.toggle('view-only', visitor); $('#roBadge').hidden = !visitor; $('#qrBtn').hidden = visitor;
   $('#tagsBtn').hidden = !Object.keys(D.catalog.tags || {}).length; // nothing to switch if nobody has labels
@@ -214,7 +221,7 @@ function renderCols() {
   const total = scope.reduce((n, s) => n + s.variants.length, 0);
   $('#cols').innerHTML = '<div></div>' + players.map((p, i) => {
     const n = scope.reduce((a, s) => a + s.variants.filter(v => has(`${s.id}:${v}`, p)).length, 0);
-    return `<div class="pl" style="--c:${COLORS[i]}"><b>${esc(p)}</b>${D.catalog.tags?.[p] ? `<div class="tags">${D.catalog.tags[p].map(x => `<em>${esc(x)}</em>`).join('')}</div>` : ''}<span>${n} / ${total}</span><i style="--w:${total ? (100 * n / total).toFixed(1) : 0}%"></i></div>`;
+    return `<div class="pl" style="--c:${colorOf(p)}"><b>${esc(p)}</b>${D.catalog.tags?.[p] ? `<div class="tags">${D.catalog.tags[p].map(x => `<em>${esc(x)}</em>`).join('')}</div>` : ''}<span>${n} / ${total}</span><i style="--w:${total ? (100 * n / total).toFixed(1) : 0}%"></i></div>`;
   }).join('');
 }
 
@@ -252,6 +259,7 @@ function renderBar() { // tabs and view buttons are built once per language; aft
     $('#groups').innerHTML = ['all', 'new', 'returning'].map(k => `<button role="tab" data-g="${k}">${t(k)}<small>${count(k)}</small></button>`).join('');
   }
   $('#ledger').classList.toggle('grid', view === 'grid');
+  syncTall(); // the header is laid out differently in each view
   $('#views').querySelectorAll('[data-v]').forEach(b => { const on = b.dataset.v === view; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $('#groups').querySelectorAll('[data-g]').forEach(b => { const on = b.dataset.g === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
 }
@@ -309,7 +317,7 @@ function sprite(s) {
     ${s.variants.map(v => {
       const key = `${s.id}:${v}`, all = players.every(p => has(key, p)), vl = t('v')[v] || v;
       return `<div class="row ${all ? 'all' : ''}"><div class="vname">${pic(s, v)}<span>${esc(vl)}</span></div>${players.map(p =>
-        `<label class="cell"><input type="checkbox" data-key="${key}" data-p="${esc(p)}" ${has(key, p) ? 'checked' : ''} ${D.role === 'visitor' ? 'disabled' : ''} aria-label="${esc(`${p}: ${name} – ${vl}`)}"></label>`).join('')}</div>`;
+        `<label class="cell" style="--c:${colorOf(p)}"><input type="checkbox" data-key="${key}" data-p="${esc(p)}" ${has(key, p) ? 'checked' : ''} ${D.role === 'visitor' ? 'disabled' : ''} aria-label="${esc(`${p}: ${name} – ${vl}`)}"></label>`).join('')}</div>`;
     }).join('')}
   </section>`;
 }
@@ -325,7 +333,7 @@ function gridSprite(s) {
     <div class="tiles">${s.variants.map(v => {
       const key = `${s.id}:${v}`, all = players.every(p => has(key, p)), vl = t('v')[v] || v;
       return `<div class="tile ${all ? 'all' : ''}">${pic(s, v)}<div class="tl" title="${esc(vl)}">${esc(v === 'infinite' ? vl.split(' (')[0] : vl)}</div><div class="marks">${players.map((p, i) =>
-        `<label class="mark" style="--c:${COLORS[i]}"><input type="checkbox" data-key="${key}" data-p="${esc(p)}" ${has(key, p) ? 'checked' : ''} ${D.role === 'visitor' ? 'disabled' : ''} aria-label="${esc(`${p}: ${name} – ${vl}`)}"><span aria-hidden="true">${esc(p[0].toUpperCase())}</span></label>`).join('')}</div></div>`;
+        `<label class="mark" style="--c:${colorOf(p)}"><input type="checkbox" data-key="${key}" data-p="${esc(p)}" ${has(key, p) ? 'checked' : ''} ${D.role === 'visitor' ? 'disabled' : ''} aria-label="${esc(`${p}: ${name} – ${vl}`)}"><span aria-hidden="true">${esc(p[0].toUpperCase())}</span></label>`).join('')}</div></div>`;
     }).join('')}</div>
   </section>`;
 }

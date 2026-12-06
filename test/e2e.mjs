@@ -13,7 +13,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { (cond ? pass++ : fail++); console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${cond ? '' : '  ' + extra}`); };
 
-writeFileSync(TMP + '/people.json', JSON.stringify({ players: ['Master', 'evilhan', 'Justus'], tags: { Master: ['Alpha', 'Beta'], evilhan: ['Gamma'], Justus: ['Delta'] } })); // placeholder labels, the real ones live only on the server
+const PL = ['Master', 'evilhan', 'Justus', 'Kilian'], COL = { Master: '#a98be3', evilhan: '#6cc07f', Justus: '#e8953d', Kilian: '#00e5ff' };
+writeFileSync(TMP + '/people.json', JSON.stringify({ players: PL, colors: COL, tags: { Master: ['Alpha', 'Beta'], evilhan: ['Gamma'], Justus: ['Delta'], Kilian: ['Epsilon'] } })); // placeholder labels, the real ones live only on the server
 const server = spawn('node', ['server.js'], { cwd: APP, env: { ...process.env, SPRITES_PASSWORD: 'testpw', SPRITES_VISITOR_PASSWORD: 'visitorpw', PORT: String(PORT), DATA_DIR: TMP }, stdio: 'ignore' });
 const chrome = spawn('chromium', ['--headless=new', '--no-sandbox', '--disable-gpu', `--remote-debugging-port=${DBG}`, '--user-data-dir=' + TMP + '/cdp-prof', '--window-size=1100,900', 'about:blank'], { stdio: 'ignore' });
 const cleanup = () => { server.kill(); chrome.kill(); rmSync(TMP, { recursive: true, force: true }); };
@@ -48,11 +49,10 @@ ok('right password opens the app', await waitFor(`!document.querySelector('#app'
 // ---- list view content
 ok('17 sprites in list view', await ev(`document.querySelectorAll('.sprite').length`) === 17);
 ok('61 variant rows', await ev(`document.querySelectorAll('.row').length`) === 61);
-ok('183 checkboxes (61 x 3 players)', await ev(`document.querySelectorAll('.row input[type=checkbox]').length`) === 183);
+ok('244 checkboxes (61 x 4 players)', await ev(`document.querySelectorAll('.row input[type=checkbox]').length`) === 244);
 ok('tab counts 17 / 10 / 7', JSON.stringify(await ev(`[...document.querySelectorAll('#groups small')].map(e=>+e.textContent)`)) === '[17,10,7]');
 ok('all counters start 0 / 61', await ev(`[...document.querySelectorAll('.pl span')].every(e=>e.textContent==='0 / 61')`));
 ok('live indicator connected', await waitFor(`document.querySelector('#live').classList.contains('on')`));
-ok('player colours: purple, green, orange', JSON.stringify(await ev(`['--p0','--p1','--p2'].map(v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim())`)) === '["#a98be3","#6cc07f","#e8953d"]');
 
 // ---- every icon actually loads
 const broken = await ev(`(async () => { const d = await (await fetch('/api/data')).json(); const bad = []; for (const [k,u] of Object.entries(d.icons)) { const r = await fetch(u); if (!r.ok || !(r.headers.get('content-type')||'').includes('image/webp')) bad.push(k); } return bad; })()`);
@@ -89,7 +89,7 @@ await ev(`document.querySelector('[data-g="all"]').click(); 1`);
 
 // ---- filter + search
 await ev(`document.querySelector('#filter .dd-btn').click(); 1`);
-ok('dropdown opens on click', await ev(`!document.querySelector('#filter .dd-list').hidden && document.querySelectorAll('#filter [role=option]').length === 7`));
+ok('dropdown opens on click', await ev(`!document.querySelector('#filter .dd-list').hidden && document.querySelectorAll('#filter [role=option]').length === 8`));
 await ev(`document.querySelector('#filter [data-v="m:Justus"]').click(); 1`);
 ok('dropdown picks an option and closes', await ev(`document.querySelector('#filter .dd-list').hidden && document.querySelector('#filter .dd-btn').textContent.includes('Justus')`));
 ok('filter "missing for Justus" keeps sprites with gaps', await ev(`document.querySelectorAll('.sprite').length`) === 17);
@@ -129,7 +129,7 @@ ok('failed saves left nothing on the server', !('dirk:normal|Justus' in st.state
 
 // ---- complete mark
 ok('no sprite marked complete at the start', await ev(`document.querySelectorAll('.sprite.complete').length`) === 0);
-for (const p of ['Master','evilhan','Justus']) for (const v of ['normal','infinite']) await api('/api/have', { key: 'dirk:' + v, player: p, value: true }, ck);
+for (const p of PL) for (const v of ['normal','infinite']) await api('/api/have', { key: 'dirk:' + v, player: p, value: true }, ck);
 ok('sprite with all variants ticked by everyone gets the Complete mark', await waitFor(`document.querySelector('.sprite[data-id="dirk"]')?.classList.contains('complete') && !!document.querySelector('.sprite[data-id="dirk"] .badge')`));
 ok('other sprites stay unmarked', await ev(`document.querySelectorAll('.sprite.complete').length`) === 1);
 await ev(`document.querySelector('input[data-key="dirk:infinite"][data-p="Justus"]').click(); 1`);
@@ -140,7 +140,7 @@ ok('ticking the last box celebrates (cheer class)', await waitFor(`document.quer
 await ev(`document.querySelector('#q').value='x'; document.querySelector('#q').dispatchEvent(new Event('input')); document.querySelector('#q').value='dirk infinite'; document.querySelector('#q').dispatchEvent(new Event('input')); 1`);
 ok('complete mark still shows while search hides one variant', await ev(`!!document.querySelector('.sprite[data-id="dirk"] .badge')`));
 await ev(`document.querySelector('#q').value=''; document.querySelector('#q').dispatchEvent(new Event('input')); 1`);
-for (const p of ['Master','evilhan','Justus']) for (const v of ['normal','infinite']) await api('/api/have', { key: 'dirk:' + v, player: p, value: false }, ck);
+for (const p of PL) for (const v of ['normal','infinite']) await api('/api/have', { key: 'dirk:' + v, player: p, value: false }, ck);
 await sleep(400);
 
 // ---- loading wheels
@@ -180,14 +180,14 @@ await ev(`(()=>{const q=document.querySelector('#q'); q.value=''; q.dispatchEven
 // ---- grid view
 await ev(`document.querySelector('[data-v="grid"]').click(); 1`);
 ok('grid view: 61 tiles', await ev(`document.querySelectorAll('.tile').length`) === 61);
-ok('grid view: 3 player counters', await ev(`document.querySelectorAll('.pl').length`) === 3);
+ok('grid view: 4 player counters', await ev(`document.querySelectorAll('.pl').length`) === 4);
 await ev(`document.querySelector('input[data-key="nox:outoftime"][data-p="evilhan"]').click(); 1`);
 ok('grid view: tick works', await waitFor(`document.querySelectorAll('.pl span')[1].textContent==='1 / 61'`));
 await sleep(400); st = await (await api('/api/data', null, ck)).json();
 ok('grid view: tick saved', st.state.have['nox:outoftime|evilhan'] === true);
 ok('view choice persisted', await ev(`localStorage.getItem('view')`) === 'grid');
 // ---- completed tile scrolled under the bar must not paint over it
-for (const p of ['Master','evilhan','Justus']) for (const v of ['normal','infinite']) await api('/api/have', { key: 'dirk:' + v, player: p, value: true }, ck);
+for (const p of PL) for (const v of ['normal','infinite']) await api('/api/have', { key: 'dirk:' + v, player: p, value: true }, ck);
 await waitFor(`document.querySelector('.sprite[data-id="dirk"]')?.classList.contains('complete')`); await sleep(500);
 ok('a completed tile exists', await ev(`!!document.querySelector('.sprite[data-id="dirk"] .tile.all')`));
 const geo = await ev(`(() => { const t = document.querySelector('.sprite[data-id="dirk"] .tile.all'); window.scrollBy(0, t.getBoundingClientRect().top - 35); const c = document.querySelector('.cols').getBoundingClientRect(); return JSON.stringify({ left: Math.round(c.left), top: Math.round(c.top), bottom: Math.round(c.bottom) }); })()`);
@@ -197,7 +197,7 @@ writeFileSync(TMP + '/under.png', Buffer.from(shot.result.data, 'base64'));
 // the strip just left of the bar, beside the tabs and the column header, must contain no yellow
 const strip = execSync(`magick ${TMP}/under.png -crop 4x${g.bottom - g.top - 8}+${g.left - 5}+${g.top + 4} +repage -format '%[fx:maxima.r]' info:`).toString();
 ok('completed tile never shows beside the pinned bar', g.left >= 5 && parseFloat(strip) < 0.5, `max red in strip=${strip} geo=${geo}`);
-for (const p of ['Master','evilhan','Justus']) for (const v of ['normal','infinite']) await api('/api/have', { key: 'dirk:' + v, player: p, value: false }, ck);
+for (const p of PL) for (const v of ['normal','infinite']) await api('/api/have', { key: 'dirk:' + v, player: p, value: false }, ck);
 await sleep(400);
 
 // ---- back to top
@@ -314,7 +314,7 @@ ok('the search box stays selectable', await ev(`['#q'].every(s => { const e = do
 ok('dragging anything is cancelled (picture, button, heading)', await ev(`['.pic img', '.tabs button', '.top h1', '.sprite h2'].every(s => { const e = new DragEvent('dragstart', { bubbles: true, cancelable: true }); document.querySelector(s).dispatchEvent(e); return e.defaultPrevented; })`));
 ok('sprite pictures cannot be dragged', await ev(`[...document.querySelectorAll('.pic img')].length > 0 && [...document.querySelectorAll('.pic img')].every(i => i.draggable === false)`));
 
-ok('each player has their label chips under the name', await ev(`[...document.querySelectorAll('.cols .pl')].map(p => [...p.querySelectorAll('.tags em')].map(e => e.textContent).join('+')).join('|') === 'Alpha+Beta|Gamma|Delta'`));
+ok('each player has their label chips under the name', await ev(`[...document.querySelectorAll('.cols .pl')].map(p => [...p.querySelectorAll('.tags em')].map(e => e.textContent).join('+')).join('|') === 'Alpha+Beta|Gamma|Delta|Epsilon'`));
 
 // ---- the labels switch: hides the chips in this browser only, and is remembered
 ok('labels switch is shown and chips are visible by default', await ev(`!document.querySelector('#tagsBtn').hidden && getComputedStyle(document.querySelector('.tags')).display !== 'none'`));
@@ -331,7 +331,7 @@ ok('switching labels on shows them again', await ev(`getComputedStyle(document.q
   const vck = v.headers.get('set-cookie').split(';')[0];
   const d = await (await api('/api/data', null, vck)).json();
   ok('visitor sees the sprites and state but no labels', d.role === 'visitor' && d.catalog.sprites.length > 0 && Object.keys(d.catalog.tags).length === 0 && !JSON.stringify(d).includes('Alpha'));
-  const dm = await (await api('/api/data', null, ck)).json(); ok('member still gets the labels', dm.role === 'member' && Object.keys(dm.catalog.tags).length === 3);
+  const dm = await (await api('/api/data', null, ck)).json(); ok('member still gets the labels', dm.role === 'member' && Object.keys(dm.catalog.tags).length === 4);
   const tick = await api('/api/have', { key: 'fin:normal', player: 'Master', value: true }, vck); ok('visitor cannot tick a box (403)', tick.status === 403);
   const after = await (await api('/api/data', null, ck)).json(); ok('...and nothing changed on the server', !('fin:normal|Master' in after.state.have));
   const vq = await api('/api/qr', {}, vck); ok('visitor cannot get the member QR data (403)', vq.status === 403);
@@ -346,6 +346,12 @@ ok('switching labels on shows them again', await ev(`getComputedStyle(document.q
   ok('visitor sees no label chips, no QR button, and a view-only chip', await ev(`document.querySelectorAll('.tags em').length === 0 && document.querySelector('#qrBtn').hidden && !document.querySelector('#roBadge').hidden`));
   ok('visitor labels switch is hidden (nothing to switch)', await ev(`document.querySelector('#tagsBtn').hidden`)); }
 
+// ---- colours come from people.json, and any number of players fits
+ok('player colours are taken from people.json (header, boxes, chips)', await ev(`(() => { const col = ${JSON.stringify(COL)}; const hs = [...document.querySelectorAll('.cols .pl')]; const cells = [...document.querySelector('.row').querySelectorAll('.cell')]; const norm = s => s.trim().toLowerCase(); return hs.length === 4 && hs.every((h, i) => norm(h.style.getPropertyValue('--c')) === col[['Master','evilhan','Justus','Kilian'][i]]) && cells.every((c, i) => norm(getComputedStyle(c).getPropertyValue('--c')) === col[['Master','evilhan','Justus','Kilian'][i]]); })()`));
+ok('Kilian is the fourth player, in cyan, with a box in every row', await ev(`document.querySelectorAll('.cols .pl')[3].querySelector('b').textContent === 'Kilian' && document.querySelectorAll('.row').length > 0 && [...document.querySelectorAll('.row')].every(r => r.querySelectorAll('.cell').length === 4)`));
+ok('the grid has four player columns', await ev(`getComputedStyle(document.querySelector('.cols')).gridTemplateColumns.split(' ').length === 5`));
+{ const d = await (await api('/api/data', null, ck)).json(); ok('server sends one colour per player', JSON.stringify(Object.keys(d.catalog.colors)) === JSON.stringify(PL) && Object.values(d.catalog.colors).every(c => /^#[0-9a-f]{6}$/i.test(c))); }
+
 // ---- security
 const anon = await fetch(B + '/api/data'); ok('API requires login (401)', anon.status === 401);
 const anonImg = await fetch(B + '/icons/fin__normal.webp'); ok('icons require login (401)', anonImg.status === 401);
@@ -356,6 +362,55 @@ const hid = await fetch(B + '/../.env'); ok('.env not served', hid.status === 40
 const lo = await api('/api/logout', {}); ok('logout endpoint ok', lo.ok);
 
 ok('info shown: id, rarity, how', true);
+// ---- player limits: bad people.json files are refused with a clear message
+{ const { spawnSync } = await import('node:child_process'); const { mkdirSync } = await import('node:fs');
+  const refuse = (name, people, expect) => { const dir = join(TMP, 'bad-' + name); mkdirSync(dir); writeFileSync(join(dir, 'people.json'), JSON.stringify(people));
+    const r = spawnSync('node', ['server.js'], { cwd: APP, env: { ...process.env, SPRITES_PASSWORD: 'x', PORT: '3996', DATA_DIR: dir }, timeout: 5000, encoding: 'utf8' });
+    ok(`people.json refused: ${name}`, r.status === 1 && r.stderr.includes(expect), `${r.status} ${r.stderr}`); };
+  refuse('101 players', { players: Array.from({ length: 101 }, (_, i) => 'P' + i) }, 'at most 100');
+  refuse('no players', { players: [] }, 'non-empty');
+  refuse('duplicate names', { players: ['A', 'A'] }, 'unique');
+  refuse('quote in a name', { players: ['Bad"Name'] }, 'invalid player name');
+  refuse('pipe in a name', { players: ['a|b'] }, 'invalid player name');
+  refuse('name too long', { players: ['x'.repeat(31)] }, 'invalid player name'); }
+
+// ---- 100 players: a second server, same browser
+{ const dir = join(TMP, 'many'); (await import('node:fs')).mkdirSync(dir);
+  const names = Array.from({ length: 100 }, (_, i) => 'Player ' + (i + 1));
+  writeFileSync(join(dir, 'people.json'), JSON.stringify({ players: names, colors: { 'Player 1': '#00e5ff', 'Player 2': 'nonsense' }, tags: { 'Player 1': ['a', 'b', 'c', 'd', 'e', 'f', 'g'] } }));
+  const many = spawn('node', ['server.js'], { cwd: APP, env: { ...process.env, SPRITES_PASSWORD: 'many', PORT: '3997', DATA_DIR: dir }, stdio: 'ignore' }); process.on('exit', () => many.kill());
+  await sleep(1200); const M = 'http://127.0.0.1:3997';
+  const lg2 = await fetch(M + '/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: 'many' }) });
+  const mck = lg2.headers.get('set-cookie').split(';')[0];
+  const dd = await (await fetch(M + '/api/data', { headers: { cookie: mck } })).json();
+  const cols = Object.values(dd.catalog.colors);
+  ok('100 players: every player has a valid colour, all different', cols.length === 100 && cols.every(c => /^#[0-9a-f]{6}$/.test(c)) && new Set(cols).size === 100, String(new Set(cols).size));
+  ok('a given colour is kept; an invalid one is replaced by a generated one', dd.catalog.colors['Player 1'] === '#00e5ff' && /^#[0-9a-f]{6}$/.test(dd.catalog.colors['Player 2']) && dd.catalog.colors['Player 2'] !== 'nonsense');
+  ok('labels are capped at 5 per player', dd.catalog.tags['Player 1'].length === 5);
+  await send('Page.navigate', { url: M + '/' }); await sleep(1500);
+  await ev(`localStorage.setItem('view', 'list'); 1`);
+  await ev(`document.querySelector('#pw').value = 'many'; document.querySelector('#loginForm').requestSubmit(); 1`);
+  ok('100 players: the page renders, 100 columns, 100 boxes in every row', await waitFor(`document.querySelectorAll('.cols .pl').length === 100 && document.querySelectorAll('.row').length === 61 && document.querySelector('.row').querySelectorAll('.cell').length === 100`, 15000));
+  await send('Emulation.setDeviceMetricsOverride', { width: 1100, height: 800, deviceScaleFactor: 1, mobile: false }); await sleep(500);
+  ok('list view: the page scrolls sideways', await ev(`document.documentElement.scrollWidth > document.documentElement.clientWidth * 2`));
+  await ev(`window.scrollTo(1500, 600); 1`); await sleep(500);
+  ok('list view, scrolled sideways: title bar, search bar and variant names stay in view', await ev(`(() => { const inView = s => { const r = document.querySelector(s).getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; }; return inView('.bar') && inView('.top') && inView('.row .vname'); })()`));
+  ok('list view, scrolled sideways: column headers stay lined up with the boxes', await ev(`(() => { const h = document.querySelectorAll('.cols .pl')[60].getBoundingClientRect(), c = document.querySelector('.row').querySelectorAll('.cell')[60].getBoundingClientRect(); return Math.abs((h.left + h.width / 2) - (c.left + c.width / 2)) < 2; })()`));
+  await ev(`window.scrollTo(0, 0); 1`);
+  const lastBox = `input[data-key="water:normal"][data-p="Player 100"]`;
+  await ev(`window.scrollTo(99999, 0); document.querySelector('${lastBox}').click(); 1`);
+  ok('ticking the 100th player works and is saved', await waitFor(`document.querySelector('${lastBox}').checked`) && (await (await fetch(M + '/api/data', { headers: { cookie: mck } })).json()).state.have['water:normal|Player 100'] === true);
+  await ev(`window.scrollTo(0, 0); document.querySelector('#filter .dd-btn').click(); 1`); await sleep(300);
+  ok('filter list has an option per player and scrolls instead of growing', await ev(`document.querySelectorAll('#filter [role=option]').length === 104 && document.querySelector('#filter .dd-list').getBoundingClientRect().height <= 421`));
+  await ev(`document.querySelector('#filter .dd-btn').click(); document.querySelector('#views [data-v="grid"]').click(); 1`); await sleep(1200);
+  ok('grid view: no sideways scrolling', await ev(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`));
+  ok('grid view: every tile has 100 tick marks that wrap', await ev(`(() => { const m = document.querySelector('.tile .marks'); return m.querySelectorAll('.mark').length === 100 && m.scrollWidth <= m.clientWidth + 1 && m.getBoundingClientRect().height > 100; })()`));
+  ok('grid view: the 100 player counters stack onto several lines', await ev(`new Set([...document.querySelectorAll('.cols .pl')].map(p => Math.round(p.getBoundingClientRect().top))).size > 3`));
+  ok('grid view: a tall stacked header is not pinned (it would cover the screen)', await ev(`getComputedStyle(document.querySelector('.cols')).position === 'static'`));
+  await send('Emulation.setDeviceMetricsOverride', { width: 315, height: 700, deviceScaleFactor: 1, mobile: true }); await sleep(900);
+  ok('grid view on a phone with 100 players: no sideways scrolling', await ev(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`));
+  await send('Emulation.clearDeviceMetricsOverride'); many.kill(); }
+
 ok('no JS errors in console', errors.length === 0, errors.join(' | '));
 ok('no failed network requests', failedReq.length === 0, failedReq.join(' | '));
 console.log(`\n${pass} passed, ${fail} failed`);
