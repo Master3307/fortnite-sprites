@@ -225,6 +225,7 @@ function render() { // everything, e.g. after a language change or a resync
   applyStaticText();
   if (!D) return;
   renderLive(); renderBar(); renderDropdown(); renderCols(); renderBoard();
+  syncTop();
 }
 
 function sprite(s) {
@@ -299,6 +300,7 @@ const syncTop = () => {
   topShown = show; $('#totop').classList.toggle('show', show); $('#totop').tabIndex = show ? 0 : -1;
 };
 addEventListener('scroll', syncTop, { passive: true });
+addEventListener('resize', syncTop);
 $('#totop').addEventListener('click', () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
 applyStaticText();
 new ResizeObserver(() => document.documentElement.style.setProperty('--barh', `${$('.bar').offsetHeight}px`)).observe($('.bar'));
