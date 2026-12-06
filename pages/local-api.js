@@ -2,12 +2,13 @@
 (() => {
   const realFetch = window.fetch.bind(window);
   const K = { state: 'sprites.v1.state', people: 'sprites.v1.people', hello: 'sprites.v1.hello' };
-  const NAME_OK = /^[\p{L}\p{N} _.\-()&']{1,30}$/u, HEX = /^#[0-9a-f]{6}$/i, MAX = 100, REPO = 'https://github.com/Master3307/fortnite-sprites';
+  const NAME_OK = /^[\p{L}\p{N} _.\-()&']{1,30}$/u, HEX = /^#[0-9a-f]{6}$/i, MAX = 100, REPO = 'https://github.com/Master3307/fortnite-sprites', ART = 'https://fortnite.master3307.org';
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
   const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
   const people = () => { const p = read(K.people, null); return p?.players?.length ? { players: p.players, colors: p.colors || {}, tags: p.tags || {}, trash: p.trash || [] } : { players: ['Me'], colors: {}, tags: {}, trash: [] }; };
   const state = () => { const s = read(K.state, {}); return { rev: s.rev || 0, have: s.have || {} }; };
   const playerOf = k => k.slice(k.lastIndexOf('|') + 1);
+  let iconsP; const icons = () => iconsP ||= realFetch(ART + '/icons.json').then(r => r.ok ? r.json() : {}).then(m => Object.fromEntries(Object.entries(m).map(([k, u]) => [k, ART + u]))).catch(() => ({})); // art is asked from the author's server; without it the letters stay
   let spritesP; const sprites = () => spritesP ||= realFetch('/sprites.json').then(r => r.json());
 
   // tabs of the same browser stay in sync, like the live sync of the server version
@@ -65,7 +66,7 @@
   async function route(path, method, raw) {
     const b = raw ? JSON.parse(raw) : {}, S = await sprites(), p = people(), st = state(), cat = catalog(p, S);
     const KEYS = new Set(S.sprites.flatMap(s => s.variants.map(v => `${s.id}:${v}`)));
-    if (path === '/api/data') return reply(200, { role: 'member', catalog: cat, icons: {}, trash: p.trash, state: { rev: st.rev, have: Object.fromEntries(Object.entries(st.have).filter(([k]) => p.players.includes(playerOf(k)))) } });
+    if (path === '/api/data') return reply(200, { role: 'member', catalog: cat, icons: await icons(), trash: p.trash, state: { rev: st.rev, have: Object.fromEntries(Object.entries(st.have).filter(([k]) => p.players.includes(playerOf(k)))) } });
     if (path === '/api/activity') return reply(200, { activity: [], more: false, total: 0 });
     if (path === '/api/login' || path === '/api/logout') return reply(200, { ok: true, role: 'member' });
     if (method !== 'POST') return reply(404, { error: 'not_found' });

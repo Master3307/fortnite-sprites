@@ -269,6 +269,7 @@ pruneActivity(); setInterval(() => { pruneActivity(); flushActivity(); }, 360000
 const cidOf = req => String(req.headers['x-cid'] || '').slice(0, 40);
 setInterval(() => { for (const res of clients) res.write(': ping\n\n'); }, 25000).unref();
 
+const ART_ORIGINS = (process.env.SPRITES_ART_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean);
 // ---- icons: public/icons/<sprite>__<variant>.webp ----
 function iconList() { // sprite:variant -> url
   const out = {};
@@ -389,7 +390,14 @@ const server = http.createServer(async (req, res) => {
       return json(res, 404, { error: 'not_found' });
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
-    if (p.startsWith('/icons/') && !authed(req)) { res.writeHead(401); return res.end(); } // third-party art: members only
+    // third-party art: members only, except for the sites listed in SPRITES_ART_ORIGINS (the public build asks for the icons by Origin/Referer; a light hotlink guard, not security)
+    if (p === '/icons.json' || p.startsWith('/icons/')) {
+      const from = req.headers.origin || (req.headers.referer || '').replace(/^(https?:\/\/[^/]+).*$/, '$1');
+      const ok = ART_ORIGINS.includes(from);
+      if (ok) { res.setHeader('access-control-allow-origin', from); res.setHeader('vary', 'Origin, Referer'); }
+      if (!ok && !authed(req)) { res.writeHead(401); return res.end(); }
+      if (p === '/icons.json') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'public, max-age=300' }); return res.end(JSON.stringify(iconList())); }
+    }
     return await serveStatic(req, res, p); // await, so a bad URL reaches the catch below instead of crashing the process
   } catch (e) {
     if (!res.headersSent) json(res, 400, { error: 'bad_request' }); else res.end();

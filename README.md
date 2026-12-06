@@ -20,6 +20,7 @@ Open http://127.0.0.1:3000. Settings in `.env`:
 | `PORT` / `HOST` | `3000` / `127.0.0.1` | use `HOST=0.0.0.0` to expose it directly |
 | `DATA_DIR` | `./data` | where `state.json`, the backups and the session secret live |
 | `TRUST_PROXY` | `0` | set `1` behind an HTTPS reverse proxy (Secure cookie, client IP for login rate limit) |
+| `SPRITES_ART_ORIGINS` | unset | comma list of sites (e.g. `https://sprites.master3307.org`) that may load the icons from this server |
 
 Put it behind Caddy/nginx/Cloudflare Tunnel for HTTPS before exposing it to the internet.
 
