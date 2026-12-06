@@ -25,7 +25,6 @@ mkdirSync(DATA, { recursive: true });
 const catalog = JSON.parse(readFileSync(join(ROOT, 'sprites.json'), 'utf8'));
 const PLAYERS = new Set(catalog.players);
 const KEYS = new Set(catalog.sprites.flatMap(s => s.variants.map(v => `${s.id}:${v}`)));
-const SPRITE_IDS = new Set(catalog.sprites.map(s => s.id));
 
 // ---- session secret (stable across restarts) ----
 const secretFile = join(DATA, 'secret');
@@ -55,7 +54,7 @@ function limited(ip) { const f = (fails.get(ip) || []).filter(t => Date.now() - 
 
 // ---- state ----
 const stateFile = join(DATA, 'state.json');
-let state = { rev: 0, have: {}, nums: {} };
+let state = { rev: 0, have: {} };
 try { state = { ...state, ...JSON.parse(readFileSync(stateFile, 'utf8')) }; } catch {}
 function persist() {
   writeFileSync(stateFile + '.tmp', JSON.stringify(state));
@@ -91,7 +90,7 @@ function readBody(req) {
   });
 }
 
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.webp': 'image/webp', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 
 async function serveStatic(req, res, pathname) {
   const rel = pathname === '/' ? '/index.html' : pathname;
@@ -100,7 +99,7 @@ async function serveStatic(req, res, pathname) {
   try {
     const buf = await readFile(file);
     const ext = extname(file);
-    res.writeHead(200, { 'content-type': MIME[ext] || 'application/octet-stream', 'cache-control': ext === '.webp' ? 'public, max-age=86400' : 'no-cache', 'x-content-type-options': 'nosniff' });
+    res.writeHead(200, { 'content-type': MIME[ext] || 'application/octet-stream', 'cache-control': ext === '.webp' || ext === '.woff2' ? 'public, max-age=86400' : 'no-cache', 'x-content-type-options': 'nosniff' });
     res.end(buf);
   } catch { res.writeHead(404); res.end('Not found'); }
 }
@@ -148,14 +147,6 @@ const server = http.createServer(async (req, res) => {
         return json(res, 200, { ok: true, rev: state.rev });
       }
 
-      if (req.method === 'POST' && p === '/api/num') { // free-form "#" label per sprite
-        const { sprite, value } = await readBody(req);
-        if (!SPRITE_IDS.has(sprite) || typeof value !== 'string' || value.length > 12) return json(res, 400, { error: 'bad_request' });
-        if (value.trim()) state.nums[sprite] = value.trim(); else delete state.nums[sprite];
-        state.rev++; persist();
-        broadcast({ type: 'num', sprite, value: value.trim(), rev: state.rev });
-        return json(res, 200, { ok: true });
-      }
       return json(res, 404, { error: 'not_found' });
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }

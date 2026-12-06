@@ -4,42 +4,44 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Sprite Tracker</title>
+<title>Geister-Tracker</title>
+<link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<div id="login" class="login" hidden>
-  <form id="loginForm" class="login-box">
-    <div class="logo">∞</div>
+<main id="login" class="login" hidden>
+  <form id="loginForm">
     <h1 data-i="appTitle"></h1>
-    <input id="pw" type="password" autocomplete="current-password" required autofocus>
-    <button class="primary" data-i="login"></button>
-    <p id="loginErr" class="err" hidden></p>
-    <div class="lang-mini"><button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button></div>
+    <label for="pw" data-i="pw"></label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button class="solid" data-i="login"></button>
+    <p id="loginErr" class="err" role="alert" hidden></p>
+    <p class="lang"><button type="button" data-lang="de">DE</button><span>/</span><button type="button" data-lang="en">EN</button></p>
   </form>
-</div>
+</main>
 
 <div id="app" hidden>
   <header class="top">
-    <div class="brand"><span class="logo sm">∞</span><h1 data-i="appTitle"></h1></div>
+    <h1 data-i="appTitle"></h1>
     <div class="top-actions">
-      <span class="live" id="live"><i></i><span data-i="live"></span></span>
-      <div class="seg" role="group" aria-label="Language">
-        <button data-lang="de">DE</button><button data-lang="en">EN</button>
-      </div>
-      <button id="logout" class="ghost" data-i="logout"></button>
+      <span class="live" id="live" role="status"></span>
+      <p class="lang"><button data-lang="de">DE</button><span>/</span><button data-lang="en">EN</button></p>
+      <button id="logout" class="link" data-i="logout"></button>
     </div>
   </header>
 
-  <section class="players" id="players"></section>
+  <div class="bar">
+    <div id="groups" class="tabs" role="tablist"></div>
+    <div class="find">
+      <input id="q" type="search">
+      <select id="filter" aria-label="Filter"></select>
+    </div>
+  </div>
 
-  <section class="controls">
-    <input id="q" type="search">
-    <div class="seg" id="groups"></div>
-    <select id="filter"></select>
-  </section>
-
-  <main id="grid" class="grid"></main>
+  <div class="ledger">
+    <div class="cols" id="cols"></div>
+    <div id="board"></div>
+  </div>
   <p class="foot" data-i="foot"></p>
 </div>
 <script type="module" src="/app.js"></script>
