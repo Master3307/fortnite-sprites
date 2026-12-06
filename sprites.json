@@ -1,315 +1,422 @@
 {
- "players": [
-  "Master",
-  "evilhan",
-  "Justus"
- ],
- "sprites": [
-  {
-   "id": "fin",
-   "name": "Fin",
-   "release": "2026-12-05",
-   "hue": "#22d3ee",
-   "accent": "#7c5cff",
-   "variants": [
-    "normal",
-    "infinite"
-   ],
-   "ability": {
-    "en": "At max level 5, equip two Infinite Rarity items while you are an Infinite. Eliminate Infinites to max Fin, auto-extract, and earn an Infinite-tier weapon.",
-    "de": "Auf Höchststufe kannst du als Infinite zwei Gegenstände der Seltenheit Infinite ausrüsten."
-   },
-   "nameDe": "Fin"
-  },
-  {
-   "id": "nox",
-   "name": "Nox",
-   "release": "2026-12-05",
-   "hue": "#a78bfa",
-   "accent": "#5b38eb",
-   "variants": [
-    "normal",
-    "infinite",
-    "outoftime"
-   ],
-   "ability": {
-    "en": "Shortens all cooldowns and recharge times.",
-    "de": "Verkürzt alle Abklingzeiten und Aufladezeiten; mehr mit jeder Stufe."
-   },
-   "nameDe": "Nox"
-  },
-  {
-   "id": "stitchup",
-   "name": "Stitchup",
-   "release": "2026-12-05",
-   "hue": "#4ade80",
-   "accent": "#16a34a",
-   "variants": [
-    "normal",
-    "infinite"
-   ],
-   "ability": {
-    "en": "All healing consumables restore more Health/Shield.",
-    "de": "Heil-Verbrauchsgegenstände stellen mehr wieder her; der Bonus steigt mit jeder Stufe."
-   },
-   "nameDe": "Stitchup"
-  },
-  {
-   "id": "fixem",
-   "name": "Fixem",
-   "release": "2026-12-05",
-   "hue": "#60a5fa",
-   "accent": "#2563eb",
-   "variants": [
-    "normal",
-    "infinite"
-   ],
-   "ability": {
-    "en": "Vehicles you ride gain extra Health and consume fuel more slowly.",
-    "de": "Fahrzeuge, in denen du fährst, bekommen zusätzliche Lebenspunkte und verbrauchen Treibstoff langsamer."
-   },
-   "nameDe": "Fixem"
-  },
-  {
-   "id": "dirk",
-   "name": "Dirk",
-   "release": "2026-12-05",
-   "hue": "#f87171",
-   "accent": "#b91c1c",
-   "variants": [
-    "normal",
-    "infinite"
-   ],
-   "ability": {
-    "en": "Crouch for a few seconds to become cloaked for a duration.",
-    "de": "Bleibst du ein paar Sekunden in der Hocke, wirst du getarnt; die Dauer steigt mit jeder Stufe."
-   },
-   "nameDe": "Dirk"
-  },
-  {
-   "id": "maddival",
-   "name": "Maddival",
-   "release": "2026-12-05",
-   "hue": "#fb923c",
-   "accent": "#c2410c",
-   "variants": [
-    "normal",
-    "infinite"
-   ],
-   "ability": {
-    "en": "Spawns a Shield Bubble Jr. whenever your Shield breaks.",
-    "de": "Bricht dein Schild, erscheint eine Schildblase Jr.; die Dauer steigt mit jeder Stufe."
-   },
-   "nameDe": "Maddival"
-  },
-  {
-   "id": "specks",
-   "name": "Specks",
-   "release": "2026-12-05",
-   "hue": "#38bdf8",
-   "accent": "#0284c7",
-   "variants": [
-    "normal",
-    "infinite"
-   ],
-   "ability": {
-    "en": "Sprites in your inventory gain a percentage of the Sprite XP you earn.",
-    "de": "Gibt einen Teil der Geister-EP, die du verdienst, an die Geister in deinem Inventar weiter."
-   },
-   "nameDe": "Specks"
-  },
-  {
-   "id": "burdie",
-   "name": "Burdie",
-   "release": "2026-12-05",
-   "hue": "#fde047",
-   "accent": "#d97706",
-   "variants": [
-    "normal",
-    "infinite"
-   ],
-   "ability": {
-    "en": "Nearby squadmates receive a portion of any healing consumable you use.",
-    "de": "Verbündete in der Nähe bekommen einen Teil jeder Heilung ab, wenn du einen Heil-Verbrauchsgegenstand benutzt."
-   },
-   "nameDe": "Burdie"
-  },
-  {
-   "id": "durrry",
-   "name": "Durrry",
-   "release": "2026-12-05",
-   "hue": "#fbbf24",
-   "accent": "#b45309",
-   "variants": [
-    "normal",
-    "infinite"
-   ],
-   "ability": {
-    "en": "Find food when looting containers; food heals you for more.",
-    "de": "Chance, in Behältern Essen zu finden; Essen heilt stärker."
-   },
-   "nameDe": "Durrry"
-  },
-  {
-   "id": "cammo",
-   "name": "Cammo",
-   "release": "2026-12-05",
-   "hue": "#34d399",
-   "accent": "#065f46",
-   "variants": [
-    "normal",
-    "infinite"
-   ],
-   "ability": {
-    "en": "Gain ammo with each level up; at max level, every elimination grants ammo.",
-    "de": "Gibt bei jedem Stufenaufstieg Munition; auf Höchststufe bei jedem Ausschalten."
-   },
-   "nameDe": "Cammo"
-  },
-  {
-   "id": "water",
-   "name": "Water",
-   "release": "2026-12-05",
-   "hue": "#38bdf8",
-   "accent": "#0284c7",
-   "variants": [
-    "normal",
-    "gold",
-    "gummi",
-    "galaxy",
-    "holo",
-    "gem",
-    "quack"
-   ],
-   "ability": {
-    "en": "Restores shields for you and nearby squadmates while in water.",
-    "de": "Solange du im Wasser bist, füllt sich dein Schild wieder auf — und der deiner Squad-Mitglieder in der Nähe gleich mit."
-   },
-   "nameDe": "Wasser",
-   "returning": true
-  },
-  {
-   "id": "ghost",
-   "name": "Ghost",
-   "release": "2026-12-05",
-   "hue": "#e2e8f0",
-   "accent": "#818cf8",
-   "variants": [
-    "normal",
-    "gold",
-    "gummi",
-    "galaxy",
-    "holo"
-   ],
-   "ability": {
-    "en": "Temporarily cloaks you after you reload a weapon.",
-    "de": "Jedes Nachladen tarnt dich für ein paar Sekunden."
-   },
-   "nameDe": "Spukgeist",
-   "returning": true
-  },
-  {
-   "id": "peely",
-   "name": "Peeky Peely",
-   "release": "2026-12-05",
-   "hue": "#facc15",
-   "accent": "#ca8a04",
-   "variants": [
-    "normal",
-    "gold",
-    "gummi",
-    "galaxy",
-    "holo"
-   ],
-   "ability": {
-    "en": "Marks nearby rare Sprite variants or carriers, while revealing your location.",
-    "de": "Markiert regelmäßig seltene Geister-Varianten in der Nähe — und Gegner, die Geister tragen."
-   },
-   "nameDe": "Banane",
-   "returning": true
-  },
-  {
-   "id": "air",
-   "name": "Air",
-   "release": "2026-12-12",
-   "hue": "#a5f3fc",
-   "accent": "#38bdf8",
-   "variants": [
-    "normal",
-    "gold",
-    "gummi",
-    "galaxy",
-    "holo"
-   ],
-   "ability": {
-    "en": "Move faster, jump higher while sprinting, and take no fall damage.",
-    "de": "Erhöht Sprinttempo und Sprunghöhe und hebt Fallschaden vollständig auf."
-   },
-   "nameDe": "Luft",
-   "returning": true
-  },
-  {
-   "id": "seven",
-   "name": "Seven",
-   "release": "2026-12-12",
-   "hue": "#60a5fa",
-   "accent": "#2563eb",
-   "variants": [
-    "normal",
-    "gold",
-    "gummi",
-    "galaxy",
-    "holo"
-   ],
-   "ability": {
-    "en": "Makes enemy footsteps visible to your whole squad.",
-    "de": "Macht die Fußspuren gegnerischer Spieler in der Nähe sichtbar — für dich und dein ganzes Team."
-   },
-   "nameDe": "Seven",
-   "returning": true
-  },
-  {
-   "id": "aura",
-   "name": "Aura",
-   "release": "2026-12-12",
-   "hue": "#fcd34d",
-   "accent": "#f43f5e",
-   "variants": [
-    "normal",
-    "gold",
-    "gummi",
-    "galaxy",
-    "gem"
-   ],
-   "ability": {
-    "en": "Grants a Shock Rock charge after dealing enough damage to enemies.",
-    "de": "Hast du genug Schaden verursacht, bekommst du automatisch eine Shock-Rock-Ladung für mehrfache Sprünge in der Luft."
-   },
-   "nameDe": "Aura",
-   "returning": true
-  },
-  {
-   "id": "zero-point",
-   "name": "Zero Point",
-   "release": "2026-12-12",
-   "hue": "#c084fc",
-   "accent": "#22d3ee",
-   "variants": [
-    "normal",
-    "gold",
-    "gummi",
-    "galaxy",
-    "holo",
-    "gem",
-    "cube",
-    "quack"
-   ],
-   "ability": {
-    "en": "Spawns a Shield Bubble Jr. when you use a healing item on yourself.",
-    "de": "Benutzt du ein Heilitem an dir selbst, erscheint automatisch eine kleine Schildblase."
-   },
-   "nameDe": "Nullpunkt",
-   "returning": true
-  }
- ]
+  "players": [
+    "Master",
+    "evilhan",
+    "Justus"
+  ],
+  "sprites": [
+    {
+      "id": "fin",
+      "name": "Fin",
+      "release": "2026-12-05",
+      "hue": "#22d3ee",
+      "accent": "#7c5cff",
+      "variants": [
+        "normal",
+        "infinite"
+      ],
+      "ability": {
+        "en": "At max level 5, equip two Infinite Rarity items while you are an Infinite. Eliminate Infinites to max Fin, auto-extract, and earn an Infinite-tier weapon.",
+        "de": "Auf Höchststufe kannst du als Infinite zwei Gegenstände der Seltenheit Infinite ausrüsten."
+      },
+      "nameDe": "Fin",
+      "gg": 354,
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
+        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
+      },
+      "vgg": {
+        "infinite": 355
+      }
+    },
+    {
+      "id": "nox",
+      "name": "Nox",
+      "release": "2026-12-05",
+      "hue": "#a78bfa",
+      "accent": "#5b38eb",
+      "variants": [
+        "normal",
+        "infinite",
+        "outoftime"
+      ],
+      "ability": {
+        "en": "Shortens all cooldowns and recharge times.",
+        "de": "Verkürzt alle Abklingzeiten und Aufladezeiten; mehr mit jeder Stufe."
+      },
+      "nameDe": "Nox",
+      "gg": 345,
+      "rarity": "legendary",
+      "cost": 100,
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
+        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
+      },
+      "vgg": {
+        "infinite": 346,
+        "outoftime": 358
+      }
+    },
+    {
+      "id": "stitchup",
+      "name": "Stitchup",
+      "release": "2026-12-05",
+      "hue": "#4ade80",
+      "accent": "#16a34a",
+      "variants": [
+        "normal",
+        "infinite"
+      ],
+      "ability": {
+        "en": "All healing consumables restore more Health/Shield.",
+        "de": "Heil-Verbrauchsgegenstände stellen mehr wieder her; der Bonus steigt mit jeder Stufe."
+      },
+      "nameDe": "Stitchup",
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
+        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
+      }
+    },
+    {
+      "id": "fixem",
+      "name": "Fixem",
+      "release": "2026-12-05",
+      "hue": "#60a5fa",
+      "accent": "#2563eb",
+      "variants": [
+        "normal",
+        "infinite"
+      ],
+      "ability": {
+        "en": "Vehicles you ride gain extra Health and consume fuel more slowly.",
+        "de": "Fahrzeuge, in denen du fährst, bekommen zusätzliche Lebenspunkte und verbrauchen Treibstoff langsamer."
+      },
+      "nameDe": "Fixem",
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
+        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
+      }
+    },
+    {
+      "id": "dirk",
+      "name": "Dirk",
+      "release": "2026-12-05",
+      "hue": "#f87171",
+      "accent": "#b91c1c",
+      "variants": [
+        "normal",
+        "infinite"
+      ],
+      "ability": {
+        "en": "Crouch for a few seconds to become cloaked for a duration.",
+        "de": "Bleibst du ein paar Sekunden in der Hocke, wirst du getarnt; die Dauer steigt mit jeder Stufe."
+      },
+      "nameDe": "Dirk",
+      "gg": 340,
+      "rarity": "legendary",
+      "cost": 1750,
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
+        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
+      }
+    },
+    {
+      "id": "maddival",
+      "name": "Maddival",
+      "release": "2026-12-05",
+      "hue": "#fb923c",
+      "accent": "#c2410c",
+      "variants": [
+        "normal",
+        "infinite"
+      ],
+      "ability": {
+        "en": "Spawns a Shield Bubble Jr. whenever your Shield breaks.",
+        "de": "Bricht dein Schild, erscheint eine Schildblase Jr.; die Dauer steigt mit jeder Stufe."
+      },
+      "nameDe": "Maddival",
+      "gg": 342,
+      "rarity": "epic",
+      "cost": 1500,
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
+        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
+      }
+    },
+    {
+      "id": "specks",
+      "name": "Specks",
+      "release": "2026-12-05",
+      "hue": "#38bdf8",
+      "accent": "#0284c7",
+      "variants": [
+        "normal",
+        "infinite"
+      ],
+      "ability": {
+        "en": "Sprites in your inventory gain a percentage of the Sprite XP you earn.",
+        "de": "Gibt einen Teil der Geister-EP, die du verdienst, an die Geister in deinem Inventar weiter."
+      },
+      "nameDe": "Specks",
+      "gg": 348,
+      "rarity": "rare",
+      "cost": 1250,
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
+        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
+      }
+    },
+    {
+      "id": "burdie",
+      "name": "Burdie",
+      "release": "2026-12-05",
+      "hue": "#fde047",
+      "accent": "#d97706",
+      "variants": [
+        "normal",
+        "infinite"
+      ],
+      "ability": {
+        "en": "Nearby squadmates receive a portion of any healing consumable you use.",
+        "de": "Verbündete in der Nähe bekommen einen Teil jeder Heilung ab, wenn du einen Heil-Verbrauchsgegenstand benutzt."
+      },
+      "nameDe": "Burdie",
+      "gg": 352,
+      "rarity": "epic",
+      "cost": 1500,
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
+        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
+      }
+    },
+    {
+      "id": "durrry",
+      "name": "Durrry",
+      "release": "2026-12-05",
+      "hue": "#fbbf24",
+      "accent": "#b45309",
+      "variants": [
+        "normal",
+        "infinite"
+      ],
+      "ability": {
+        "en": "Find food when looting containers; food heals you for more.",
+        "de": "Chance, in Behältern Essen zu finden; Essen heilt stärker."
+      },
+      "nameDe": "Durrry",
+      "gg": 359,
+      "rarity": "epic",
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
+        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
+      }
+    },
+    {
+      "id": "cammo",
+      "name": "Cammo",
+      "release": "2026-12-05",
+      "hue": "#34d399",
+      "accent": "#065f46",
+      "variants": [
+        "normal",
+        "infinite"
+      ],
+      "ability": {
+        "en": "Gain ammo with each level up; at max level, every elimination grants ammo.",
+        "de": "Gibt bei jedem Stufenaufstieg Munition; auf Höchststufe bei jedem Ausschalten."
+      },
+      "nameDe": "Cammo",
+      "gg": 357,
+      "rarity": "legendary",
+      "cost": 1750,
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
+        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
+      }
+    },
+    {
+      "id": "water",
+      "name": "Water",
+      "release": "2026-12-05",
+      "hue": "#38bdf8",
+      "accent": "#0284c7",
+      "variants": [
+        "normal",
+        "gold",
+        "gummi",
+        "galaxy",
+        "holo",
+        "gem",
+        "quack"
+      ],
+      "ability": {
+        "en": "Restores shields for you and nearby squadmates while in water.",
+        "de": "Solange du im Wasser bist, füllt sich dein Schild wieder auf — und der deiner Squad-Mitglieder in der Nähe gleich mit."
+      },
+      "nameDe": "Wasser",
+      "returning": true,
+      "rarity": "rare",
+      "how": {
+        "de": "Läuft frei herum: Geistertruhen (Seen, Flüsse, Küsten und Strände)",
+        "en": "Roams free: Sprite chests (lakes, rivers, coasts and beaches)"
+      },
+      "vgg": {
+        "quack": 84
+      }
+    },
+    {
+      "id": "ghost",
+      "name": "Ghost",
+      "release": "2026-12-05",
+      "hue": "#e2e8f0",
+      "accent": "#818cf8",
+      "variants": [
+        "normal",
+        "gold",
+        "gummi",
+        "galaxy",
+        "holo"
+      ],
+      "ability": {
+        "en": "Temporarily cloaks you after you reload a weapon.",
+        "de": "Jedes Nachladen tarnt dich für ein paar Sekunden."
+      },
+      "nameDe": "Spukgeist",
+      "returning": true,
+      "rarity": "epic",
+      "how": {
+        "de": "Läuft frei herum: Geistertruhen (nachts frei unterwegs — tagsüber gar nicht)",
+        "en": "Roams free: Sprite chests (out and about at night, never during the day)"
+      }
+    },
+    {
+      "id": "peely",
+      "name": "Peeky Peely",
+      "release": "2026-12-05",
+      "hue": "#facc15",
+      "accent": "#ca8a04",
+      "variants": [
+        "normal",
+        "gold",
+        "gummi",
+        "galaxy",
+        "holo"
+      ],
+      "ability": {
+        "en": "Marks nearby rare Sprite variants or carriers, while revealing your location.",
+        "de": "Markiert regelmäßig seltene Geister-Varianten in der Nähe — und Gegner, die Geister tragen."
+      },
+      "nameDe": "Banane",
+      "returning": true,
+      "gg": 156,
+      "rarity": "legendary",
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, Angelstellen, Tausch (kein garantierter Fundort)",
+        "en": "Containers only: Sprite chests, fishing spots, trading (no guaranteed location)"
+      }
+    },
+    {
+      "id": "air",
+      "name": "Air",
+      "release": "2026-12-12",
+      "hue": "#a5f3fc",
+      "accent": "#38bdf8",
+      "variants": [
+        "normal",
+        "gold",
+        "gummi",
+        "galaxy",
+        "holo"
+      ],
+      "ability": {
+        "en": "Move faster, jump higher while sprinting, and take no fall damage.",
+        "de": "Erhöht Sprinttempo und Sprunghöhe und hebt Fallschaden vollständig auf."
+      },
+      "nameDe": "Luft",
+      "returning": true,
+      "rarity": "rare",
+      "how": {
+        "de": "Nur aus Behältern: Geister- und Geistersucher-Truhen (kein belegter Lieblingsort)",
+        "en": "Containers only: Sprite and Sprite Seeker chests (no known favourite spot)"
+      }
+    },
+    {
+      "id": "seven",
+      "name": "Seven",
+      "release": "2026-12-12",
+      "hue": "#60a5fa",
+      "accent": "#2563eb",
+      "variants": [
+        "normal",
+        "gold",
+        "gummi",
+        "galaxy",
+        "holo"
+      ],
+      "ability": {
+        "en": "Makes enemy footsteps visible to your whole squad.",
+        "de": "Macht die Fußspuren gegnerischer Spieler in der Nähe sichtbar — für dich und dein ganzes Team."
+      },
+      "nameDe": "Seven",
+      "returning": true,
+      "rarity": "legendary",
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen und Tresore (Schwerpunkt bergiges Gelände: Lifty Lodge, Latte Landing, Calamari Canyon)",
+        "en": "Containers only: Sprite chests and vaults (mostly mountainous terrain: Lifty Lodge, Latte Landing, Calamari Canyon)"
+      }
+    },
+    {
+      "id": "aura",
+      "name": "Aura",
+      "release": "2026-12-12",
+      "hue": "#fcd34d",
+      "accent": "#f43f5e",
+      "variants": [
+        "normal",
+        "gold",
+        "gummi",
+        "galaxy",
+        "gem"
+      ],
+      "ability": {
+        "en": "Grants a Shock Rock charge after dealing enough damage to enemies.",
+        "de": "Hast du genug Schaden verursacht, bekommst du automatisch eine Shock-Rock-Ladung für mehrfache Sprünge in der Luft."
+      },
+      "nameDe": "Aura",
+      "returning": true,
+      "rarity": "epic",
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen und goldene Angelstellen (kein fester Spawnpunkt)",
+        "en": "Containers only: Sprite chests and golden fishing spots (no fixed spawn)"
+      }
+    },
+    {
+      "id": "zero-point",
+      "name": "Zero Point",
+      "release": "2026-12-12",
+      "hue": "#c084fc",
+      "accent": "#22d3ee",
+      "variants": [
+        "normal",
+        "gold",
+        "gummi",
+        "galaxy",
+        "holo",
+        "gem",
+        "cube",
+        "quack"
+      ],
+      "ability": {
+        "en": "Spawns a Shield Bubble Jr. when you use a healing item on yourself.",
+        "de": "Benutzt du ein Heilitem an dir selbst, erscheint automatisch eine kleine Schildblase."
+      },
+      "nameDe": "Nullpunkt",
+      "returning": true,
+      "rarity": "mythic",
+      "how": {
+        "de": "Nur aus Behältern: Tresore (kein garantierter Fundort)",
+        "en": "Containers only: vaults (no guaranteed location)"
+      }
+    }
+  ]
 }

@@ -5,25 +5,26 @@ const I18N = {
   de: {
     appTitle: 'Geister-Tracker', login: 'Anmelden', pw: 'Passwort', logout: 'Abmelden',
     live: 'Live', offline: 'Getrennt',
-    search: 'Suchen …', all: 'Alle', new: 'Neu', returning: 'Zurückgekehrt',
+    list: 'Liste', grid: 'Raster', search: 'Suchen …', all: 'Alle', new: 'Neu', returning: 'Zurückgekehrt',
     fAll: 'Alles anzeigen', fAny: 'Fehlt mindestens einem', fNone: 'Fehlt allen', fDone: 'Alle haben es', fMiss: 'Fehlt bei',
     wrong: 'Falsches Passwort.', many: 'Zu viele Versuche. Bitte später erneut.', empty: 'Nichts gefunden.',
-    from: 'ab', foot: 'Sprites heißen im deutschen Spiel „Geister“. Änderungen erscheinen sofort bei allen.',
+    from: 'ab', how: 'Fundort', cost: 'Kosten', rarity: { rare: 'Selten', epic: 'Episch', legendary: 'Legendär', mythic: 'Mythisch' }, foot: 'Sprites heißen im deutschen Spiel „Geister“. Änderungen erscheinen sofort bei allen.',
     v: { normal: 'Normal', infinite: 'Unendlich (Infinite)', outoftime: 'Out of Time', gold: 'Gold', gummi: 'Gummi', galaxy: 'Galaxy', holo: 'Holo', gem: 'Gem', cube: 'Cube', quack: 'Quack (Ente)' },
   },
   en: {
     appTitle: 'Sprite Tracker', login: 'Sign in', pw: 'Password', logout: 'Sign out',
     live: 'Live', offline: 'Disconnected',
-    search: 'Search …', all: 'All', new: 'New', returning: 'Returning',
+    list: 'List', grid: 'Grid', search: 'Search …', all: 'All', new: 'New', returning: 'Returning',
     fAll: 'Show everything', fAny: 'Missing for at least one', fNone: 'Missing for everyone', fDone: 'Everyone has it', fMiss: 'Missing for',
     wrong: 'Wrong password.', many: 'Too many attempts. Try again later.', empty: 'Nothing found.',
-    from: 'from', foot: 'In the German game, Sprites are called “Geister”. Changes show up for everyone instantly.',
+    from: 'from', how: 'Where', cost: 'Cost', rarity: { rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' }, foot: 'In the German game, Sprites are called “Geister”. Changes show up for everyone instantly.',
     v: { normal: 'Normal', infinite: 'Infinite', outoftime: 'Out of Time', gold: 'Gold', gummi: 'Gummi', galaxy: 'Galaxy', holo: 'Holo', gem: 'Gem', cube: 'Cube', quack: 'Quack (Duck)' },
   },
 };
 
 let lang = localStorage.getItem('lang') || (navigator.language.startsWith('de') ? 'de' : 'en');
 let tab = 'all', filter = 'all', query = '', online = false;
+let view = localStorage.getItem('view') === 'grid' ? 'grid' : 'list';
 let D = null; // { catalog, icons, state }
 let es = null;
 const t = k => I18N[lang][k];
@@ -72,6 +73,13 @@ const has = (key, p) => !!D.state.have[`${key}|${p}`];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const inTab = s => tab === 'all' || (tab === 'returning') === !!s.returning;
 
+const metaOf = s => {
+  const date = s.release ? new Date(s.release).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB', { day: '2-digit', month: '2-digit' }) : '';
+  return [s.gg ? `#${s.gg}` : '', s.rarity ? t('rarity')[s.rarity] : '', s.cost ? `${t('cost')} ${s.cost}` : '', s.returning ? t('returning') : '', date ? `${t('from')} ${date}` : ''].filter(Boolean).join(' · ');
+};
+const howOf = s => s.how ? `<p class="how"><b>${t('how')}:</b> ${esc(s.how[lang])}</p>` : '';
+const tagOf = (s, v) => s.vgg?.[v] ? `<em class="tag">#${s.vgg[v]}</em>` : '';
+
 function pic(sp, v) {
   const src = D.icons[`${sp.id}:${v}`];
   const label = `${lang === 'de' ? sp.nameDe : sp.name} – ${t('v')[v] || v}`;
@@ -92,12 +100,13 @@ function render() {
   renderLive();
   const { players, sprites } = D.catalog;
 
-  // tabs
+  $('#ledger').classList.toggle('grid', view === 'grid');
+  $('#views').innerHTML = ['list', 'grid'].map(k => `<button data-v="${k}" aria-pressed="${k === view}" class="${k === view ? 'on' : ''}">${t(k)}</button>`).join('');
+
   const count = k => sprites.filter(s => k === 'all' || (k === 'returning') === !!s.returning).length;
   $('#groups').innerHTML = ['all', 'new', 'returning'].map(k =>
     `<button role="tab" aria-selected="${k === tab}" data-g="${k}" class="${k === tab ? 'on' : ''}">${t(k)}<small>${count(k)}</small></button>`).join('');
 
-  // filter select
   const f = $('#filter');
   f.innerHTML = `<option value="all">${t('fAll')}</option><option value="any">${t('fAny')}</option><option value="none">${t('fNone')}</option><option value="done">${t('fDone')}</option>` +
     players.map(p => `<option value="m:${esc(p)}">${t('fMiss')} ${esc(p)}</option>`).join('');
@@ -111,7 +120,6 @@ function render() {
     return `<div class="pl" style="--c:${COLORS[i]}"><b>${esc(p)}</b><span>${n} / ${total}</span><i style="--w:${total ? (100 * n / total).toFixed(1) : 0}%"></i></div>`;
   }).join('');
 
-  // sprites
   const q = query.trim().toLowerCase();
   const list = scope.filter(s => {
     if (q && !`${s.name} ${s.nameDe} ${s.ability.en} ${s.ability.de}`.toLowerCase().includes(q)) return false;
@@ -123,25 +131,40 @@ function render() {
     if (filter.startsWith('m:')) return rows.some(r => !r[players.indexOf(filter.slice(2))]);
     return true;
   });
-  $('#board').innerHTML = list.length ? list.map(sprite).join('') : `<p class="empty">${t('empty')}</p>`;
+  $('#board').innerHTML = list.length ? list.map(view === 'grid' ? gridSprite : sprite).join('') : `<p class="empty">${t('empty')}</p>`;
 }
 
 function sprite(s) {
   const { players } = D.catalog;
   const name = lang === 'de' ? s.nameDe : s.name, alt = lang === 'de' ? s.name : s.nameDe;
-  const date = s.release ? new Date(s.release).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB', { day: '2-digit', month: '2-digit' }) : '';
-  const meta = [s.returning ? t('returning') : '', date ? `${t('from')} ${date}` : ''].filter(Boolean).join(' · ');
-  return `<section class="sprite">
+  const meta = metaOf(s);
+  return `<section class="sprite ${s.rarity || ''}">
     <div class="head">${pic(s, s.variants[0])}
       <div><h2>${esc(name)}${alt !== name ? `<span>${esc(alt)}</span>` : ''}</h2>
         <p class="meta">${esc(meta)}</p>
-        <p class="ability">${esc(s.ability[lang])}</p></div>
+        <p class="ability">${esc(s.ability[lang])}</p>${howOf(s)}</div>
     </div>
     ${s.variants.map(v => {
       const key = `${s.id}:${v}`, all = players.every(p => has(key, p)), vl = t('v')[v] || v;
-      return `<div class="row ${all ? 'all' : ''}"><div class="vname">${pic(s, v)}<span>${esc(vl)}</span></div>${players.map(p =>
+      return `<div class="row ${all ? 'all' : ''}"><div class="vname">${pic(s, v)}<span>${esc(vl)}</span>${tagOf(s, v)}</div>${players.map(p =>
         `<label class="cell"><input type="checkbox" data-key="${key}" data-p="${esc(p)}" ${has(key, p) ? 'checked' : ''} aria-label="${esc(`${p}: ${name} – ${vl}`)}"></label>`).join('')}</div>`;
     }).join('')}
+  </section>`;
+}
+
+function gridSprite(s) {
+  const { players } = D.catalog;
+  const name = lang === 'de' ? s.nameDe : s.name, alt = lang === 'de' ? s.name : s.nameDe;
+  const meta = metaOf(s);
+  return `<section class="sprite g ${s.rarity || ''}">
+    <h2>${esc(name)}${alt !== name ? `<span>${esc(alt)}</span>` : ''}</h2>
+    <p class="meta">${esc(meta)}</p>
+    <p class="ability">${esc(s.ability[lang])}</p>${howOf(s)}
+    <div class="tiles">${s.variants.map(v => {
+      const key = `${s.id}:${v}`, all = players.every(p => has(key, p)), vl = t('v')[v] || v;
+      return `<div class="tile ${all ? 'all' : ''}">${pic(s, v)}<div class="tl" title="${esc(vl)}">${esc(vl)}${tagOf(s, v)}</div><div class="marks">${players.map((p, i) =>
+        `<label class="mark" style="--c:${COLORS[i]}"><input type="checkbox" data-key="${key}" data-p="${esc(p)}" ${has(key, p) ? 'checked' : ''} aria-label="${esc(`${p}: ${name} – ${vl}`)}"><span aria-hidden="true">${esc(p[0].toUpperCase())}</span></label>`).join('')}</div></div>`;
+    }).join('')}</div>
   </section>`;
 }
 
@@ -154,6 +177,7 @@ $('#board').addEventListener('change', e => {
   post('/api/have', { key, player, value });
 });
 $('#groups').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { tab = b.dataset.g; render(); } });
+$('#views').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; localStorage.setItem('view', view); render(); } });
 $('#filter').addEventListener('change', e => { filter = e.target.value; render(); });
 $('#q').addEventListener('input', e => { query = e.target.value; render(); });
 document.addEventListener('click', e => {
