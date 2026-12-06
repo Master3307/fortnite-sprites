@@ -106,6 +106,10 @@ async function serveStatic(req, res, pathname) {
 }
 
 const server = http.createServer(async (req, res) => {
+  if (TRUST_PROXY) { // force HTTPS: the proxy tells us how the visitor connected
+    if (req.headers['x-forwarded-proto'] === 'http') { res.writeHead(301, { location: `https://${req.headers.host}${req.url}` }); return res.end(); }
+    res.setHeader('strict-transport-security', 'max-age=31536000');
+  }
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
   try {
