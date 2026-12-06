@@ -1,0 +1,162 @@
+// Fortnite Sprite Tracker: tiny dependency-free server.
+// Password login (cookie session), JSON state on disk, live updates over SSE.
+import http from 'node:http';
+import { createHmac, randomBytes, timingSafeEqual, createHash } from 'node:crypto';
+import { readFileSync, writeFileSync, renameSync, existsSync, mkdirSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { join, extname, normalize, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('.', import.meta.url));
+const PUBLIC = join(ROOT, 'public');
+const DATA = join(ROOT, 'data');
+const PORT = Number(process.env.PORT) || 3000;
+const HOST = process.env.HOST || '127.0.0.1';
+const TRUST_PROXY = process.env.TRUST_PROXY === '1';
+const PASSWORD = process.env.SPRITES_PASSWORD;
+const SESSION_MS = 30 * 24 * 3600 * 1000;
+
+if (!PASSWORD || PASSWORD === 'change-me') {
+  console.error('Set SPRITES_PASSWORD in .env (see .env.example) before starting.');
+  process.exit(1);
+}
+
+mkdirSync(DATA, { recursive: true });
+const catalog = JSON.parse(readFileSync(join(ROOT, 'sprites.json'), 'utf8'));
+const PLAYERS = new Set(catalog.players);
+const KEYS = new Set(catalog.sprites.flatMap(s => s.variants.map(v => `${s.id}:${v}`)));
+const SPRITE_IDS = new Set(catalog.sprites.map(s => s.id));
+
+// ---- session secret (stable across restarts) ----
+const secretFile = join(DATA, 'secret');
+if (!existsSync(secretFile)) writeFileSync(secretFile, randomBytes(32).toString('hex'), { mode: 0o600 });
+const SECRET = readFileSync(secretFile, 'utf8').trim();
+// Changing the password invalidates old sessions.
+const sign = s => createHmac('sha256', SECRET + PASSWORD).update(s).digest('hex');
+const sha = s => createHash('sha256').update(s).digest();
+
+function makeToken() { const exp = String(Date.now() + SESSION_MS); return `${exp}.${sign(exp)}`; }
+function validToken(tok) {
+  const [exp, mac] = String(tok || '').split('.');
+  if (!exp || !mac || Number(exp) < Date.now()) return false;
+  const want = sign(exp);
+  return mac.length === want.length && timingSafeEqual(Buffer.from(mac), Buffer.from(want));
+}
+const cookieOf = req => Object.fromEntries((req.headers.cookie || '').split(/;\s*/).filter(Boolean).map(c => { const i = c.indexOf('='); return [c.slice(0, i), c.slice(i + 1)]; }));
+const authed = req => validToken(cookieOf(req).sprite_session);
+const secure = req => TRUST_PROXY && req.headers['x-forwarded-proto'] === 'https';
+
+// ---- login rate limit: 8 failures / 10 min per IP ----
+const fails = new Map();
+const ipOf = req => (TRUST_PROXY && req.headers['x-forwarded-for']?.split(',')[0].trim()) || req.socket.remoteAddress;
+function limited(ip) { const f = (fails.get(ip) || []).filter(t => Date.now() - t < 600000); fails.set(ip, f); return f.length >= 8; }
+
+// ---- state ----
+const stateFile = join(DATA, 'state.json');
+let state = { rev: 0, have: {}, nums: {} };
+try { state = { ...state, ...JSON.parse(readFileSync(stateFile, 'utf8')) }; } catch {}
+function persist() {
+  writeFileSync(stateFile + '.tmp', JSON.stringify(state));
+  renameSync(stateFile + '.tmp', stateFile);
+}
+
+const clients = new Set();
+function broadcast(event) {
+  const msg = `data: ${JSON.stringify(event)}\n\n`;
+  for (const res of clients) res.write(msg);
+}
+setInterval(() => { for (const res of clients) res.write(': ping\n\n'); }, 25000).unref();
+
+// ---- icons: public/icons/<sprite>__<variant>.webp ----
+function iconList() { // sprite:variant -> url
+  const out = {};
+  for (const key of KEYS) {
+    const [s, v] = key.split(':');
+    const f = `${s}__${v}.webp`;
+    if (existsSync(join(PUBLIC, 'icons', f))) out[key] = `/icons/${f}`;
+  }
+  return out;
+}
+
+// ---- http helpers ----
+const json = (res, code, body, headers = {}) => { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers }); res.end(JSON.stringify(body)); };
+function readBody(req) {
+  return new Promise((ok, no) => {
+    let n = 0; const chunks = [];
+    req.on('data', c => { n += c.length; if (n > 10000) { no(new Error('too large')); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => { try { ok(JSON.parse(Buffer.concat(chunks).toString() || '{}')); } catch (e) { no(e); } });
+    req.on('error', no);
+  });
+}
+
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
+
+async function serveStatic(req, res, pathname) {
+  const rel = pathname === '/' ? '/index.html' : pathname;
+  const file = resolve(join(PUBLIC, normalize(decodeURIComponent(rel))));
+  if (!file.startsWith(PUBLIC + sep)) { res.writeHead(403); return res.end(); }
+  try {
+    const buf = await readFile(file);
+    const ext = extname(file);
+    res.writeHead(200, { 'content-type': MIME[ext] || 'application/octet-stream', 'cache-control': ext === '.webp' ? 'public, max-age=86400' : 'no-cache', 'x-content-type-options': 'nosniff' });
+    res.end(buf);
+  } catch { res.writeHead(404); res.end('Not found'); }
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://x');
+  const p = url.pathname;
+  try {
+    if (p === '/api/login' && req.method === 'POST') {
+      const ip = ipOf(req);
+      if (limited(ip)) return json(res, 429, { error: 'too_many' });
+      const { password } = await readBody(req);
+      const ok = typeof password === 'string' && timingSafeEqual(sha(password), sha(PASSWORD));
+      if (!ok) { fails.get(ip).push(Date.now()); return json(res, 401, { error: 'wrong_password' }); }
+      const cookie = `sprite_session=${makeToken()}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_MS / 1000}${secure(req) ? '; Secure' : ''}`;
+      return json(res, 200, { ok: true }, { 'set-cookie': cookie });
+    }
+    if (p === '/api/logout' && req.method === 'POST') {
+      return json(res, 200, { ok: true }, { 'set-cookie': 'sprite_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0' });
+    }
+    if (p.startsWith('/api/')) {
+      if (!authed(req)) return json(res, 401, { error: 'unauthorized' });
+
+      if (p === '/api/data' && req.method === 'GET') return json(res, 200, { catalog, icons: iconList(), state });
+
+      if (p === '/api/events' && req.method === 'GET') {
+        res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive', 'x-accel-buffering': 'no' });
+        res.write(': hi\n\n');
+        clients.add(res);
+        req.on('close', () => clients.delete(res));
+        return;
+      }
+
+      if (req.method === 'POST' && p === '/api/have') {
+        const { key, player, value } = await readBody(req);
+        if (!KEYS.has(key) || !PLAYERS.has(player) || typeof value !== 'boolean') return json(res, 400, { error: 'bad_request' });
+        const k = `${key}|${player}`;
+        if (value) state.have[k] = true; else delete state.have[k];
+        state.rev++; persist();
+        broadcast({ type: 'have', key, player, value, rev: state.rev });
+        return json(res, 200, { ok: true, rev: state.rev });
+      }
+
+      if (req.method === 'POST' && p === '/api/num') { // free-form "#" label per sprite
+        const { sprite, value } = await readBody(req);
+        if (!SPRITE_IDS.has(sprite) || typeof value !== 'string' || value.length > 12) return json(res, 400, { error: 'bad_request' });
+        if (value.trim()) state.nums[sprite] = value.trim(); else delete state.nums[sprite];
+        state.rev++; persist();
+        broadcast({ type: 'num', sprite, value: value.trim(), rev: state.rev });
+        return json(res, 200, { ok: true });
+      }
+      return json(res, 404, { error: 'not_found' });
+    }
+    if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+    return serveStatic(req, res, p);
+  } catch (e) {
+    if (!res.headersSent) json(res, 400, { error: 'bad_request' }); else res.end();
+  }
+});
+
+server.listen(PORT, HOST, () => console.log(`Sprite tracker on http://${HOST}:${PORT}`));

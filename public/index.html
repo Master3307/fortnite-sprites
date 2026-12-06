@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Sprite Tracker</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <form id="loginForm" class="login-box">
+    <div class="logo">∞</div>
+    <h1 data-i="appTitle"></h1>
+    <input id="pw" type="password" autocomplete="current-password" required autofocus>
+    <button class="primary" data-i="login"></button>
+    <p id="loginErr" class="err" hidden></p>
+    <div class="lang-mini"><button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button></div>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand"><span class="logo sm">∞</span><h1 data-i="appTitle"></h1></div>
+    <div class="top-actions">
+      <span class="live" id="live"><i></i><span data-i="live"></span></span>
+      <div class="seg" role="group" aria-label="Language">
+        <button data-lang="de">DE</button><button data-lang="en">EN</button>
+      </div>
+      <button id="logout" class="ghost" data-i="logout"></button>
+    </div>
+  </header>
+
+  <section class="players" id="players"></section>
+
+  <section class="controls">
+    <input id="q" type="search">
+    <div class="seg" id="groups"></div>
+    <select id="filter"></select>
+  </section>
+
+  <main id="grid" class="grid"></main>
+  <p class="foot" data-i="foot"></p>
+</div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

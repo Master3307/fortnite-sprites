@@ -1,0 +1,639 @@
+{
+ "players": [
+  "Master",
+  "evilhan",
+  "Justus"
+ ],
+ "sprites": [
+  {
+   "id": "fin",
+   "name": "Fin",
+   "release": "2026-12-05",
+   "hue": "#22d3ee",
+   "accent": "#7c5cff",
+   "variants": [
+    "normal",
+    "infinite"
+   ],
+   "ability": {
+    "en": "At max level 5, equip two Infinite Rarity items while you are an Infinite. Eliminate Infinites to max Fin, auto-extract, and earn an Infinite-tier weapon.",
+    "de": "Auf Max-Stufe 5 kannst du zwei Items mit Infinite-Seltenheit ausrüsten, solange du ein Infinite bist. Besiege Infinites, um Fin auf Max zu bringen, automatisch zu extrahieren und eine Waffe der Infinite-Stufe zu erhalten."
+   },
+   "nameDe": "Fin",
+   "group": "infinite"
+  },
+  {
+   "id": "nox",
+   "name": "Nox",
+   "release": "2026-12-05",
+   "hue": "#a78bfa",
+   "accent": "#5b38eb",
+   "variants": [
+    "normal",
+    "infinite",
+    "outoftime"
+   ],
+   "ability": {
+    "en": "Shortens all cooldowns and recharge times.",
+    "de": "Verkürzt alle Abklingzeiten und Aufladezeiten."
+   },
+   "nameDe": "Nox",
+   "group": "infinite"
+  },
+  {
+   "id": "stitchup",
+   "name": "Stitchup",
+   "release": "2026-12-05",
+   "hue": "#4ade80",
+   "accent": "#16a34a",
+   "variants": [
+    "normal",
+    "infinite"
+   ],
+   "ability": {
+    "en": "All healing consumables restore more Health/Shield.",
+    "de": "Alle Heilgegenstände stellen mehr Gesundheit/Schild wieder her."
+   },
+   "nameDe": "Stitchup",
+   "group": "infinite"
+  },
+  {
+   "id": "fixem",
+   "name": "Fixem",
+   "release": "2026-12-05",
+   "hue": "#60a5fa",
+   "accent": "#2563eb",
+   "variants": [
+    "normal",
+    "infinite"
+   ],
+   "ability": {
+    "en": "Vehicles you ride gain extra Health and consume fuel more slowly.",
+    "de": "Fahrzeuge, die du fährst, erhalten mehr Gesundheit und verbrauchen langsamer Treibstoff."
+   },
+   "nameDe": "Fixem",
+   "group": "infinite"
+  },
+  {
+   "id": "dirk",
+   "name": "Dirk",
+   "release": "2026-12-05",
+   "hue": "#f87171",
+   "accent": "#b91c1c",
+   "variants": [
+    "normal",
+    "infinite"
+   ],
+   "ability": {
+    "en": "Crouch for a few seconds to become cloaked for a duration.",
+    "de": "Ducke dich einige Sekunden lang, um für eine Weile getarnt zu sein."
+   },
+   "nameDe": "Dirk",
+   "group": "infinite"
+  },
+  {
+   "id": "maddival",
+   "name": "Maddival",
+   "release": "2026-12-05",
+   "hue": "#fb923c",
+   "accent": "#c2410c",
+   "variants": [
+    "normal",
+    "infinite"
+   ],
+   "ability": {
+    "en": "Spawns a Shield Bubble Jr. whenever your Shield breaks.",
+    "de": "Erzeugt eine Mini-Schildblase, sobald dein Schild bricht."
+   },
+   "nameDe": "Maddival",
+   "group": "infinite"
+  },
+  {
+   "id": "specks",
+   "name": "Specks",
+   "release": "2026-12-05",
+   "hue": "#38bdf8",
+   "accent": "#0284c7",
+   "variants": [
+    "normal",
+    "infinite"
+   ],
+   "ability": {
+    "en": "Sprites in your inventory gain a percentage of the Sprite XP you earn.",
+    "de": "Sprites in deinem Inventar erhalten einen Teil der Sprite-EP, die du verdienst."
+   },
+   "nameDe": "Specks",
+   "group": "infinite"
+  },
+  {
+   "id": "burdie",
+   "name": "Burdie",
+   "release": "2026-12-05",
+   "hue": "#fde047",
+   "accent": "#d97706",
+   "variants": [
+    "normal",
+    "infinite"
+   ],
+   "ability": {
+    "en": "Nearby squadmates receive a portion of any healing consumable you use.",
+    "de": "Teammitglieder in der Nähe erhalten einen Teil jedes Heilgegenstands, den du benutzt."
+   },
+   "nameDe": "Burdie",
+   "group": "infinite"
+  },
+  {
+   "id": "durrry",
+   "name": "Durrry",
+   "release": "2026-12-05",
+   "hue": "#fbbf24",
+   "accent": "#b45309",
+   "variants": [
+    "normal",
+    "infinite"
+   ],
+   "ability": {
+    "en": "Find food when looting containers; food heals you for more.",
+    "de": "Finde Essen beim Looten von Behältern; Essen heilt dich stärker."
+   },
+   "nameDe": "Durrry",
+   "group": "infinite"
+  },
+  {
+   "id": "cammo",
+   "name": "Cammo",
+   "release": "2026-12-05",
+   "hue": "#34d399",
+   "accent": "#065f46",
+   "variants": [
+    "normal",
+    "infinite"
+   ],
+   "ability": {
+    "en": "Gain ammo with each level up; at max level, every elimination grants ammo.",
+    "de": "Erhalte bei jedem Stufenaufstieg Munition; auf Max-Stufe bringt jede Eliminierung Munition."
+   },
+   "nameDe": "Cammo",
+   "group": "infinite"
+  },
+  {
+   "id": "water",
+   "name": "Water",
+   "release": "2026-12-05",
+   "hue": "#38bdf8",
+   "accent": "#0284c7",
+   "variants": [
+    "normal",
+    "gold",
+    "gummi",
+    "galaxy",
+    "holo",
+    "gem",
+    "quack"
+   ],
+   "ability": {
+    "en": "Restores shields for you and nearby squadmates while in water.",
+    "de": "Stellt Schild für dich und Teammitglieder in der Nähe wieder her, solange ihr im Wasser seid."
+   },
+   "nameDe": "Wasser",
+   "group": "returning"
+  },
+  {
+   "id": "ghost",
+   "name": "Ghost",
+   "release": "2026-12-05",
+   "hue": "#e2e8f0",
+   "accent": "#818cf8",
+   "variants": [
+    "normal",
+    "gold",
+    "gummi",
+    "galaxy",
+    "holo"
+   ],
+   "ability": {
+    "en": "Temporarily cloaks you after you reload a weapon.",
+    "de": "Tarnt dich kurzzeitig nach dem Nachladen einer Waffe."
+   },
+   "nameDe": "Spukgeist",
+   "group": "returning"
+  },
+  {
+   "id": "peely",
+   "name": "Peeky Peely",
+   "release": "2026-12-05",
+   "hue": "#facc15",
+   "accent": "#ca8a04",
+   "variants": [
+    "normal",
+    "gold",
+    "gummi",
+    "galaxy",
+    "holo"
+   ],
+   "ability": {
+    "en": "Marks nearby rare Sprite variants or carriers, while revealing your location.",
+    "de": "Markiert seltene Sprite-Varianten oder Träger in der Nähe, verrät dabei aber deine Position."
+   },
+   "nameDe": "Banane",
+   "group": "returning"
+  },
+  {
+   "id": "air",
+   "name": "Air",
+   "release": "2026-12-12",
+   "hue": "#a5f3fc",
+   "accent": "#38bdf8",
+   "variants": [
+    "normal",
+    "gold",
+    "gummi",
+    "galaxy",
+    "holo"
+   ],
+   "ability": {
+    "en": "Move faster, jump higher while sprinting, and take no fall damage.",
+    "de": "Bewege dich schneller, springe beim Sprinten höher und erleide keinen Fallschaden."
+   },
+   "nameDe": "Luft",
+   "group": "returning"
+  },
+  {
+   "id": "seven",
+   "name": "Seven",
+   "release": "2026-12-12",
+   "hue": "#60a5fa",
+   "accent": "#2563eb",
+   "variants": [
+    "normal",
+    "gold",
+    "gummi",
+    "galaxy",
+    "holo"
+   ],
+   "ability": {
+    "en": "Makes enemy footsteps visible to your whole squad.",
+    "de": "Macht Schritte von Gegnern für dein ganzes Team sichtbar."
+   },
+   "nameDe": "Seven",
+   "group": "returning"
+  },
+  {
+   "id": "aura",
+   "name": "Aura",
+   "release": "2026-12-12",
+   "hue": "#fcd34d",
+   "accent": "#f43f5e",
+   "variants": [
+    "normal",
+    "gold",
+    "gummi",
+    "galaxy",
+    "gem"
+   ],
+   "ability": {
+    "en": "Grants a Shock Rock charge after dealing enough damage to enemies.",
+    "de": "Gewährt eine Schockstein-Ladung, nachdem du genug Schaden an Gegnern verursacht hast."
+   },
+   "nameDe": "Aura",
+   "group": "returning"
+  },
+  {
+   "id": "zero-point",
+   "name": "Zero Point",
+   "release": "2026-12-12",
+   "hue": "#c084fc",
+   "accent": "#22d3ee",
+   "variants": [
+    "normal",
+    "gold",
+    "gummi",
+    "galaxy",
+    "holo",
+    "gem",
+    "cube",
+    "quack"
+   ],
+   "ability": {
+    "en": "Spawns a Shield Bubble Jr. when you use a healing item on yourself.",
+    "de": "Erzeugt eine Mini-Schildblase, wenn du einen Heilgegenstand auf dich selbst anwendest."
+   },
+   "nameDe": "Nullpunkt",
+   "group": "returning"
+  },
+  {
+   "id": "halfpeeld",
+   "name": "Halfpeel'd",
+   "nameDe": "Halfpeel'd",
+   "release": null,
+   "hue": "#fde047",
+   "accent": "#ca8a04",
+   "variants": [
+    "normal",
+    "gold",
+    "cursed",
+    "fortune"
+   ],
+   "group": "treasure",
+   "ability": {
+    "en": "Marks eliminations on the map; the radius grows with each level.",
+    "de": "Markiert Eliminierungen auf der Karte; der Radius wächst mit jeder Stufe."
+   }
+  },
+  {
+   "id": "re-pete",
+   "name": "Re-Pete",
+   "nameDe": "Re-Pete",
+   "release": null,
+   "hue": "#60a5fa",
+   "accent": "#1d4ed8",
+   "variants": [
+    "normal",
+    "gold",
+    "cursed",
+    "fortune"
+   ],
+   "group": "treasure",
+   "ability": {
+    "en": "Faster reloads with a chance to get ammo back; both improve with each level.",
+    "de": "Schnelleres Nachladen mit der Chance, dass Munition zurückkommt; beides steigt mit jeder Stufe."
+   }
+  },
+  {
+   "id": "barry-ofish",
+   "name": "Barry O'Fish",
+   "nameDe": "Barry O'Fish",
+   "release": null,
+   "hue": "#fb923c",
+   "accent": "#0284c7",
+   "variants": [
+    "normal",
+    "gold",
+    "cursed",
+    "fortune"
+   ],
+   "group": "treasure",
+   "ability": {
+    "en": "Less stamina used when tactical sprinting in water; at max level you get the Slap.",
+    "de": "Weniger Ausdauerverbrauch beim taktischen Sprint im Wasser; auf Höchststufe bekommst du die Ohrfeige (Slap)."
+   }
+  },
+  {
+   "id": "wayfinder",
+   "name": "Wayfinder",
+   "nameDe": "Wayfinder",
+   "release": null,
+   "hue": "#34d399",
+   "accent": "#059669",
+   "variants": [
+    "normal",
+    "gold",
+    "cursed",
+    "fortune"
+   ],
+   "group": "treasure",
+   "ability": {
+    "en": "Shows nearby Sprites and gives more items from buried chests; detection radius grows with each level.",
+    "de": "Zeigt Geister in der Nähe und gibt mehr Gegenstände aus vergrabenen Truhen; der Erkennungsradius wächst mit jeder Stufe."
+   }
+  },
+  {
+   "id": "chester",
+   "name": "Chester",
+   "nameDe": "Chester",
+   "release": null,
+   "hue": "#fbbf24",
+   "accent": "#b45309",
+   "variants": [
+    "normal",
+    "gold",
+    "cursed",
+    "fortune"
+   ],
+   "group": "treasure",
+   "ability": {
+    "en": "Chance for extra loot from treasure chests and no fall damage; the chance rises with each level.",
+    "de": "Chance auf zusätzliche Beute aus Schatztruhen und kein Fallschaden; die Chance steigt je Stufe."
+   }
+  },
+  {
+   "id": "kelper",
+   "name": "Kelper",
+   "nameDe": "Kelper",
+   "release": null,
+   "hue": "#2dd4bf",
+   "accent": "#0f766e",
+   "variants": [
+    "normal",
+    "gold",
+    "cursed",
+    "fortune"
+   ],
+   "group": "treasure",
+   "ability": {
+    "en": "Heals over time while in water; more healing with each level.",
+    "de": "Heilt im Wasser über Zeit; mehr Heilung mit jeder Stufe."
+   }
+  },
+  {
+   "id": "exmarks",
+   "name": "Exmarks",
+   "nameDe": "Exmarks",
+   "release": null,
+   "hue": "#f87171",
+   "accent": "#dc2626",
+   "variants": [
+    "normal",
+    "gold",
+    "cursed",
+    "fortune"
+   ],
+   "group": "treasure",
+   "ability": {
+    "en": "Shows nearby treasure maps and wanted posters; at max level it creates a treasure map itself.",
+    "de": "Zeigt Schatzkarten und Fahndungsplakate in der Nähe; auf Höchststufe erzeugt er selbst eine Schatzkarte."
+   }
+  },
+  {
+   "id": "lil-squibbly",
+   "name": "Lil' Squibbly",
+   "nameDe": "Lil' Squibbly",
+   "release": null,
+   "hue": "#c084fc",
+   "accent": "#7e22ce",
+   "variants": [
+    "normal",
+    "gold",
+    "cursed",
+    "fortune"
+   ],
+   "group": "treasure",
+   "ability": {
+    "en": "Jumping into a fishing hole fishes automatically and gives bonus loot; more per level.",
+    "de": "Ein Sprung in ein Angelloch angelt automatisch und bringt Bonus-Beute; mehr je Stufe."
+   }
+  },
+  {
+   "id": "squiplash",
+   "name": "Squiplash",
+   "nameDe": "Squiplash",
+   "release": null,
+   "hue": "#fde047",
+   "accent": "#ca8a04",
+   "variants": [
+    "normal",
+    "gold",
+    "cursed",
+    "fortune"
+   ],
+   "group": "treasure",
+   "ability": {
+    "en": "Deploys a healing smoke bomb at low health; shorter cooldown, longer duration and more healing with each level.",
+    "de": "Setzt bei wenig Leben eine heilende Rauchbombe ein; kürzere Abklingzeit, längere Dauer und mehr Heilung mit jeder Stufe."
+   }
+  },
+  {
+   "id": "transponder-snail",
+   "name": "Transponder Snail",
+   "nameDe": "Transponder Snail",
+   "release": null,
+   "hue": "#60a5fa",
+   "accent": "#1d4ed8",
+   "variants": [
+    "normal"
+   ],
+   "group": "treasure",
+   "ability": {
+    "en": "Extra resources on pickup, also for teammates with the same Sprite; more per level.",
+    "de": "Extra Ressourcen beim Aufheben, auch für Teamkameraden mit demselben Geist; mehr je Stufe."
+   }
+  },
+  {
+   "id": "lil-flacko",
+   "name": "Lil' Flacko",
+   "nameDe": "Lil' Flacko",
+   "release": null,
+   "hue": "#fb923c",
+   "accent": "#0284c7",
+   "variants": [
+    "normal",
+    "gold",
+    "cursed",
+    "fortune"
+   ],
+   "group": "treasure",
+   "ability": {
+    "en": "A small shockwave on landing that knocks enemies back; stronger with each level.",
+    "de": "Kleine Schockwelle beim Landen, die Gegner zurückstößt; stärker mit jeder Stufe."
+   }
+  },
+  {
+   "id": "lil-uzi-vert-jr",
+   "name": "Lil' Uzi Vert Jr.",
+   "nameDe": "Lil' Uzi Vert Jr.",
+   "release": null,
+   "hue": "#34d399",
+   "accent": "#059669",
+   "variants": [
+    "normal",
+    "gold",
+    "cursed",
+    "fortune"
+   ],
+   "group": "treasure",
+   "ability": {
+    "en": "Refilling shields creates a Chug Splash effect; shorter cooldown per level.",
+    "de": "Beim Auffüllen der Schilde entsteht ein Chug-Splash-Effekt; kürzere Abklingzeit je Stufe."
+   }
+  },
+  {
+   "id": "sir-oscar",
+   "name": "Sir Oscar the Second",
+   "nameDe": "Sir Oscar the Second",
+   "release": null,
+   "hue": "#fbbf24",
+   "accent": "#b45309",
+   "variants": [
+    "normal",
+    "gold",
+    "cursed",
+    "fortune"
+   ],
+   "group": "treasure",
+   "ability": {
+    "en": "More pickaxe damage and a short speed burst when your shield breaks; both rise with each level.",
+    "de": "Mehr Spitzhackenschaden und ein kurzer Tempo-Schub, wenn dein Schild bricht; beides steigt mit jeder Stufe."
+   }
+  },
+  {
+   "id": "plundarrgh",
+   "name": "Plundarrgh",
+   "nameDe": "Plundarrgh",
+   "release": null,
+   "hue": "#2dd4bf",
+   "accent": "#0f766e",
+   "variants": [
+    "normal",
+    "gold",
+    "cursed",
+    "fortune"
+   ],
+   "group": "treasure",
+   "ability": {
+    "en": "Opening a chest speeds up your pickaxe and movement.",
+    "de": "Das Öffnen einer Truhe beschleunigt Spitzhacke und Bewegung."
+   }
+  },
+  {
+   "id": "mini-miku",
+   "name": "Mini Miku",
+   "nameDe": "Mini Miku",
+   "release": null,
+   "hue": "#f87171",
+   "accent": "#dc2626",
+   "variants": [
+    "normal",
+    "gold",
+    "cursed",
+    "fortune"
+   ],
+   "group": "treasure",
+   "ability": {
+    "en": "Creates a friendship bubble when you emote with other players; shorter cooldown with each level.",
+    "de": "Erzeugt eine Freundschaftsblase, wenn du mit anderen Spielern emotest; kürzere Abklingzeit mit jeder Stufe."
+   }
+  },
+  {
+   "id": "sweet-dreams",
+   "name": "Sweet Dreams",
+   "nameDe": "Sweet Dreams",
+   "release": null,
+   "hue": "#c084fc",
+   "accent": "#7e22ce",
+   "variants": [
+    "normal"
+   ],
+   "group": "treasure",
+   "ability": {
+    "en": "A random item on each level up, and a batch of mythic loot at max level; the value rises per level.",
+    "de": "Ein zufälliger Gegenstand bei jedem Stufenaufstieg, auf Höchststufe ein Schwung mythischer Beute; der Wert steigt je Stufe."
+   }
+  },
+  {
+   "id": "zee",
+   "name": "Zee",
+   "nameDe": "Zee",
+   "release": null,
+   "hue": "#fde047",
+   "accent": "#ca8a04",
+   "variants": [
+    "normal"
+   ],
+   "group": "treasure",
+   "ability": {
+    "en": "Gives self-recharging Zero Point dash charges; more charges and faster recharge with each level.",
+    "de": "Gibt sich selbst aufladende Nullpunkt-Dash-Ladungen; mehr Ladungen und schnelleres Aufladen mit jeder Stufe."
+   }
+  }
+ ]
+}
