@@ -341,3 +341,5 @@ body, .bar, .cols { background: var(--backdrop); }
 /* picture spinner only appears if loading actually takes a moment, so cached pictures never flash it */
 .pic:not(.ok):has(img)::before { opacity: 0; animation: spin .8s linear infinite, show 0s linear .35s forwards; }
 @keyframes show { to { opacity: 1; } }
+
+.meta { display: flex; flex-wrap: wrap; gap: 0 14px; }

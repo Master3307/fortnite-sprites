@@ -124,7 +124,7 @@ const inTab = s => tab === 'all' || (tab === 'returning') === !!s.returning;
 
 const metaOf = s => {
   const date = s.release ? new Date(s.release).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB', { day: '2-digit', month: '2-digit' }) : '';
-  return [s.number ? `<b class="no">#${String(s.number).padStart(3, '0')}</b>` : '', s.rarity ? `<b class="rar">${t('rarity')[s.rarity]}</b>` : '', s.cost ? `${t('cost')} ${s.cost}` : '', s.returning ? t('returning') : '', date ? `${t('from')} ${date}` : ''].filter(Boolean).join(' · ');
+  return [s.number ? `<b class="no">#${String(s.number).padStart(3, '0')}</b>` : '', s.rarity ? `<b class="rar">${t('rarity')[s.rarity]}</b>` : '', s.cost ? `${t('cost')} ${s.cost}` : '', s.returning ? t('returning') : '', date ? `${t('from')} ${date}` : ''].filter(Boolean).map(x => `<span>${x}</span>`).join('');
 };
 const howOf = s => s.how ? `<p class="how"><b>${t('how')}:</b> ${esc(s.how[lang])}</p>` : '';
 
