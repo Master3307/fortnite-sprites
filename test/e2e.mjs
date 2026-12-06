@@ -273,6 +273,7 @@ ok('no picture is shown while still loading', await ev(`[...document.querySelect
   const pw = (await (await api('/api/qr', {}, ck)).json()).password;
   ok('QR data is the password', pw === 'testpw'); }
 await ev(`window.scrollTo(0, 0); document.querySelector('#qrBtn').click(); 1`); await sleep(700);
+ok('the QR code is not set to unselectable', await ev(`getComputedStyle(document.querySelector('#qrCode')).userSelect !== 'none'`));
 ok('QR dialog shows the code as a PNG picture (so right-click copy works)', await ev(`(() => { const i = document.querySelector('#qr:not([hidden]) #qrCode img'); return !!i && i.src.startsWith('data:image/png') && i.naturalWidth > 200; })()`));
 { const r = JSON.parse(await ev(`(() => { const b = document.querySelector('#qrCode').getBoundingClientRect(); return JSON.stringify({ x: b.x, y: b.y, width: b.width, height: b.height }); })()`));
   const shot = await send('Page.captureScreenshot', { format: 'png', clip: { ...r, scale: 3 } });
@@ -299,8 +300,8 @@ ok('Escape closes the QR dialog', await ev(`document.querySelector('#qr').hidden
   ok('the password is removed from the address bar', await ev(`location.hash === '' && location.search === '?phone=1'`)); }
 
 // ---- interface chrome is not selectable, readable text still is
-ok('buttons, tabs and column headers are not selectable', await ev(`['#jump', '.tabs button', '.cols', '.cell', '.top h1'].every(s => getComputedStyle(document.querySelector(s)).userSelect === 'none')`));
-ok('ability text, search box and variant names stay selectable', await ev(`['.ability', '#q', '.vname span'].every(s => { const e = document.querySelector(s); return e && getComputedStyle(e).userSelect !== 'none'; })`));
+ok('buttons, tabs, column headers and sprites are not selectable', await ev(`['#jump', '.tabs button', '.cols', '.cell', '.top h1', '.sprite', '.ability', '.vname span', '.pic img'].every(s => getComputedStyle(document.querySelector(s)).userSelect === 'none')`));
+ok('the search box stays selectable', await ev(`['#q'].every(s => { const e = document.querySelector(s); return e && getComputedStyle(e).userSelect !== 'none'; })`));
 ok('sprite pictures cannot be dragged', await ev(`[...document.querySelectorAll('.pic img')].length > 0 && [...document.querySelectorAll('.pic img')].every(i => i.draggable === false)`));
 
 // ---- security
