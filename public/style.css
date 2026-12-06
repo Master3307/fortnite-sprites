@@ -293,8 +293,8 @@ input[type=password], input[type=search], select { border-width: 2px; background
 html { background: #0a1238; }
 body { background: #0a1238; }
 .top h1, .login h1, .sprite h2, .pl b, .tabs button, .views button, .solid, .dd-btn, .dd-list button, .badge { font-stretch: 80%; }
-.top h1 { font-size: 34px; letter-spacing: .02em; text-shadow: 3px 3px 0 #ff9d00; }
-.login h1 { font-size: 32px; text-shadow: 3px 3px 0 #ff9d00; }
+.top h1 { font-size: 26px; letter-spacing: .02em; }
+.login h1 { font-size: 26px; }
 .tabs button { font-size: 15px; letter-spacing: .03em; }
 .sprite { --r: #3d7bff; }
 .sprite.rare { --r: #36a8ff; } .sprite.epic { --r: #c25cff; } .sprite.legendary { --r: #ff9d2e; } .sprite.mythic { --r: #ffd84d; }
@@ -302,7 +302,7 @@ body { background: #0a1238; }
 .sprite h2 span { font-size: 15px; letter-spacing: 0; }
 .sprite .head { position: relative; }
 .head .pic { width: 84px; height: 84px; border: 0; background: color-mix(in srgb, var(--r) 38%, #0a1238); clip-path: polygon(0 0, 100% 0, 100% 86%, 88% 100%, 0 100%); }
-@media (max-width: 560px) { .head .pic { width: 64px; height: 64px; } .top h1 { font-size: 26px; } .sprite h2 { font-size: 23px; } }
+@media (max-width: 560px) { .head .pic { width: 64px; height: 64px; } .top h1 { font-size: 22px; } .sprite h2 { font-size: 23px; } }
 .head { grid-template-columns: 84px minmax(0, 1fr); }
 .row .vname .pic { background: color-mix(in srgb, var(--r) 30%, #0a1238); border: 0; }
 
