@@ -468,3 +468,7 @@ button, select, input, label, a { touch-action: manipulation; } /* no double-tap
   .top-actions .help-open { display: none; }
   .has-kbd .top-actions .help-open { display: inline-flex; }
 }
+
+.foot.src { padding: 0 0 48px; margin-top: -28px; }
+.foot.src a { color: var(--muted, inherit); text-decoration: underline; text-underline-offset: 3px; }
+.foot.src a:hover, .foot.src a:focus-visible { color: var(--yellow); }

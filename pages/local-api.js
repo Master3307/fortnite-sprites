@@ -103,7 +103,7 @@
   function tools() {
     const app = document.getElementById('app'); if (!app || document.getElementById('local')) return;
     const box = document.createElement('div'); box.id = 'local'; box.className = 'local-tools';
-    box.innerHTML = '<p data-k="note"></p><div class="row"><button type="button" class="link" data-k="exp"></button><label class="link" tabindex="0"><span data-k="imp"></span><input type="file" accept="application/json,.json" hidden></label><a class="link" data-k="host" href="' + REPO + '#self-hosting"></a><a class="link" data-k="src" href="' + REPO + '"></a></div><p class="legal" data-k="legal"></p>';
+    box.innerHTML = '<p data-k="note"></p><div class="row"><button type="button" class="link" data-k="exp"></button><label class="link" tabindex="0"><span data-k="imp"></span><input type="file" accept="application/json,.json" hidden></label><a class="link" data-k="host" href="' + REPO + '#self-hosting"></a></div><p class="legal" data-k="legal"></p>';
     app.appendChild(box);
     box.querySelector('[data-k=exp]').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(backup(), null, 1)], { type: 'application/json' })); a.download = `sprite-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(a.href); };
     box.querySelector('input').onchange = async e => {
