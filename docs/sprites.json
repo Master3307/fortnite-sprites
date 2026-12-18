@@ -284,6 +284,95 @@
       "number": 78
     },
     {
+      "id": "pepp",
+      "name": "Pepp",
+      "release": "2026-12-17",
+      "hue": "#f87171",
+      "accent": "#f59e0b",
+      "variants": [
+        "normal",
+        "infinite"
+      ],
+      "ability": {
+        "en": "After sprinting you get a Spicy Pepper speed boost for a few seconds; the cooldown gets shorter with each level.",
+        "de": "Nach dem Sprinten bekommst du für ein paar Sekunden den Tempoboost der Scharfen Paprika; die Abklingzeit sinkt mit jeder Stufe."
+      },
+      "nameDe": "Pepp",
+      "rarity": "rare",
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, normale und seltene Truhen; Infinite in Infinite-Tresoren und seit 17.12. auch in normalen Truhen",
+        "en": "Containers only: Sprite chests, regular and rare chests; Infinite from Infinite vaults and, since 17 Dec, regular chests"
+      },
+      "number": 80
+    },
+    {
+      "id": "chiri",
+      "name": "Chiri",
+      "release": "2026-12-17",
+      "hue": "#5eead4",
+      "accent": "#6366f1",
+      "variants": [
+        "normal",
+        "infinite"
+      ],
+      "ability": {
+        "en": "You get back up faster when knocked and revive teammates faster; faster with each level.",
+        "de": "Wirst du niedergeschlagen, stehst du schneller wieder auf, und du belebst Teammitglieder schneller wieder; mit jeder Stufe noch schneller."
+      },
+      "nameDe": "Chiri",
+      "rarity": "epic",
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, normale und seltene Truhen; Infinite in Infinite-Tresoren und seit 17.12. auch in normalen Truhen",
+        "en": "Containers only: Sprite chests, regular and rare chests; Infinite from Infinite vaults and, since 17 Dec, regular chests"
+      },
+      "number": 81
+    },
+    {
+      "id": "snowbud",
+      "name": "Snowbud",
+      "release": "2026-12-17",
+      "hue": "#e0f2fe",
+      "accent": "#fb923c",
+      "variants": [
+        "normal",
+        "infinite"
+      ],
+      "ability": {
+        "en": "You slide faster; faster with each level.",
+        "de": "Du rutschst schneller; mit jeder Stufe noch schneller."
+      },
+      "nameDe": "Snowbud",
+      "rarity": "legendary",
+      "how": {
+        "de": "Gratis-Geschenk in der Winterfest-Hütte (großes grünes Paket im linken Stapel, eins pro Tag bis 08.01.); außerdem aus Truhen, Infinite aus Infinite-Tresoren und normalen Truhen",
+        "en": "Free gift in the Winterfest Cabin (large green present in the left stack, one gift a day until 8 Jan); also from chests, Infinite from Infinite vaults and regular chests"
+      },
+      "number": 82
+    },
+    {
+      "id": "glitch",
+      "name": "Glitch",
+      "release": "2026-12-17",
+      "hue": "#d8b4fe",
+      "accent": "#ec4899",
+      "variants": [
+        "normal",
+        "infinite"
+      ],
+      "ability": {
+        "en": "Each level-up upgrades a random item in your inventory by one rarity (not healing items).",
+        "de": "Bei jedem Stufenaufstieg wird ein zufälliger Gegenstand in deinem Inventar um eine Seltenheit aufgewertet (keine Heilgegenstände)."
+      },
+      "nameDe": "Glitch",
+      "rarity": "mythic",
+      "cost": 2000,
+      "how": {
+        "de": "Sehr selten (ca. 1 % pro Geistertruhe): Geistertruhen, vergrabene Truhen (Geister-Ortungsgerät), von ausgeschalteten Spielern; Infinite aus Infinite-Tresoren und normalen Truhen",
+        "en": "Very rare (about 1% per Sprite chest): Sprite chests, buried chests (Sprite Locator), from eliminated players; Infinite from Infinite vaults and regular chests"
+      },
+      "number": 83
+    },
+    {
       "id": "fin",
       "name": "Fin",
       "release": "2026-12-05",
