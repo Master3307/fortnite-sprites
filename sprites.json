@@ -26,7 +26,8 @@
         "de": "Läuft frei herum: Geistertruhen (Seen, Flüsse, Küsten und Strände)",
         "en": "Roams free: Sprite chests (lakes, rivers, coasts and beaches)"
       },
-      "number": 1
+      "number": 1,
+      "cost": 1250
     },
     {
       "id": "ghost",
@@ -52,7 +53,8 @@
         "de": "Läuft frei herum: Geistertruhen (nachts frei unterwegs — tagsüber gar nicht)",
         "en": "Roams free: Sprite chests (out and about at night, never during the day)"
       },
-      "number": 5
+      "number": 5,
+      "cost": 1500
     },
     {
       "id": "peely",
@@ -78,7 +80,8 @@
         "de": "Nur aus Behältern: Geistertruhen, Angelstellen, Tausch (kein garantierter Fundort)",
         "en": "Containers only: Sprite chests, fishing spots, trading (no guaranteed location)"
       },
-      "number": 24
+      "number": 24,
+      "cost": 1750
     },
     {
       "id": "nox",
@@ -150,7 +153,8 @@
         "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
       },
       "number": 72,
-      "rarity": "rare"
+      "rarity": "rare",
+      "cost": 1250
     },
     {
       "id": "fixem",
@@ -173,7 +177,8 @@
         "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
       },
       "number": 73,
-      "rarity": "rare"
+      "rarity": "rare",
+      "cost": 1250
     },
     {
       "id": "burdie",
@@ -244,7 +249,8 @@
         "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
         "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
       },
-      "number": 76
+      "number": 76,
+      "cost": 1500
     },
     {
       "id": "cammo",
@@ -293,6 +299,30 @@
         "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
       },
       "number": 78
+    },
+    {
+      "id": "fin",
+      "name": "Fin",
+      "release": "2026-12-05",
+      "hue": "#22d3ee",
+      "accent": "#7c5cff",
+      "variants": [
+        "normal",
+        "infinite",
+        "frozen"
+      ],
+      "ability": {
+        "en": "At max level 5, equip two Infinite Rarity items while you are an Infinite. Eliminate Infinites to max Fin, auto-extract, and earn an Infinite-tier weapon.",
+        "de": "Auf Höchststufe kannst du als Infinite zwei Gegenstände der Seltenheit Infinite ausrüsten."
+      },
+      "nameDe": "Fin",
+      "how": {
+        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
+        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
+      },
+      "rarity": "mythic",
+      "number": 79,
+      "cost": 2000
     },
     {
       "id": "pepp",
@@ -388,28 +418,6 @@
       "number": 83
     },
     {
-      "id": "fin",
-      "name": "Fin",
-      "release": "2026-12-05",
-      "hue": "#22d3ee",
-      "accent": "#7c5cff",
-      "variants": [
-        "normal",
-        "infinite",
-        "frozen"
-      ],
-      "ability": {
-        "en": "At max level 5, equip two Infinite Rarity items while you are an Infinite. Eliminate Infinites to max Fin, auto-extract, and earn an Infinite-tier weapon.",
-        "de": "Auf Höchststufe kannst du als Infinite zwei Gegenstände der Seltenheit Infinite ausrüsten."
-      },
-      "nameDe": "Fin",
-      "how": {
-        "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
-        "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
-      },
-      "rarity": "mythic"
-    },
-    {
       "id": "air",
       "name": "Air",
       "release": "2026-12-12",
@@ -432,7 +440,8 @@
       "how": {
         "de": "Nur aus Behältern: Geister- und Geistersucher-Truhen (kein belegter Lieblingsort)",
         "en": "Containers only: Sprite and Sprite Seeker chests (no known favourite spot)"
-      }
+      },
+      "cost": 1250
     },
     {
       "id": "seven",
@@ -457,7 +466,8 @@
       "how": {
         "de": "Nur aus Behältern: Geistertruhen und Tresore (Schwerpunkt bergiges Gelände: Lifty Lodge, Latte Landing, Calamari Canyon)",
         "en": "Containers only: Sprite chests and vaults (mostly mountainous terrain: Lifty Lodge, Latte Landing, Calamari Canyon)"
-      }
+      },
+      "cost": 1750
     },
     {
       "id": "aura",
@@ -482,7 +492,8 @@
       "how": {
         "de": "Nur aus Behältern: Geistertruhen und goldene Angelstellen (kein fester Spawnpunkt)",
         "en": "Containers only: Sprite chests and golden fishing spots (no fixed spawn)"
-      }
+      },
+      "cost": 1500
     },
     {
       "id": "zero-point",
@@ -510,7 +521,8 @@
       "how": {
         "de": "Nur aus Behältern: Tresore (kein garantierter Fundort)",
         "en": "Containers only: vaults (no guaranteed location)"
-      }
+      },
+      "cost": 2000
     }
   ]
 }
