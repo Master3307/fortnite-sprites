@@ -89,7 +89,8 @@
       "variants": [
         "normal",
         "infinite",
-        "outoftime"
+        "outoftime",
+        "frozen"
       ],
       "ability": {
         "en": "Shortens all cooldowns and recharge times.",
@@ -112,7 +113,8 @@
       "accent": "#0284c7",
       "variants": [
         "normal",
-        "infinite"
+        "infinite",
+        "frozen"
       ],
       "ability": {
         "en": "Sprites in your inventory gain a percentage of the Sprite XP you earn.",
@@ -135,7 +137,8 @@
       "accent": "#16a34a",
       "variants": [
         "normal",
-        "infinite"
+        "infinite",
+        "frozen"
       ],
       "ability": {
         "en": "All healing consumables restore more Health/Shield.",
@@ -146,7 +149,8 @@
         "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
         "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
       },
-      "number": 72
+      "number": 72,
+      "rarity": "rare"
     },
     {
       "id": "fixem",
@@ -156,7 +160,8 @@
       "accent": "#2563eb",
       "variants": [
         "normal",
-        "infinite"
+        "infinite",
+        "frozen"
       ],
       "ability": {
         "en": "Vehicles you ride gain extra Health and consume fuel more slowly.",
@@ -167,7 +172,8 @@
         "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
         "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
       },
-      "number": 73
+      "number": 73,
+      "rarity": "rare"
     },
     {
       "id": "burdie",
@@ -177,7 +183,8 @@
       "accent": "#d97706",
       "variants": [
         "normal",
-        "infinite"
+        "infinite",
+        "frozen"
       ],
       "ability": {
         "en": "Nearby squadmates receive a portion of any healing consumable you use.",
@@ -200,7 +207,8 @@
       "accent": "#c2410c",
       "variants": [
         "normal",
-        "infinite"
+        "infinite",
+        "frozen"
       ],
       "ability": {
         "en": "Spawns a Shield Bubble Jr. whenever your Shield breaks.",
@@ -223,7 +231,8 @@
       "accent": "#b45309",
       "variants": [
         "normal",
-        "infinite"
+        "infinite",
+        "frozen"
       ],
       "ability": {
         "en": "Find food when looting containers; food heals you for more.",
@@ -245,7 +254,8 @@
       "accent": "#065f46",
       "variants": [
         "normal",
-        "infinite"
+        "infinite",
+        "frozen"
       ],
       "ability": {
         "en": "Gain ammo with each level up; at max level, every elimination grants ammo.",
@@ -268,7 +278,8 @@
       "accent": "#b91c1c",
       "variants": [
         "normal",
-        "infinite"
+        "infinite",
+        "frozen"
       ],
       "ability": {
         "en": "Crouch for a few seconds to become cloaked for a duration.",
@@ -291,7 +302,8 @@
       "accent": "#f59e0b",
       "variants": [
         "normal",
-        "infinite"
+        "infinite",
+        "frozen"
       ],
       "ability": {
         "en": "After sprinting you get a Spicy Pepper speed boost for a few seconds; the cooldown gets shorter with each level.",
@@ -313,7 +325,8 @@
       "accent": "#6366f1",
       "variants": [
         "normal",
-        "infinite"
+        "infinite",
+        "frozen"
       ],
       "ability": {
         "en": "You get back up faster when knocked and revive teammates faster; faster with each level.",
@@ -335,7 +348,8 @@
       "accent": "#fb923c",
       "variants": [
         "normal",
-        "infinite"
+        "infinite",
+        "frozen"
       ],
       "ability": {
         "en": "You slide faster; faster with each level.",
@@ -357,7 +371,8 @@
       "accent": "#ec4899",
       "variants": [
         "normal",
-        "infinite"
+        "infinite",
+        "frozen"
       ],
       "ability": {
         "en": "Each level-up upgrades a random item in your inventory by one rarity (not healing items).",
@@ -380,7 +395,8 @@
       "accent": "#7c5cff",
       "variants": [
         "normal",
-        "infinite"
+        "infinite",
+        "frozen"
       ],
       "ability": {
         "en": "At max level 5, equip two Infinite Rarity items while you are an Infinite. Eliminate Infinites to max Fin, auto-extract, and earn an Infinite-tier weapon.",
@@ -390,7 +406,8 @@
       "how": {
         "de": "Nur aus Behältern: Geistertruhen, frei auf der Karte, vergrabene Truhen (Geister-Ortungsgerät)",
         "en": "Containers only: Sprite chests, loose on the map, buried chests (Sprite Locator)"
-      }
+      },
+      "rarity": "mythic"
     },
     {
       "id": "air",

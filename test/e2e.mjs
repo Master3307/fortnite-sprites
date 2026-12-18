@@ -50,19 +50,19 @@ await ev(`document.querySelector('[data-v="list"]').click(); 1`); await waitFor(
 
 // ---- list view content
 ok('21 sprites in list view', await ev(`document.querySelectorAll('.sprite').length`) === 21);
-ok('69 variant rows', await ev(`document.querySelectorAll('.row').length`) === 69);
-ok('276 checkboxes (69 x 4 players)', await ev(`document.querySelectorAll('.row input[type=checkbox]').length`) === 276);
+ok('83 variant rows', await ev(`document.querySelectorAll('.row').length`) === 83);
+ok('332 checkboxes (83 x 4 players)', await ev(`document.querySelectorAll('.row input[type=checkbox]').length`) === 332);
 ok('tab counts 21 / 14 / 7', JSON.stringify(await ev(`[...document.querySelectorAll('#groups small')].map(e=>+e.textContent)`)) === '[21,14,7]');
-ok('all counters start 0 / 69', await ev(`[...document.querySelectorAll('.pl span')].every(e=>e.textContent==='0 / 69')`));
+ok('all counters start 0 / 83', await ev(`[...document.querySelectorAll('.pl span')].every(e=>e.textContent==='0 / 83')`));
 ok('live indicator connected', await waitFor(`document.querySelector('#live').classList.contains('on')`));
 
 // ---- every icon actually loads
 const broken = await ev(`(async () => { const d = await (await fetch('/api/data')).json(); const bad = []; for (const [k,u] of Object.entries(d.icons)) { const r = await fetch(u); if (!r.ok || !(r.headers.get('content-type')||'').includes('image/webp')) bad.push(k); } return bad; })()`);
-ok('all 69 icons load as webp', broken.length === 0, JSON.stringify(broken));
+ok('all 83 icons load as webp', broken.length === 0, JSON.stringify(broken));
 
 // ---- ticking: click -> UI + saved on server
 await ev(`document.querySelector('input[data-key="fin:normal"][data-p="Master"]').click(); 1`);
-ok('tick updates counter to 1 / 69', await waitFor(`document.querySelectorAll('.pl span')[0].textContent==='1 / 69'`));
+ok('tick updates counter to 1 / 83', await waitFor(`document.querySelectorAll('.pl span')[0].textContent==='1 / 83'`));
 ok('ticked box gets the pop animation class', await ev(`document.querySelector('input[data-key="fin:normal"][data-p="Master"]').classList.contains('pop')`));
 await sleep(400);
 const cookie = (await ev(`document.cookie`)) || '';
@@ -85,8 +85,8 @@ await ev(`document.querySelector('[data-g="returning"]').click(); 1`);
 ok('Returning tab: 7 sprites, totals 40', await ev(`document.querySelectorAll('.sprite').length`) === 7 && await ev(`[...document.querySelectorAll('.pl span')].every(e=>e.textContent.endsWith('/ 40'))`));
 ok('Returning tab: Justus 1 / 40 (water quack)', await ev(`document.querySelectorAll('.pl span')[2].textContent==='1 / 40'`));
 await ev(`document.querySelector('[data-g="new"]').click(); 1`);
-ok('New tab: 14 sprites, totals 29', await ev(`document.querySelectorAll('.sprite').length`) === 14 && await ev(`[...document.querySelectorAll('.pl span')].every(e=>e.textContent.endsWith('/ 29'))`));
-ok('New tab: Justus 0 / 29 (quack is returning)', await ev(`document.querySelectorAll('.pl span')[2].textContent==='0 / 29'`));
+ok('New tab: 14 sprites, totals 43', await ev(`document.querySelectorAll('.sprite').length`) === 14 && await ev(`[...document.querySelectorAll('.pl span')].every(e=>e.textContent.endsWith('/ 43'))`));
+ok('New tab: Justus 0 / 43 (quack is returning)', await ev(`document.querySelectorAll('.pl span')[2].textContent==='0 / 43'`));
 await ev(`document.querySelector('[data-g="all"]').click(); 1`);
 
 // ---- filter + search
@@ -107,7 +107,7 @@ const sq = async q => { await ev(`(()=>{const x=document.querySelector('#q'); x.
 let r = await sq('galaxy ghose sprite'); ok('search "galaxy ghose sprite" -> Ghost, 1 variant row', r[0]===1 && r[1]===1 && r[2].startsWith('Ghost'), JSON.stringify(r));
 r = await sq('spukgeist galaxy'); ok('search "spukgeist galaxy" -> 1 row', r[0]===1 && r[1]===1, JSON.stringify(r));
 r = await sq('infinite dirk'); ok('search "infinite dirk" -> Dirk, 1 row', r[0]===1 && r[1]===1 && r[2].startsWith('Dirk'), JSON.stringify(r));
-r = await sq('#070'); ok('search "#070" -> Nox, 3 rows', r[0]===1 && r[1]===3, JSON.stringify(r));
+r = await sq('#070'); ok('search "#070" -> Nox, 4 rows', r[0]===1 && r[1]===4, JSON.stringify(r));
 r = await sq('legendary'); ok('search "legendary" finds several', r[0]>=3, JSON.stringify(r));
 r = await sq('zzzzqq'); ok('nonsense finds nothing', r[0]===0, JSON.stringify(r));
 r = await sq(''); ok('empty search shows all', r[0]===21, JSON.stringify(r));
@@ -131,7 +131,7 @@ ok('failed saves left nothing on the server', !('dirk:normal|Justus' in st.state
 
 // ---- complete mark
 ok('no sprite marked complete at the start', await ev(`document.querySelectorAll('.sprite.complete').length`) === 0);
-for (const p of PL) for (const v of ['normal','infinite']) await api('/api/have', { key: 'dirk:' + v, player: p, value: true }, ck);
+for (const p of PL) for (const v of ['normal','infinite','frozen']) await api('/api/have', { key: 'dirk:' + v, player: p, value: true }, ck);
 ok('sprite with all variants ticked by everyone gets the Complete mark', await waitFor(`document.querySelector('.sprite[data-id="dirk"]')?.classList.contains('complete') && !!document.querySelector('.sprite[data-id="dirk"] .badge')`));
 ok('other sprites stay unmarked', await ev(`document.querySelectorAll('.sprite.complete').length`) === 1);
 await ev(`document.querySelector('input[data-key="dirk:infinite"][data-p="Justus"]').click(); 1`);
@@ -142,7 +142,7 @@ ok('ticking the last box celebrates (cheer class)', await waitFor(`document.quer
 await ev(`document.querySelector('#q').value='x'; document.querySelector('#q').dispatchEvent(new Event('input')); document.querySelector('#q').value='dirk infinite'; document.querySelector('#q').dispatchEvent(new Event('input')); 1`);
 ok('complete mark still shows while search hides one variant', await ev(`!!document.querySelector('.sprite[data-id="dirk"] .badge')`));
 await ev(`document.querySelector('#q').value=''; document.querySelector('#q').dispatchEvent(new Event('input')); 1`);
-for (const p of PL) for (const v of ['normal','infinite']) await api('/api/have', { key: 'dirk:' + v, player: p, value: false }, ck);
+for (const p of PL) for (const v of ['normal','infinite','frozen']) await api('/api/have', { key: 'dirk:' + v, player: p, value: false }, ck);
 await sleep(400);
 
 // ---- loading wheels
@@ -181,10 +181,10 @@ await ev(`(()=>{const q=document.querySelector('#q'); q.value=''; q.dispatchEven
 
 // ---- grid view
 await ev(`document.querySelector('[data-v="grid"]').click(); 1`);
-ok('grid view: 69 tiles', await ev(`document.querySelectorAll('.tile').length`) === 69);
+ok('grid view: 83 tiles', await ev(`document.querySelectorAll('.tile').length`) === 83);
 ok('grid view: 4 player counters', await ev(`document.querySelectorAll('.pl').length`) === 4);
 await ev(`document.querySelector('input[data-key="nox:outoftime"][data-p="evilhan"]').click(); 1`);
-ok('grid view: tick works', await waitFor(`document.querySelectorAll('.pl span')[1].textContent==='1 / 69'`));
+ok('grid view: tick works', await waitFor(`document.querySelectorAll('.pl span')[1].textContent==='1 / 83'`));
 await sleep(400); st = await (await api('/api/data', null, ck)).json();
 ok('grid view: tick saved', st.state.have['nox:outoftime|evilhan'] === true);
 ok('view choice persisted', await ev(`localStorage.getItem('view')`) === 'grid');
@@ -721,7 +721,7 @@ ok('info shown: id, rarity, how', true);
   await send('Page.navigate', { url: M + '/' }); await sleep(1500);
   await ev(`document.querySelector('#pw').value = 'many'; document.querySelector('#loginForm').requestSubmit(); 1`);
   await waitFor(`document.querySelectorAll('.cols .pl').length === 100`, 15000); await ev(`document.querySelector('#views [data-v="list"]').click(); 1`); await sleep(1500);
-  ok('100 players: the page renders, 100 columns, 100 boxes in every row', await waitFor(`document.querySelectorAll('.cols .pl').length === 100 && document.querySelectorAll('.row').length === 69 && document.querySelector('.row').querySelectorAll('.cell').length === 100`, 15000));
+  ok('100 players: the page renders, 100 columns, 100 boxes in every row', await waitFor(`document.querySelectorAll('.cols .pl').length === 100 && document.querySelectorAll('.row').length === 83 && document.querySelector('.row').querySelectorAll('.cell').length === 100`, 15000));
   await send('Emulation.setDeviceMetricsOverride', { width: 1100, height: 800, deviceScaleFactor: 1, mobile: false }); await sleep(500);
   ok('every chip shows its whole text inside its column, however long', await ev(`(() => { const pl = document.querySelectorAll('.cols .pl')[0], chips = [...pl.querySelectorAll('.tags em')]; return chips.length === 8 && chips[7].textContent.length > 100 && chips.every(c => c.scrollWidth <= c.clientWidth + 1 && c.scrollHeight <= c.clientHeight + 1 && c.offsetWidth <= pl.clientWidth); })()`));
   ok('a header made very tall by long labels is not pinned in list view', await ev(`document.querySelector('#ledger').classList.contains('tall') && getComputedStyle(document.querySelector('.cols')).position === 'static'`));
@@ -748,7 +748,9 @@ ok('info shown: id, rarity, how', true);
 for (const [w, h] of [[390, 844], [360, 740], [320, 568]]) {
   await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: true });
   await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
-  await send('Page.navigate', { url: B + '/' }); await sleep(1500);
+  // the old page keeps answering until the new one replaces it, so mark it and wait for the mark to go
+  await ev(`window.__old = 1`); await send('Page.navigate', { url: B + '/' });
+  await waitFor(`!window.__old && document.readyState === 'complete' && !!document.querySelector('#pw')`, 15000); await sleep(500);
   await ev(`localStorage.setItem('lang', 'en'); localStorage.removeItem('hidden'); document.querySelector('#pw').value = 'testpw'; document.querySelector('#loginForm').requestSubmit(); 1`);
   await waitFor(`document.querySelectorAll('.cols .pl').length === 4 && document.querySelectorAll('input[data-key]').length > 0`);
   const noSide = () => ev(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`);
