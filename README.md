@@ -80,7 +80,7 @@ The **QR login** button (top right) shows one permanent QR code for the group. W
 ## Notes
 
 - Sprites are sorted by `number`; Sprites without a number come last. Variants of one Sprite share its number (Nox and Nox Infinite are both #070).
-- Variants and German names follow mcdev.tv (Infinite Season 1, v44.00). Rarity is only set where sources agree.
+- Variants and German names follow mcdev.tv (Infinite Season 1, v44.10). Rarity is only set where sources agree.
 - The page URLs of `app.js` and `style.css` get a `?v=` build tag that changes on every restart, so a deploy is never hidden by a proxy cache.
 
 ## Keyboard shortcuts
