@@ -14,7 +14,7 @@ const I18N = {
     list: 'Liste', grid: 'Raster', search: 'Suchen … ( / )', all: 'Alle', new: 'Neu', returning: 'Zurückgekehrt',
     fAll: 'Alles', fAny: 'Fehlt irgendwo', fNone: 'Fehlt allen', fDone: 'Komplett', fMiss: 'Fehlt bei',
     saveFail: 'Nicht gespeichert – bitte noch mal versuchen.', wrong: 'Falsches Passwort.', many: 'Zu viele Versuche. Bitte später erneut.', empty: 'Nichts gefunden.',
-    from: 'ab', complete: 'Komplett', toTop: 'Nach oben', how: 'Fundort', cost: 'Kosten', rarity: { rare: 'Selten', epic: 'Episch', legendary: 'Legendär', mythic: 'Mythisch' }, foot: 'Sprites heißen im deutschen Spiel „Geister“. Änderungen erscheinen sofort bei allen.',
+    from: 'ab', until: 'bis', complete: 'Komplett', toTop: 'Nach oben', how: 'Fundort', cost: 'Kosten', rarity: { rare: 'Selten', epic: 'Episch', legendary: 'Legendär', mythic: 'Mythisch' }, foot: 'Sprites heißen im deutschen Spiel „Geister“. Änderungen erscheinen sofort bei allen.',
     v: { normal: 'Normal', infinite: 'Unendlich (Infinite)', frozen: 'Gefroren (Frozen)', outoftime: 'Out of Time', gold: 'Gold', gummi: 'Gummi', galaxy: 'Galaxy', holo: 'Holo', gem: 'Gem', cube: 'Cube', quack: 'Quack (Ente)' },
   },
   en: {
@@ -29,7 +29,7 @@ const I18N = {
     list: 'List', grid: 'Grid', search: 'Search … ( / )', all: 'All', new: 'New', returning: 'Returning',
     fAll: 'All', fAny: 'Missing somewhere', fNone: 'Missing for all', fDone: 'Complete', fMiss: 'Missing for',
     saveFail: 'Not saved – please try again.', wrong: 'Wrong password.', many: 'Too many attempts. Try again later.', empty: 'Nothing found.',
-    from: 'from', complete: 'Complete', toTop: 'To top', how: 'Where', cost: 'Cost', rarity: { rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' }, foot: 'In the German game, Sprites are called “Geister”. Changes show up for everyone instantly.',
+    from: 'from', until: 'until', complete: 'Complete', toTop: 'To top', how: 'Where', cost: 'Cost', rarity: { rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' }, foot: 'In the German game, Sprites are called “Geister”. Changes show up for everyone instantly.',
     v: { normal: 'Normal', infinite: 'Infinite', frozen: 'Frozen', outoftime: 'Out of Time', gold: 'Gold', gummi: 'Gummi', galaxy: 'Galaxy', holo: 'Holo', gem: 'Gem', cube: 'Cube', quack: 'Quack (Duck)' },
   },
 };
@@ -424,8 +424,8 @@ const isComplete = s => s.variants.every(v => shownPlayers().every(p => has(`${s
 const inTab = s => tab === 'all' || (tab === 'returning') === !!s.returning;
 
 const metaOf = s => {
-  const date = s.release ? new Date(s.release).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB', { day: '2-digit', month: '2-digit' }) : '';
-  return [s.number ? `<b class="no">#${String(s.number).padStart(3, '0')}</b>` : '', s.rarity ? `<b class="rar">${t('rarity')[s.rarity]}</b>` : '', s.cost ? `${t('cost')} ${s.cost}` : '', s.returning ? t('returning') : '', date ? `${t('from')} ${date}` : ''].filter(Boolean).map(x => `<span>${x}</span>`).join('');
+  const day = d => new Date(d).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB', { day: '2-digit', month: '2-digit' });
+  return [s.number ? `<b class="no">#${String(s.number).padStart(3, '0')}</b>` : '', s.rarity ? `<b class="rar">${t('rarity')[s.rarity]}</b>` : '', s.cost ? `${t('cost')} ${s.cost}` : '', s.returning ? t('returning') : '', s.release ? `${t('from')} ${day(s.release)}` : '', s.leaves ? `${t('until')} ${day(s.leaves)}` : ''].filter(Boolean).map(x => `<span>${x}</span>`).join('');
 };
 const howOf = s => s.how ? `<p class="how"><b>${t('how')}:</b> ${esc(s.how[lang])}</p>` : '';
 

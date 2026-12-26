@@ -27,7 +27,8 @@
         "en": "Roams free: Sprite chests (lakes, rivers, coasts and beaches)"
       },
       "number": 1,
-      "cost": 1250
+      "cost": 1250,
+      "leaves": "2027-01-08"
     },
     {
       "id": "ghost",
@@ -54,7 +55,8 @@
         "en": "Roams free: Sprite chests (out and about at night, never during the day)"
       },
       "number": 5,
-      "cost": 1500
+      "cost": 1500,
+      "leaves": "2027-01-08"
     },
     {
       "id": "peely",
@@ -81,7 +83,8 @@
         "en": "Containers only: Sprite chests, fishing spots, trading (no guaranteed location)"
       },
       "number": 24,
-      "cost": 1750
+      "cost": 1750,
+      "leaves": "2027-01-08"
     },
     {
       "id": "nox",
@@ -345,7 +348,8 @@
         "de": "Nur aus Behältern: Geistertruhen, normale und seltene Truhen; Infinite in Infinite-Tresoren und seit 17.12. auch in normalen Truhen",
         "en": "Containers only: Sprite chests, regular and rare chests; Infinite from Infinite vaults and, since 17 Dec, regular chests"
       },
-      "number": 80
+      "number": 80,
+      "cost": 1250
     },
     {
       "id": "chiri",
@@ -368,7 +372,8 @@
         "de": "Nur aus Behältern: Geistertruhen, normale und seltene Truhen; Infinite in Infinite-Tresoren und seit 17.12. auch in normalen Truhen",
         "en": "Containers only: Sprite chests, regular and rare chests; Infinite from Infinite vaults and, since 17 Dec, regular chests"
       },
-      "number": 81
+      "number": 81,
+      "cost": 1500
     },
     {
       "id": "snowbud",
@@ -391,7 +396,8 @@
         "de": "Gratis-Geschenk in der Winterfest-Hütte (großes grünes Paket im linken Stapel, eins pro Tag bis 08.01.); außerdem aus Truhen, Infinite aus Infinite-Tresoren und normalen Truhen",
         "en": "Free gift in the Winterfest Cabin (large green present in the left stack, one gift a day until 8 Jan); also from chests, Infinite from Infinite vaults and regular chests"
       },
-      "number": 82
+      "number": 82,
+      "cost": 1750
     },
     {
       "id": "glitch",
@@ -441,7 +447,9 @@
         "de": "Nur aus Behältern: Geister- und Geistersucher-Truhen (kein belegter Lieblingsort)",
         "en": "Containers only: Sprite and Sprite Seeker chests (no known favourite spot)"
       },
-      "cost": 1250
+      "cost": 1250,
+      "number": 17,
+      "leaves": "2027-01-08"
     },
     {
       "id": "seven",
@@ -467,7 +475,9 @@
         "de": "Nur aus Behältern: Geistertruhen und Tresore (Schwerpunkt bergiges Gelände: Lifty Lodge, Latte Landing, Calamari Canyon)",
         "en": "Containers only: Sprite chests and vaults (mostly mountainous terrain: Lifty Lodge, Latte Landing, Calamari Canyon)"
       },
-      "cost": 1750
+      "cost": 1750,
+      "number": 18,
+      "leaves": "2027-01-08"
     },
     {
       "id": "aura",
@@ -493,7 +503,9 @@
         "de": "Nur aus Behältern: Geistertruhen und goldene Angelstellen (kein fester Spawnpunkt)",
         "en": "Containers only: Sprite chests and golden fishing spots (no fixed spawn)"
       },
-      "cost": 1500
+      "cost": 1500,
+      "number": 14,
+      "leaves": "2027-01-08"
     },
     {
       "id": "zero-point",
@@ -522,7 +534,9 @@
         "de": "Nur aus Behältern: Tresore (kein garantierter Fundort)",
         "en": "Containers only: vaults (no guaranteed location)"
       },
-      "cost": 2000
+      "cost": 2000,
+      "number": 11,
+      "leaves": "2027-01-08"
     }
   ]
 }

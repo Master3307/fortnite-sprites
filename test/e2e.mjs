@@ -57,6 +57,7 @@ ok(`${ROWS} variant rows`, await ev(`document.querySelectorAll('.row').length`) 
 ok(`${ROWS * PL.length} checkboxes (${ROWS} x ${PL.length} players)`, await ev(`document.querySelectorAll('.row input[type=checkbox]').length`) === ROWS * PL.length);
 ok(`tab counts ${S.length} / ${NEW.length} / ${RET.length}`, JSON.stringify(await ev(`[...document.querySelectorAll('#groups small')].map(e=>+e.textContent)`)) === JSON.stringify([S.length, NEW.length, RET.length]));
 ok(`all counters start 0 / ${ROWS}`, await ev(`[...document.querySelectorAll('.pl span')].every(e=>e.textContent==='0 / ${ROWS}')`));
+ok('only Sprites with a leaving date show it', await ev(`[...document.querySelectorAll('.sprite')].filter(e=>/(until|bis) \\d\\d/.test(e.textContent)).map(e=>e.dataset.id).sort().join()`) === S.filter(s => s.leaves).map(s => s.id).sort().join());
 ok('live indicator connected', await waitFor(`document.querySelector('#live').classList.contains('on')`));
 
 // ---- every icon actually loads
